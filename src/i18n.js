@@ -653,7 +653,10 @@ window.TM_I18N={
 "Bonus": "Bonus",
 "Mention excellence : en {d} jours": "Excellence award: within {d} days",
 "Contrat {a}/{b} : {c}": "Contract {a}/{b}: {c}",
-"La Deûle": "The Deûle"
+"La Deûle": "The Deûle",
+"Plan de mobilité réalisé en {d} jour{d#|s}": "Mobility plan completed in {d} day{d#|s}",
+"Plan de mobilité pas encore réalisé": "Mobility plan not completed yet",
+"Plans simplifiés d’après la géographie réelle des villes (quartiers, fleuves, parcs).": "Simplified maps based on the real geography of each city (districts, rivers, parks)."
 },
 "es": {
 "Bus": "Autobús",
@@ -1305,7 +1308,10 @@ window.TM_I18N={
 "Bonus": "Bonus",
 "Mention excellence : en {d} jours": "Mención excelencia: en {d} días",
 "Contrat {a}/{b} : {c}": "Contrato {a}/{b}: {c}",
-"La Deûle": "El Deûle"
+"La Deûle": "El Deûle",
+"Plan de mobilité réalisé en {d} jour{d#|s}": "Plan de movilidad completado en {d} día{d#|s}",
+"Plan de mobilité pas encore réalisé": "Plan de movilidad aún no completado",
+"Plans simplifiés d’après la géographie réelle des villes (quartiers, fleuves, parcs).": "Planos simplificados según la geografía real de las ciudades (barrios, ríos, parques)."
 },
 "de": {
 "Bus": "Bus",
@@ -1957,6 +1963,9 @@ window.TM_I18N={
 "Bonus": "Bonus",
 "Mention excellence : en {d} jours": "Auszeichnung Exzellenz: in {d} Tagen",
 "Contrat {a}/{b} : {c}": "Vertrag {a}/{b}: {c}",
-"La Deûle": "Die Deûle"
+"La Deûle": "Die Deûle",
+"Plan de mobilité réalisé en {d} jour{d#|s}": "Mobilitätsplan erfüllt in {d} Tag{d#|en}",
+"Plan de mobilité pas encore réalisé": "Mobilitätsplan noch nicht erfüllt",
+"Plans simplifiés d’après la géographie réelle des villes (quartiers, fleuves, parcs).": "Vereinfachte Pläne nach der echten Geografie der Städte (Viertel, Flüsse, Parks)."
 }
 };

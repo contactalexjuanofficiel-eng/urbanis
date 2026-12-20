@@ -32,6 +32,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 .btag{display:inline-block;font-size:11px;font-weight:800;color:#1f2933;background:var(--gold);border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:2px}
 #coach.mini .cc{padding:8px 12px}#coach.mini .cc h4{font-size:13px}#coach.mini .cc p{margin:0 0 4px;font-size:12px}#coach.mini .dots{display:none}#coach.mini .btn{min-height:36px}
 @media(max-width:640px){#app.sheet-open #daycard{display:none!important}}
+@media(max-width:560px){#mbody>.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:4px}#mbody>.seg button{min-width:0;padding:0 4px}}
 </style>
 <style>
 /* ===== HUD ===== */
@@ -1350,7 +1351,10 @@ window.TM_I18N={
 "Bonus": "Bonus",
 "Mention excellence : en {d} jours": "Excellence award: within {d} days",
 "Contrat {a}/{b} : {c}": "Contract {a}/{b}: {c}",
-"La Deûle": "The Deûle"
+"La Deûle": "The Deûle",
+"Plan de mobilité réalisé en {d} jour{d#|s}": "Mobility plan completed in {d} day{d#|s}",
+"Plan de mobilité pas encore réalisé": "Mobility plan not completed yet",
+"Plans simplifiés d’après la géographie réelle des villes (quartiers, fleuves, parcs).": "Simplified maps based on the real geography of each city (districts, rivers, parks)."
 },
 "es": {
 "Bus": "Autobús",
@@ -2002,7 +2006,10 @@ window.TM_I18N={
 "Bonus": "Bonus",
 "Mention excellence : en {d} jours": "Mención excelencia: en {d} días",
 "Contrat {a}/{b} : {c}": "Contrato {a}/{b}: {c}",
-"La Deûle": "El Deûle"
+"La Deûle": "El Deûle",
+"Plan de mobilité réalisé en {d} jour{d#|s}": "Plan de movilidad completado en {d} día{d#|s}",
+"Plan de mobilité pas encore réalisé": "Plan de movilidad aún no completado",
+"Plans simplifiés d’après la géographie réelle des villes (quartiers, fleuves, parcs).": "Planos simplificados según la geografía real de las ciudades (barrios, ríos, parques)."
 },
 "de": {
 "Bus": "Bus",
@@ -2654,7 +2661,10 @@ window.TM_I18N={
 "Bonus": "Bonus",
 "Mention excellence : en {d} jours": "Auszeichnung Exzellenz: in {d} Tagen",
 "Contrat {a}/{b} : {c}": "Vertrag {a}/{b}: {c}",
-"La Deûle": "Die Deûle"
+"La Deûle": "Die Deûle",
+"Plan de mobilité réalisé en {d} jour{d#|s}": "Mobilitätsplan erfüllt in {d} Tag{d#|en}",
+"Plan de mobilité pas encore réalisé": "Mobilitätsplan noch nicht erfüllt",
+"Plans simplifiés d’après la géographie réelle des villes (quartiers, fleuves, parcs).": "Vereinfachte Pläne nach der echten Geografie der Städte (Viertel, Flüsse, Parks)."
 }
 };
 // ---------- données des villes (plans simplifiés : vrais quartiers, positions approximatives) ----------
@@ -4642,8 +4652,8 @@ function homeLoad(b){
 function homeCredits(b){
   b.appendChild(homeBack('main','Crédits'));
   var c=el('div','hcred');
-  [['Urbanis','Jeu de gestion de transports en commun.'],['Conception et développement','Équipe Urbanis'],['Cartes','© contributeurs OpenStreetMap (ODbL)'],['Sons et graphismes','Générés dans le jeu, aucune ressource externe.']].forEach(function(r){var d=el('div','cr');d.appendChild(el('b','',r[0]));d.appendChild(el('span','',r[1]));c.appendChild(d)});
-  b.appendChild(c);b.appendChild(el('div','hver','Urbanis · v1.2'));
+  [['Urbanis','Jeu de gestion de transports en commun.'],['Conception et développement','Équipe Urbanis'],['Cartes','Plans simplifiés d\u2019après la géographie réelle des villes (quartiers, fleuves, parcs).'],['Sons et graphismes','Générés dans le jeu, aucune ressource externe.']].forEach(function(r){var d=el('div','cr');d.appendChild(el('b','',r[0]));d.appendChild(el('span','',r[1]));c.appendChild(d)});
+  b.appendChild(c);b.appendChild(el('div','hver','Urbanis · v1.3'));
 }
 function showHome(){
   var b=$('#homeBody');clear(b);var v=UI.hv||'main';
@@ -4667,7 +4677,7 @@ function showHome(){
   [['Nouvelle partie',function(){UI.hsb=false;UI.hv='cities';showHome()}],['Charger une partie',function(){UI.hv='load';showHome()}]].forEach(function(x){var q=el('button','hbtn',x[0]);q.type='button';q.onclick=function(){unlockAudio();SFX.click();x[1]()};r.appendChild(q)});b.appendChild(r);
   var r4=el('div','hrow4');
   [['Succès','medal',function(){UI.menuTab='scores';openMenu()}],['Scores','trophy',function(){UI.menuTab='scores';openMenu()}],['Paramètres','gear',function(){UI.menuTab='reglages';openMenu()}],['Crédits','users',function(){UI.hv='credits';showHome()}]].forEach(function(x){var q=el('button');q.type='button';q.appendChild(icEl(x[1]));q.appendChild(el('span','',x[0]));q.onclick=function(){SFX.click();x[2]()};r4.appendChild(q)});b.appendChild(r4);
-  b.appendChild(el('div','hver','Urbanis · v1.2'));
+  b.appendChild(el('div','hver','Urbanis · v1.3'));
 }
 function showWelcome(){openHome()}
 
@@ -5073,7 +5083,7 @@ function menuScores(m){
   m.appendChild(el('h3','','Meilleurs scores'));
   CITIES.forEach(function(c,i){
     var r=el('div','scrow');r.appendChild(el('span','cn',String(i+1)));
-    var x=el('span','sx');x.appendChild(el('b','',c.name));x.appendChild(el('small','',i>=PROG.unlocked?'Verrouillée':PROG.best[c.id]?_t('Objectif atteint en {d} jour{d#|s}',{d:PROG.best[c.id]}):_t('Objectif {m} · pas encore atteint',{m:fmt(c.goal)})));r.appendChild(x);
+    var x=el('span','sx');x.appendChild(el('b','',c.name));x.appendChild(el('small','',i>=PROG.unlocked?'Verrouillée':PROG.best[c.id]?_t('Plan de mobilité réalisé en {d} jour{d#|s}',{d:PROG.best[c.id]}):tr('Plan de mobilité pas encore réalisé')));r.appendChild(x);
     var y=el('span','sr2');if(i>=PROG.unlocked)y.appendChild(icEl('lock'));else{y.appendChild(starsEl(stars(c.id),false));y.appendChild(el('div','',_t('Excellence en {d} j',{d:c.par})))}
     r.appendChild(y);m.appendChild(r);
   });

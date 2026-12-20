@@ -6,7 +6,7 @@ Jeu de gestion de transports en commun, navigateur, mobile d'abord, interface en
 - Réponds en français à Alex (le propriétaire). Tout reste original : ne copie ni le nom, ni les illustrations, ni les textes de « City Transport Manager » (référence d'inspiration seulement).
 - Monnaie unique : l'euro. Pas d'étoiles ni d'arbre de recherche. Progression par ZONES de ville débloquées par des CONTRATS municipaux.
 - Pas de réseau à l'exécution (le jeu est publié comme artefact avec CSP strict) : pas de fetch, pas d'alert/confirm/prompt, localStorage seulement dans try/catch.
-- Les cartes réelles viennent d'OpenStreetMap, intégrées à l'avance (≤ ~450 ko par ville) ; mention « © contributeurs OpenStreetMap (ODbL) » dans les Crédits.
+- Si des données OpenStreetMap sont intégrées un jour (≤ ~450 ko par ville), ajouter la mention « © contributeurs OpenStreetMap (ODbL) » dans les Crédits.
 
 ## Structure
 - `src/head.html` (CSS + squelette DOM), `src/data.js` (window.TM_CITIES : 5 villes Lille, Bordeaux, Lyon, Marseille, Paris), `src/game.js` (une IIFE : simulation + UI + rendu canvas), `src/tail.html`, `src/scenario.js` (réseau de test).
@@ -19,10 +19,14 @@ Jeu de gestion de transports en commun, navigateur, mobile d'abord, interface en
 - API de la simulation exposée à l'UI : `window.TM_X` (zones, contrats, dépôts, prêt, prix des billets, jalons, couverture), `window.TM_UPG` (améliorations), `window.TM_ACH` (succès).
 
 ## Feuille de route
-1. Fusionner les travaux d'agents (UI sombre, zones/contrats, i18n, cartes OSM) — voir l'historique de la branche `dev`.
+1. ~~Fusionner les travaux d'agents (UI sombre, zones/contrats, i18n)~~ — fait.
 2. Vraies cartes OSM par ville (rues, eau, parcs, vrais arrêts) + vrais quartiers.
 3. Équilibrage avec de vrais joueurs ; tutoriel ; accessibilité ; perfs sur vrai téléphone.
 4. Publication (GitHub Pages ou autre) ; icône/PWA.
 
-## État de la branche `lot2-wip` (instantané en cours de travail)
-Fusion de l'UI sombre + accueil/langues (i18n.js), de la simulation (zones, contrats, trafic, événements, dépôts, prêt, jalons, succès) : le code compile et les tests passent sauf 1 (comptabilité des recettes). À finir : brancher les achats de l'UI sur buildLine/buyVehicle/buyTaxi (zones, dépôts), supprimer les restes d'étoiles, traduire les textes de la simulation, vérifier tous les écrans, puis intégrer les vraies cartes OpenStreetMap.
+## État (dev, v1.3)
+- `lot2-wip` est fusionnée dans `dev`. Progression : contrats municipaux par zone (une zone ouverte par contrat, prime en euros), puis contrat final « Plan de mobilité » (couverture ≥ 60 %, satisfaction ≥ 65 %, caisse ≥ objectif de la ville) = victoire. Plus d'étoiles : mentions bien / très bien / excellence selon le nombre de jours (`CITY.par`).
+- Guide interactif (`TUT` dans game.js) : chaque étape attend l'action du joueur (`w`).
+- Carte : parcs, lacs, canaux et périphérique réels dans `data.js` (`parks`, `lakes`, `ring`, `water`), trame de rues procédurale. Les données OpenStreetMap brutes ne sont pas intégrées (Overpass injoignable depuis l'environnement de développement).
+- Équilibrage vérifié avec `MAXDAY=80 node tools/bots.js <villes> passif,casuel,bus,expert,malin 2` : le joueur passif ne gagne aucune ville, l'occasionnel gagne Lille, les joueurs actifs gagnent tout en 17 à 42 jours.
+- Traductions : `python3 tools/i18n_extra.py` puis `python3 tools/i18n_check.py` (doit afficher 0).

@@ -1938,8 +1938,8 @@ function homeLoad(b){
 function homeCredits(b){
   b.appendChild(homeBack('main','Crédits'));
   var c=el('div','hcred');
-  [['Urbanis','Jeu de gestion de transports en commun.'],['Conception et développement','Équipe Urbanis'],['Cartes','© contributeurs OpenStreetMap (ODbL)'],['Sons et graphismes','Générés dans le jeu, aucune ressource externe.']].forEach(function(r){var d=el('div','cr');d.appendChild(el('b','',r[0]));d.appendChild(el('span','',r[1]));c.appendChild(d)});
-  b.appendChild(c);b.appendChild(el('div','hver','Urbanis · v1.2'));
+  [['Urbanis','Jeu de gestion de transports en commun.'],['Conception et développement','Équipe Urbanis'],['Cartes','Plans simplifiés d\u2019après la géographie réelle des villes (quartiers, fleuves, parcs).'],['Sons et graphismes','Générés dans le jeu, aucune ressource externe.']].forEach(function(r){var d=el('div','cr');d.appendChild(el('b','',r[0]));d.appendChild(el('span','',r[1]));c.appendChild(d)});
+  b.appendChild(c);b.appendChild(el('div','hver','Urbanis · v1.3'));
 }
 function showHome(){
   var b=$('#homeBody');clear(b);var v=UI.hv||'main';
@@ -1963,7 +1963,7 @@ function showHome(){
   [['Nouvelle partie',function(){UI.hsb=false;UI.hv='cities';showHome()}],['Charger une partie',function(){UI.hv='load';showHome()}]].forEach(function(x){var q=el('button','hbtn',x[0]);q.type='button';q.onclick=function(){unlockAudio();SFX.click();x[1]()};r.appendChild(q)});b.appendChild(r);
   var r4=el('div','hrow4');
   [['Succès','medal',function(){UI.menuTab='scores';openMenu()}],['Scores','trophy',function(){UI.menuTab='scores';openMenu()}],['Paramètres','gear',function(){UI.menuTab='reglages';openMenu()}],['Crédits','users',function(){UI.hv='credits';showHome()}]].forEach(function(x){var q=el('button');q.type='button';q.appendChild(icEl(x[1]));q.appendChild(el('span','',x[0]));q.onclick=function(){SFX.click();x[2]()};r4.appendChild(q)});b.appendChild(r4);
-  b.appendChild(el('div','hver','Urbanis · v1.2'));
+  b.appendChild(el('div','hver','Urbanis · v1.3'));
 }
 function showWelcome(){openHome()}
 
@@ -2369,7 +2369,7 @@ function menuScores(m){
   m.appendChild(el('h3','','Meilleurs scores'));
   CITIES.forEach(function(c,i){
     var r=el('div','scrow');r.appendChild(el('span','cn',String(i+1)));
-    var x=el('span','sx');x.appendChild(el('b','',c.name));x.appendChild(el('small','',i>=PROG.unlocked?'Verrouillée':PROG.best[c.id]?_t('Objectif atteint en {d} jour{d#|s}',{d:PROG.best[c.id]}):_t('Objectif {m} · pas encore atteint',{m:fmt(c.goal)})));r.appendChild(x);
+    var x=el('span','sx');x.appendChild(el('b','',c.name));x.appendChild(el('small','',i>=PROG.unlocked?'Verrouillée':PROG.best[c.id]?_t('Plan de mobilité réalisé en {d} jour{d#|s}',{d:PROG.best[c.id]}):tr('Plan de mobilité pas encore réalisé')));r.appendChild(x);
     var y=el('span','sr2');if(i>=PROG.unlocked)y.appendChild(icEl('lock'));else{y.appendChild(starsEl(stars(c.id),false));y.appendChild(el('div','',_t('Excellence en {d} j',{d:c.par})))}
     r.appendChild(y);m.appendChild(r);
   });
