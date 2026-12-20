@@ -24,5 +24,5 @@ Jeu de gestion de transports en commun, navigateur, mobile d'abord, interface en
 3. Équilibrage avec de vrais joueurs ; tutoriel ; accessibilité ; perfs sur vrai téléphone.
 4. Publication (GitHub Pages ou autre) ; icône/PWA.
 
-## État de la branche `lot2-wip` (instantané en cours de travail)
-Fusion de l'UI sombre + accueil/langues (i18n.js), de la simulation (zones, contrats, trafic, événements, dépôts, prêt, jalons, succès) : le code compile et les tests passent sauf 1 (comptabilité des recettes). À finir : brancher les achats de l'UI sur buildLine/buyVehicle/buyTaxi (zones, dépôts), supprimer les restes d'étoiles, traduire les textes de la simulation, vérifier tous les écrans, puis intégrer les vraies cartes OpenStreetMap.
+## État de la branche `lot2-wip`
+UI sombre + accueil/langues (i18n.js), simulation (zones, contrats municipaux, trafic, événements, dépôts, prêt, jalons, succès) intégrées ; achats via buildLine/buyVehicle/buyTaxi ; tests verts (regress 1203, sim, bots, i18n_check). Voir CHANGES.md. Reste : vraies cartes OpenStreetMap, lignes dessinées à travers les zones fermées, traductions es/de à relire, noms de villes/quartiers non traduits, service worker/PWA hors ligne, équilibrage avec de vrais joueurs.
