@@ -386,7 +386,7 @@ function condValue(c){
 function condOk(c){var v=condValue(c);return c[0]==='lowloss'?v<=c[1]:v>=c[1]}
 function condPct(c){var v=condValue(c);if(c[0]==='lowloss')return v<=c[1]?100:Math.max(0,Math.min(99,Math.floor(100*c[1]/Math.max(1,v))));return Math.max(0,Math.min(100,Math.floor(100*v/Math.max(1e-9,c[1]))))}
 // contrat final (toutes les zones ouvertes) : couverture de toute la ville, satisfaction et caisse de fin
-var GOAL={cover:65,sat:70};
+var GOAL={cover:60,sat:65};
 function goalConds(){return[['cover',GOAL.cover],['sat',GOAL.sat],['money',CITY.goal]]}
 function goalOk(){return goalConds().every(condOk)}
 function contractDefs(){
@@ -1767,7 +1767,7 @@ function toast(msg,kind){
   var now=Date.now();if(msg===UI.lastToast&&now-UI.lastToastT<1500)return;UI.lastToast=msg;UI.lastToastT=now;
   var box=$('#toasts'),t=el('div','toast '+(kind||''));t.appendChild(icEl(icn));t.appendChild(el('span','',msg));
   box.appendChild(t);
-  while(box.children.length>3)box.removeChild(box.firstChild);
+  while(box.children.length>2)box.removeChild(box.firstChild);
   setTimeout(function(){t.classList.add('out');setTimeout(function(){try{t.remove()}catch(e){}},320)},3400);
 }
 function clearToasts(){clear($('#toasts'))}
@@ -1788,8 +1788,8 @@ function dayCard(day,rev,wage,keep){
   if(worst.length){q.appendChild(document.createTextNode(tr('Files les plus longues : ')));worst.forEach(function(n,i){if(i)q.appendChild(document.createTextNode(' · '));var b=el('b','',n.name+' '+n.q.length);q.appendChild(b)})}
   else q.textContent=tr('Aucune file d\u2019attente. Beau travail !');
   c.appendChild(q);
-  if(PROG.tips!==false){c.appendChild(el('div','tip',_t('Astuce : {t}',{t:tr(TIPS[UI.tip%TIPS.length])})));UI.tip++}
-  UI.dc=true;c.classList.add('show');clearTimeout(dayCardT);if(!keep)dayCardT=setTimeout(hideDayCard,9000);
+  if(PROG.tips!==false&&day<=4){c.appendChild(el('div','tip',_t('Astuce : {t}',{t:tr(TIPS[UI.tip%TIPS.length])})));UI.tip++}
+  UI.dc=true;c.classList.add('show');clearTimeout(dayCardT);if(!keep)dayCardT=setTimeout(hideDayCard,day<=4?8000:5000);
 }
 function hideDayCard(){UI.dc=false;clearTimeout(dayCardT);$('#daycard').classList.remove('show')}
 
@@ -1962,7 +1962,7 @@ var TUT=[
   {t:'Bienvenue à {c}',p:function(){return S.sandbox?'Mode bac à sable : construis librement, sans objectif ni faillite.':'Tu diriges les transports de la ville. Un seul fil conducteur : les contrats municipaux. Chaque contrat rempli ouvre une nouvelle zone de la ville et rapporte une prime. Tout s\u2019achète en euros.'},hl:'#zonesP'},
   {t:'Ouvre les lignes',p:function(){return 'Touche le bouton « Lignes » à droite.'},hl:'#bLines',w:function(){return UI.sheet==='lines'||UI.sheet==='build'||!!S.build||S.lines.length>0}},
   {t:'Choisis le bus',p:function(){return 'Touche « Nouvelle ligne », puis « Bus » : le moins cher, idéal pour débuter.'},hl:'#sheet',w:function(){return !!S.build||S.lines.length>0}},
-  {t:'Pose les arrêts',p:function(){return 'Touche 3 quartiers voisins sur la carte, dans l\u2019ordre. Les quartiers grisés appartiennent à des zones encore fermées.'},w:function(){return S.lines.length>0||!!(S.build&&S.build.stops.length>=3)}},
+  {t:'Pose les arrêts',mini:1,p:function(){return 'Touche 3 quartiers voisins sur la carte, dans l\u2019ordre (glisse pour déplacer la carte).'},w:function(){return S.lines.length>0||!!(S.build&&S.build.stops.length>=3)}},
   {t:'Valide la ligne',p:function(){return 'Touche « Valider » : le premier bus part aussitôt.'},hl:'#sheet',w:function(){return S.lines.length>0}},
   {t:'Suis ton contrat',p:function(){return 'Le bouton Objectifs (en haut à droite) montre le contrat en cours et ses conditions. Ajoute des véhicules quand les voyageurs s\u2019entassent aux arrêts.'},hl:'#bObj'}
 ];
@@ -1972,7 +1972,7 @@ function tutStep(){
   var c=$('#coach'),b=$('#coachBody'),s=TUT[UI.tut];clear(b);clearHl();
   if(!s){endTutorial();return}
   var h=$('#hud').getBoundingClientRect();c.style.paddingTop=(h.bottom+10)+'px';
-  b.appendChild(el('h4','',_t(s.t,{c:CITY.name})));b.appendChild(el('p','',tr(s.p())));
+  c.classList.toggle('mini',!!s.mini);b.appendChild(el('h4','',_t(s.t,{c:CITY.name})));b.appendChild(el('p','',tr(s.p())));
   var row=el('div','row'),dots=el('div','dots');TUT.forEach(function(x,i){dots.appendChild(el('i',i===UI.tut?'on':''))});row.appendChild(dots);
   row.appendChild(mbtn('Passer','','ghost',endTutorial));
   var last=UI.tut===TUT.length-1;
@@ -2220,6 +2220,7 @@ function userMoved(){UI.vt=null;UI.fit=false;UI.moved=true}
 function renderSheet(){
   var sh=$('#sheet'),v=viewNow(),side=isSide(),keep=sh.dataset.v===v?sh.scrollTop:0;
   clear(sh);
+  var ap=$('#app');if(ap)ap.classList.toggle('sheet-open',!!v);
   if(!v){sh.classList.remove('open');sh.dataset.v='';autoFit();return}
   if(v==='buildp')buildPanel(sh);
   else if(v==='build')modesPanel(sh);

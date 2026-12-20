@@ -30,6 +30,8 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 #app.calm *,#app.calm *::before,#app.calm *::after{animation:none!important;transition:none!important}
 .ocond{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin:4px 0}.ocond .ic{width:16px;height:16px;flex:none}.ocond span{flex:1}.ocond b{color:var(--ink);font-weight:700}.ocond.ok{color:var(--good)}.ocond.ok b{color:var(--good)}
 .btag{display:inline-block;font-size:11px;font-weight:800;color:#1f2933;background:var(--gold);border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:2px}
+#coach.mini .cc{padding:8px 12px}#coach.mini .cc h4{font-size:13px}#coach.mini .cc p{margin:0 0 4px;font-size:12px}#coach.mini .dots{display:none}#coach.mini .btn{min-height:36px}
+@media(max-width:640px){#app.sheet-open #daycard{display:none!important}}
 </style>
 <style>
 /* ===== HUD ===== */
@@ -726,7 +728,7 @@ window.TM_I18N={
 "Transporter 2 000 passagers": "Carry 2,000 passengers",
 "Relier deux pôles d’affaires par le train": "Link two business hubs by train",
 "Desservir tous les quartiers": "Serve every district",
-"Atteindre {m} en caisse": "Reach {m} in cash",
+"Atteindre {m} en caisse": "Reach {m} in the bank",
 "Mission : {t} · +{m}": "Mission: {t} · +{m}",
 "{e} à {n} : affluence ×3 pendant 50 s": "{e} in {n}: crowds ×3 for 50 s",
 "Pour débuter : une petite ville compacte": "To start: a small, compact city",
@@ -1312,7 +1314,42 @@ window.TM_I18N={
 "La Défense et Ouest": "La Défense and West",
 "Sud": "South",
 "Banlieue nord et est": "Northern and eastern suburbs",
-"Niv. {n}": "Lv. {n}"
+"Niv. {n}": "Lv. {n}",
+"Plan de mobilité de {c}": "{c} mobility plan",
+"Premier plan de mobilité": "First mobility plan",
+"Réalise le plan de mobilité d’une ville": "Complete a city's mobility plan",
+"Mention excellence": "Excellence award",
+"Mention très bien": "Very good award",
+"Mention bien": "Good award",
+"Obtiens la mention excellence dans une ville": "Earn the excellence award in a city",
+"Plan de mobilité réalisé !": "Mobility plan complete!",
+"{c} est entièrement desservie, en {d} jour{d#|s}.": "{c} is fully served, in {d} day{d#|s}.",
+"Mention excellence en {d} jours ou moins.": "Excellence award in {d} days or fewer.",
+"Mention excellence : performance parfaite !": "Excellence award: a perfect run!",
+"{z} zones à ouvrir": "{z} zones to open",
+"Remplace la partie en cours (jour {d})": "Replaces the current game (day {d})",
+"Bienvenue à {c}": "Welcome to {c}",
+"Mode bac à sable : construis librement, sans objectif ni faillite.": "Sandbox mode: build freely, with no goal and no bankruptcy.",
+"Tu diriges les transports de la ville. Un seul fil conducteur : les contrats municipaux. Chaque contrat rempli ouvre une nouvelle zone de la ville et rapporte une prime. Tout s’achète en euros.": "You run the city's transport. One common thread: city contracts. Each contract you fulfil opens a new zone of the city and pays a bonus. Everything is bought in euros.",
+"Ouvre les lignes": "Open the lines",
+"Touche le bouton « Lignes » à droite.": "Tap the “Lines” button on the right.",
+"Choisis le bus": "Pick the bus",
+"Touche « Nouvelle ligne », puis « Bus » : le moins cher, idéal pour débuter.": "Tap “New line”, then “Bus”: the cheapest, ideal to start.",
+"Touche 3 quartiers voisins sur la carte, dans l’ordre (glisse pour déplacer la carte).": "Tap 3 neighbouring districts on the map, in order (drag to move the map).",
+"Valide la ligne": "Confirm the line",
+"Touche « Valider » : le premier bus part aussitôt.": "Tap “Confirm”: the first bus sets off right away.",
+"Suis ton contrat": "Follow your contract",
+"Le bouton Objectifs (en haut à droite) montre le contrat en cours et ses conditions. Ajoute des véhicules quand les voyageurs s’entassent aux arrêts.": "The Goals button (top right) shows the current contract and its conditions. Add vehicles when passengers pile up at stops.",
+"Touche « Lignes » puis « Nouvelle ligne » pour tracer ta première ligne.": "Tap “Lines” then “New line” to draw your first line.",
+"Touche encore pour confirmer : la partie de cette ville sera perdue (tes mentions et records sont conservés).": "Tap again to confirm: this city's game will be lost (your awards and records are kept).",
+"Efface la partie en cours de cette ville. Les autres villes, tes mentions et tes records sont conservés.": "Erases this city's current game. Other cities, your awards and records are kept.",
+"Dernière étape : toute la ville est ouverte. Remplis ces trois conditions pour réaliser le plan de mobilité de {c}.": "Final step: the whole city is open. Meet these three conditions to complete the {c} mobility plan.",
+"Ouvre la zone {z}.": "Opens the {z} zone.",
+"Ensuite : plan de mobilité de {c}": "Then: {c} mobility plan",
+"Zones ouvertes": "Open zones",
+"Bonus": "Bonus",
+"Mention excellence : en {d} jours": "Excellence award: within {d} days",
+"Contrat {a}/{b} : {c}": "Contract {a}/{b}: {c}"
 },
 "es": {
 "Bus": "Autobús",
@@ -1342,7 +1379,7 @@ window.TM_I18N={
 "Transporter 2 000 passagers": "Transporta 2000 pasajeros",
 "Relier deux pôles d’affaires par le train": "Une dos polos de negocios en tren",
 "Desservir tous les quartiers": "Conecta todos los barrios",
-"Atteindre {m} en caisse": "Alcanza {m} en caja",
+"Atteindre {m} en caisse": "Alcanzar {m} en caja",
 "Mission : {t} · +{m}": "Misión: {t} · +{m}",
 "{e} à {n} : affluence ×3 pendant 50 s": "{e} en {n}: afluencia ×3 durante 50 s",
 "Pour débuter : une petite ville compacte": "Para empezar: una ciudad pequeña y compacta",
@@ -1928,7 +1965,42 @@ window.TM_I18N={
 "La Défense et Ouest": "La Défense y oeste",
 "Sud": "Sur",
 "Banlieue nord et est": "Periferia norte y este",
-"Niv. {n}": "Nv. {n}"
+"Niv. {n}": "Nv. {n}",
+"Plan de mobilité de {c}": "Plan de movilidad de {c}",
+"Premier plan de mobilité": "Primer plan de movilidad",
+"Réalise le plan de mobilité d’une ville": "Completa el plan de movilidad de una ciudad",
+"Mention excellence": "Mención excelencia",
+"Mention très bien": "Mención muy bien",
+"Mention bien": "Mención bien",
+"Obtiens la mention excellence dans une ville": "Consigue la mención excelencia en una ciudad",
+"Plan de mobilité réalisé !": "¡Plan de movilidad completado!",
+"{c} est entièrement desservie, en {d} jour{d#|s}.": "{c} está totalmente cubierta, en {d} día{d#|s}.",
+"Mention excellence en {d} jours ou moins.": "Mención excelencia en {d} días o menos.",
+"Mention excellence : performance parfaite !": "Mención excelencia: ¡actuación perfecta!",
+"{z} zones à ouvrir": "{z} zonas por abrir",
+"Remplace la partie en cours (jour {d})": "Sustituye la partida en curso (día {d})",
+"Bienvenue à {c}": "Bienvenido a {c}",
+"Mode bac à sable : construis librement, sans objectif ni faillite.": "Modo libre: construye sin objetivo ni quiebra.",
+"Tu diriges les transports de la ville. Un seul fil conducteur : les contrats municipaux. Chaque contrat rempli ouvre une nouvelle zone de la ville et rapporte une prime. Tout s’achète en euros.": "Diriges el transporte de la ciudad. Un solo hilo conductor: los contratos municipales. Cada contrato cumplido abre una nueva zona y da una prima. Todo se compra en euros.",
+"Ouvre les lignes": "Abre las líneas",
+"Touche le bouton « Lignes » à droite.": "Toca el botón «Líneas» a la derecha.",
+"Choisis le bus": "Elige el autobús",
+"Touche « Nouvelle ligne », puis « Bus » : le moins cher, idéal pour débuter.": "Toca «Nueva línea» y luego «Autobús»: el más barato, ideal para empezar.",
+"Touche 3 quartiers voisins sur la carte, dans l’ordre (glisse pour déplacer la carte).": "Toca 3 barrios vecinos en el mapa, en orden (desliza para mover el mapa).",
+"Valide la ligne": "Confirma la línea",
+"Touche « Valider » : le premier bus part aussitôt.": "Toca «Confirmar»: el primer autobús sale enseguida.",
+"Suis ton contrat": "Sigue tu contrato",
+"Le bouton Objectifs (en haut à droite) montre le contrat en cours et ses conditions. Ajoute des véhicules quand les voyageurs s’entassent aux arrêts.": "El botón Objetivos (arriba a la derecha) muestra el contrato en curso y sus condiciones. Añade vehículos cuando los viajeros se acumulen en las paradas.",
+"Touche « Lignes » puis « Nouvelle ligne » pour tracer ta première ligne.": "Toca «Líneas» y luego «Nueva línea» para trazar tu primera línea.",
+"Touche encore pour confirmer : la partie de cette ville sera perdue (tes mentions et records sont conservés).": "Toca otra vez para confirmar: se perderá la partida de esta ciudad (tus menciones y récords se conservan).",
+"Efface la partie en cours de cette ville. Les autres villes, tes mentions et tes records sont conservés.": "Borra la partida en curso de esta ciudad. Las demás ciudades, tus menciones y récords se conservan.",
+"Dernière étape : toute la ville est ouverte. Remplis ces trois conditions pour réaliser le plan de mobilité de {c}.": "Última etapa: toda la ciudad está abierta. Cumple estas tres condiciones para completar el plan de movilidad de {c}.",
+"Ouvre la zone {z}.": "Abre la zona {z}.",
+"Ensuite : plan de mobilité de {c}": "Después: plan de movilidad de {c}",
+"Zones ouvertes": "Zonas abiertas",
+"Bonus": "Bonus",
+"Mention excellence : en {d} jours": "Mención excelencia: en {d} días",
+"Contrat {a}/{b} : {c}": "Contrato {a}/{b}: {c}"
 },
 "de": {
 "Bus": "Bus",
@@ -2544,7 +2616,42 @@ window.TM_I18N={
 "La Défense et Ouest": "La Défense und Westen",
 "Sud": "Süden",
 "Banlieue nord et est": "Nördliche und östliche Vororte",
-"Niv. {n}": "Stufe {n}"
+"Niv. {n}": "Stufe {n}",
+"Plan de mobilité de {c}": "Mobilitätsplan für {c}",
+"Premier plan de mobilité": "Erster Mobilitätsplan",
+"Réalise le plan de mobilité d’une ville": "Erfülle den Mobilitätsplan einer Stadt",
+"Mention excellence": "Auszeichnung Exzellenz",
+"Mention très bien": "Auszeichnung sehr gut",
+"Mention bien": "Auszeichnung gut",
+"Obtiens la mention excellence dans une ville": "Hol dir die Auszeichnung Exzellenz in einer Stadt",
+"Plan de mobilité réalisé !": "Mobilitätsplan erfüllt!",
+"{c} est entièrement desservie, en {d} jour{d#|s}.": "{c} ist vollständig angebunden, in {d} Tag{d#|en}.",
+"Mention excellence en {d} jours ou moins.": "Auszeichnung Exzellenz in {d} Tagen oder weniger.",
+"Mention excellence : performance parfaite !": "Auszeichnung Exzellenz: perfekte Leistung!",
+"{z} zones à ouvrir": "{z} Zonen zu öffnen",
+"Remplace la partie en cours (jour {d})": "Ersetzt das laufende Spiel (Tag {d})",
+"Bienvenue à {c}": "Willkommen in {c}",
+"Mode bac à sable : construis librement, sans objectif ni faillite.": "Sandkasten: bau frei, ohne Ziel und ohne Pleite.",
+"Tu diriges les transports de la ville. Un seul fil conducteur : les contrats municipaux. Chaque contrat rempli ouvre une nouvelle zone de la ville et rapporte une prime. Tout s’achète en euros.": "Du leitest den Nahverkehr der Stadt. Ein roter Faden: städtische Verträge. Jeder erfüllte Vertrag öffnet eine neue Zone und bringt eine Prämie. Alles wird in Euro gekauft.",
+"Ouvre les lignes": "Öffne die Linien",
+"Touche le bouton « Lignes » à droite.": "Tippe rechts auf „Linien“.",
+"Choisis le bus": "Wähle den Bus",
+"Touche « Nouvelle ligne », puis « Bus » : le moins cher, idéal pour débuter.": "Tippe auf „Neue Linie“ und dann „Bus“: am günstigsten, ideal zum Start.",
+"Touche 3 quartiers voisins sur la carte, dans l’ordre (glisse pour déplacer la carte).": "Tippe der Reihe nach 3 benachbarte Stadtteile an (ziehen, um die Karte zu bewegen).",
+"Valide la ligne": "Linie bestätigen",
+"Touche « Valider » : le premier bus part aussitôt.": "Tippe auf „Bestätigen“: der erste Bus fährt sofort los.",
+"Suis ton contrat": "Verfolge deinen Vertrag",
+"Le bouton Objectifs (en haut à droite) montre le contrat en cours et ses conditions. Ajoute des véhicules quand les voyageurs s’entassent aux arrêts.": "Die Schaltfläche Ziele (oben rechts) zeigt den laufenden Vertrag und seine Bedingungen. Füge Fahrzeuge hinzu, wenn sich Fahrgäste an Haltestellen stauen.",
+"Touche « Lignes » puis « Nouvelle ligne » pour tracer ta première ligne.": "Tippe auf „Linien“ und dann „Neue Linie“, um deine erste Linie zu zeichnen.",
+"Touche encore pour confirmer : la partie de cette ville sera perdue (tes mentions et records sont conservés).": "Tippe erneut zum Bestätigen: das Spiel dieser Stadt geht verloren (Auszeichnungen und Rekorde bleiben).",
+"Efface la partie en cours de cette ville. Les autres villes, tes mentions et tes records sont conservés.": "Löscht das laufende Spiel dieser Stadt. Andere Städte, Auszeichnungen und Rekorde bleiben erhalten.",
+"Dernière étape : toute la ville est ouverte. Remplis ces trois conditions pour réaliser le plan de mobilité de {c}.": "Letzter Schritt: die ganze Stadt ist offen. Erfülle diese drei Bedingungen für den Mobilitätsplan von {c}.",
+"Ouvre la zone {z}.": "Öffnet die Zone {z}.",
+"Ensuite : plan de mobilité de {c}": "Danach: Mobilitätsplan für {c}",
+"Zones ouvertes": "Offene Zonen",
+"Bonus": "Bonus",
+"Mention excellence : en {d} jours": "Auszeichnung Exzellenz: in {d} Tagen",
+"Contrat {a}/{b} : {c}": "Vertrag {a}/{b}: {c}"
 }
 };
 // ---------- données des villes (plans simplifiés : vrais quartiers, positions approximatives) ----------
@@ -2980,7 +3087,7 @@ function condValue(c){
 function condOk(c){var v=condValue(c);return c[0]==='lowloss'?v<=c[1]:v>=c[1]}
 function condPct(c){var v=condValue(c);if(c[0]==='lowloss')return v<=c[1]?100:Math.max(0,Math.min(99,Math.floor(100*c[1]/Math.max(1,v))));return Math.max(0,Math.min(100,Math.floor(100*v/Math.max(1e-9,c[1]))))}
 // contrat final (toutes les zones ouvertes) : couverture de toute la ville, satisfaction et caisse de fin
-var GOAL={cover:65,sat:70};
+var GOAL={cover:60,sat:65};
 function goalConds(){return[['cover',GOAL.cover],['sat',GOAL.sat],['money',CITY.goal]]}
 function goalOk(){return goalConds().every(condOk)}
 function contractDefs(){
@@ -4361,7 +4468,7 @@ function toast(msg,kind){
   var now=Date.now();if(msg===UI.lastToast&&now-UI.lastToastT<1500)return;UI.lastToast=msg;UI.lastToastT=now;
   var box=$('#toasts'),t=el('div','toast '+(kind||''));t.appendChild(icEl(icn));t.appendChild(el('span','',msg));
   box.appendChild(t);
-  while(box.children.length>3)box.removeChild(box.firstChild);
+  while(box.children.length>2)box.removeChild(box.firstChild);
   setTimeout(function(){t.classList.add('out');setTimeout(function(){try{t.remove()}catch(e){}},320)},3400);
 }
 function clearToasts(){clear($('#toasts'))}
@@ -4382,8 +4489,8 @@ function dayCard(day,rev,wage,keep){
   if(worst.length){q.appendChild(document.createTextNode(tr('Files les plus longues : ')));worst.forEach(function(n,i){if(i)q.appendChild(document.createTextNode(' · '));var b=el('b','',n.name+' '+n.q.length);q.appendChild(b)})}
   else q.textContent=tr('Aucune file d\u2019attente. Beau travail !');
   c.appendChild(q);
-  if(PROG.tips!==false){c.appendChild(el('div','tip',_t('Astuce : {t}',{t:tr(TIPS[UI.tip%TIPS.length])})));UI.tip++}
-  UI.dc=true;c.classList.add('show');clearTimeout(dayCardT);if(!keep)dayCardT=setTimeout(hideDayCard,9000);
+  if(PROG.tips!==false&&day<=4){c.appendChild(el('div','tip',_t('Astuce : {t}',{t:tr(TIPS[UI.tip%TIPS.length])})));UI.tip++}
+  UI.dc=true;c.classList.add('show');clearTimeout(dayCardT);if(!keep)dayCardT=setTimeout(hideDayCard,day<=4?8000:5000);
 }
 function hideDayCard(){UI.dc=false;clearTimeout(dayCardT);$('#daycard').classList.remove('show')}
 
@@ -4556,7 +4663,7 @@ var TUT=[
   {t:'Bienvenue à {c}',p:function(){return S.sandbox?'Mode bac à sable : construis librement, sans objectif ni faillite.':'Tu diriges les transports de la ville. Un seul fil conducteur : les contrats municipaux. Chaque contrat rempli ouvre une nouvelle zone de la ville et rapporte une prime. Tout s\u2019achète en euros.'},hl:'#zonesP'},
   {t:'Ouvre les lignes',p:function(){return 'Touche le bouton « Lignes » à droite.'},hl:'#bLines',w:function(){return UI.sheet==='lines'||UI.sheet==='build'||!!S.build||S.lines.length>0}},
   {t:'Choisis le bus',p:function(){return 'Touche « Nouvelle ligne », puis « Bus » : le moins cher, idéal pour débuter.'},hl:'#sheet',w:function(){return !!S.build||S.lines.length>0}},
-  {t:'Pose les arrêts',p:function(){return 'Touche 3 quartiers voisins sur la carte, dans l\u2019ordre. Les quartiers grisés appartiennent à des zones encore fermées.'},w:function(){return S.lines.length>0||!!(S.build&&S.build.stops.length>=3)}},
+  {t:'Pose les arrêts',mini:1,p:function(){return 'Touche 3 quartiers voisins sur la carte, dans l\u2019ordre (glisse pour déplacer la carte).'},w:function(){return S.lines.length>0||!!(S.build&&S.build.stops.length>=3)}},
   {t:'Valide la ligne',p:function(){return 'Touche « Valider » : le premier bus part aussitôt.'},hl:'#sheet',w:function(){return S.lines.length>0}},
   {t:'Suis ton contrat',p:function(){return 'Le bouton Objectifs (en haut à droite) montre le contrat en cours et ses conditions. Ajoute des véhicules quand les voyageurs s\u2019entassent aux arrêts.'},hl:'#bObj'}
 ];
@@ -4566,7 +4673,7 @@ function tutStep(){
   var c=$('#coach'),b=$('#coachBody'),s=TUT[UI.tut];clear(b);clearHl();
   if(!s){endTutorial();return}
   var h=$('#hud').getBoundingClientRect();c.style.paddingTop=(h.bottom+10)+'px';
-  b.appendChild(el('h4','',_t(s.t,{c:CITY.name})));b.appendChild(el('p','',tr(s.p())));
+  c.classList.toggle('mini',!!s.mini);b.appendChild(el('h4','',_t(s.t,{c:CITY.name})));b.appendChild(el('p','',tr(s.p())));
   var row=el('div','row'),dots=el('div','dots');TUT.forEach(function(x,i){dots.appendChild(el('i',i===UI.tut?'on':''))});row.appendChild(dots);
   row.appendChild(mbtn('Passer','','ghost',endTutorial));
   var last=UI.tut===TUT.length-1;
@@ -4814,6 +4921,7 @@ function userMoved(){UI.vt=null;UI.fit=false;UI.moved=true}
 function renderSheet(){
   var sh=$('#sheet'),v=viewNow(),side=isSide(),keep=sh.dataset.v===v?sh.scrollTop:0;
   clear(sh);
+  var ap=$('#app');if(ap)ap.classList.toggle('sheet-open',!!v);
   if(!v){sh.classList.remove('open');sh.dataset.v='';autoFit();return}
   if(v==='buildp')buildPanel(sh);
   else if(v==='build')modesPanel(sh);
