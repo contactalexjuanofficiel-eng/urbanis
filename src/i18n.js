@@ -652,7 +652,8 @@ window.TM_I18N={
 "Zones ouvertes": "Open zones",
 "Bonus": "Bonus",
 "Mention excellence : en {d} jours": "Excellence award: within {d} days",
-"Contrat {a}/{b} : {c}": "Contract {a}/{b}: {c}"
+"Contrat {a}/{b} : {c}": "Contract {a}/{b}: {c}",
+"La Deûle": "The Deûle"
 },
 "es": {
 "Bus": "Autobús",
@@ -1303,7 +1304,8 @@ window.TM_I18N={
 "Zones ouvertes": "Zonas abiertas",
 "Bonus": "Bonus",
 "Mention excellence : en {d} jours": "Mención excelencia: en {d} días",
-"Contrat {a}/{b} : {c}": "Contrato {a}/{b}: {c}"
+"Contrat {a}/{b} : {c}": "Contrato {a}/{b}: {c}",
+"La Deûle": "El Deûle"
 },
 "de": {
 "Bus": "Bus",
@@ -1954,6 +1956,7 @@ window.TM_I18N={
 "Zones ouvertes": "Offene Zonen",
 "Bonus": "Bonus",
 "Mention excellence : en {d} jours": "Auszeichnung Exzellenz: in {d} Tagen",
-"Contrat {a}/{b} : {c}": "Vertrag {a}/{b}: {c}"
+"Contrat {a}/{b} : {c}": "Vertrag {a}/{b}: {c}",
+"La Deûle": "Die Deûle"
 }
 };

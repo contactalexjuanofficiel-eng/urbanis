@@ -120,7 +120,7 @@ function zoomAt(sx,sy,f){
 }
 
 // ---------- ville ----------
-var pxKm=60,CITY=null,nodes=[],edges=[],adj=[],water=[],portrait=false,raw=[];
+var pxKm=60,CITY=null,nodes=[],edges=[],adj=[],water=[],geoParks=[],geoLakes=[],geoRing=[],portrait=false,raw=[];
 function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 function geoKm(a,b){return Math.hypot(raw[a].x-raw[b].x,raw[a].y-raw[b].y)*111}
 function isConnected(){
@@ -165,6 +165,9 @@ function layout(){
   function proj(lat,lon){return{x:cx+(lon*kx-mnx)*s,y:cy+(-lat-mny)*s}}
   nodes.forEach(function(n,i){n.x=cx+(raw[i].x-mnx)*s;n.y=cy+(raw[i].y-mny)*s});
   water=(CITY.water||[]).map(function(w){return{w:w.w,fill:w.fill,pts:w.pts.map(function(p){return proj(p[0],p[1])})}});
+  var pk=s/111;function geoBlob(a){var p=proj(a[1],a[2]);return{name:a[0],x:p.x,y:p.y,r:Math.max(10,a[3]*pk)}}
+  geoParks=(CITY.parks||[]).map(geoBlob);geoLakes=(CITY.lakes||[]).map(geoBlob);
+  geoRing=(CITY.ring||[]).map(function(q){return proj(q[0],q[1])});
   adj=nodes.map(function(){return[]});
   edges.forEach(function(e){var d=dist(nodes[e.a],nodes[e.b]);adj[e.a].push({to:e.b,w:d});adj[e.b].push({to:e.a,w:d})});
   pxKm=s/111;
@@ -1056,7 +1059,7 @@ var GFX=window.GFX={night:true,fx:true,traffic:true,labels:true,guard:true,level
 var FONT='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 var netVersion=0,rmotion=false;
 try{rmotion=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)}catch(e){}
-var WATER_NAMES={bordeaux:['La Garonne'],lyon:['Le Rhône','La Saône'],marseille:['Mer Méditerranée'],paris:['La Seine']};
+var WATER_NAMES={lille:['La Deûle'],bordeaux:['La Garonne'],lyon:['Le Rhône','La Saône'],marseille:['Mer Méditerranée'],paris:['La Seine']};
 function rrc(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function rr(x,y,w,h,r){rrc(ctx,x,y,w,h,r)}
 function seg2(a,b){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
@@ -1249,22 +1252,31 @@ function paintBase(k){
   for(var gx=Math.floor(x0/48)*48;gx<=x1;gx+=48){c.moveTo(gx,y0);c.lineTo(gx,y1)}
   for(var gy=Math.floor(y0/48)*48;gy<=y1;gy+=48){c.moveTo(x0,gy);c.lineTo(x1,gy)}
   c.stroke();
-  // parcs
+  // grands parcs et bois réels (data.js : parks), puis petits squares de quartier
   R=seeded(CITY.id.length*131+nodes.length*17+7);
-  nodes.forEach(function(nd){var r=R();if(nd.type==='res'&&r<0.5||nd.type==='off'&&r<0.2){var a=R()*6.28,d=40+R()*22;paintPark(c,nd.x+Math.cos(a)*d,nd.y+Math.sin(a)*d,16+R()*10,R)}});
-  var np=0;for(i=0;i<80&&np<5;i++){var px=R()*W,py=R()*H;if(minDistNode(px,py)>110){paintPark(c,px,py,20+R()*16,R);np++}}
-  paintWater(c,k);
-  // petites rues autour des quartiers
-  c.lineCap='round';c.strokeStyle='#f9f6ee';c.lineWidth=2.1;c.beginPath();
-  nodes.forEach(function(nd){
-    var Rn=seeded(nd.i*53+5),a=Rn()*1.57;
-    for(var q=-1;q<=1;q++){
-      var o=q*17+(Rn()-.5)*5,ca=Math.cos(a),sa=Math.sin(a);
-      c.moveTo(nd.x+o*-sa-ca*40,nd.y+o*ca-sa*40);c.lineTo(nd.x+o*-sa+ca*40,nd.y+o*ca+sa*40);
-      c.moveTo(nd.x+o*ca+sa*40,nd.y+o*sa-ca*40);c.lineTo(nd.x+o*ca-sa*40,nd.y+o*sa+ca*40);
-    }
+  geoParks.forEach(function(p){paintPark(c,p.x,p.y,p.r,R)});
+  nodes.forEach(function(nd){var r=R();if(nd.type==='res'&&r<0.35){var a=R()*6.28,d=36+R()*20;paintPark(c,nd.x+Math.cos(a)*d,nd.y+Math.sin(a)*d,9+R()*6,R)}});
+  // rues : petite trame orientée par quartier (dessinée sous l'eau)
+  c.lineCap='round';
+  [[3.2,'#e2dccb'],[1.9,'#faf7ef']].forEach(function(st){
+    c.strokeStyle=st[1];c.lineWidth=st[0];c.beginPath();
+    nodes.forEach(function(nd){
+      var Rn=seeded(nd.i*53+5),a=Rn()*1.57,ca=Math.cos(a),sa=Math.sin(a),L=58;
+      for(var q=-3;q<=3;q++){
+        var o=q*15+(Rn()-.5)*4,l1=L*(1-Math.abs(q)*0.16);
+        c.moveTo(nd.x+o*-sa-ca*l1,nd.y+o*ca-sa*l1);c.lineTo(nd.x+o*-sa+ca*l1,nd.y+o*ca+sa*l1);
+        c.moveTo(nd.x+o*ca+sa*l1,nd.y+o*sa-ca*l1);c.lineTo(nd.x+o*ca-sa*l1,nd.y+o*sa+ca*l1);
+      }
+    });
+    c.stroke();
   });
-  c.stroke();
+  paintWater(c,k);
+  // lacs
+  geoLakes.forEach(function(p){c.beginPath();c.ellipse(p.x,p.y,p.r*1.15,p.r*0.8,0.3,0,6.2832);c.fillStyle='#bcd7e6';c.fill();c.lineWidth=2;c.strokeStyle='#d6e8f1';c.stroke()});
+  // périphérique / rocade
+  if(geoRing.length>2){c.lineJoin='round';polyPath(c,geoRing);c.strokeStyle='#c9bfa6';c.lineWidth=13;c.stroke();polyPath(c,geoRing);c.strokeStyle='#f3d98f';c.lineWidth=9;c.stroke()}
+  // noms des parcs
+  if(k>0.45){c.textAlign='center';c.textBaseline='middle';c.font='italic 600 10px '+FONT;c.fillStyle='rgba(74,110,52,.85)';geoParks.forEach(function(p){if(p.r>14)c.fillText(p.name,p.x,p.y+p.r*0.55)});c.textBaseline='alphabetic'}
   // routes : contours, chaussée, marquage
   c.lineJoin='round';
   c.strokeStyle='#cdc7b8';c.lineWidth=15;c.beginPath();edges.forEach(function(e){var a=nodes[e.a],b=nodes[e.b];c.moveTo(a.x,a.y);c.lineTo(b.x,b.y)});c.stroke();
@@ -2253,7 +2265,7 @@ function renderHint(){
   if(UI.tut>=0)txt='';
   else if(S.build){var md=MODES[S.build.mode],n=S.build.stops.length;
     txt=n<2?tr('Touche les quartiers dans l\u2019ordre pour poser les arrêts.')+(md.rail?' '+tr('Pôles d\u2019affaires uniquement (cercles violets).'):md.road?'':' '+tr('Tracé direct, sous terre.')):tr('Continue de toucher des quartiers, ou valide la ligne.')}
-  else if(!S.lines.length&&!S.taxis.length)txt=CITY.name+(S.sandbox?' · '+tr('bac à sable, argent illimité.'):'')+' '+tr('Touche « Lignes » puis « Nouvelle ligne » pour tracer ta première ligne.');
+  else if(!S.lines.length&&!S.taxis.length)txt=(S.sandbox?CITY.name+' · '+tr('bac à sable, argent illimité.')+' ':'')+tr('Touche « Lignes » puis « Nouvelle ligne » pour tracer ta première ligne.');
   h.textContent=txt;h.classList.toggle('show',!!txt);
 }
 function refreshUI(){renderTabs();renderSheet();renderHint();var q=$('#pausepill');if(q)updateSpeedUI()}
@@ -3020,7 +3032,9 @@ function drawZones(k){
     });
     if(vis){ctx.fillStyle='rgba(28,36,40,.22)';ctx.fill('nonzero')}
     if(!cnt)return;
-    var x=sx/cnt,y=sy/cnt;if(x<-80||x>cw+80||y<-40||y>ch+40)return;
+    // cartouche sur le quartier de la zone le plus éloigné des quartiers ouverts (évite de masquer leurs noms)
+    var bi=ids[0],bd=-1;ids.forEach(function(i){var m=1e9;nodes.forEach(function(q){if(nodeOpen(q.i))m=Math.min(m,dist(q,nodes[i]))});if(m>bd){bd=m;bi=i}});
+    var x=nodes[bi].x*k+vTX,y=nodes[bi].y*k+vTY+Math.max(16,R*0.45);if(x<-80||x>cw+80||y<-40||y>ch+40)return;
     var nm=zoneName(z),fs=Math.max(11,Math.min(14,12*Math.pow(k/0.8,0.3)));
     ctx.font='700 '+fs+'px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
     var tw=ctx.measureText(nm).width,w=tw+fs*2.6,h=fs+12,x0=x-w/2,y0=y-h/2;

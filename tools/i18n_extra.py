@@ -145,6 +145,7 @@ X={
 "Ensuite : plan de mobilité de {c}":["Then: {c} mobility plan","Después: plan de movilidad de {c}","Danach: Mobilitätsplan für {c}"],
 "Zones ouvertes":["Open zones","Zonas abiertas","Offene Zonen"],
 "Bonus":["Bonus","Bonus","Bonus"],
+"La Deûle":["The Deûle","El Deûle","Die Deûle"],
 "Mention excellence : en {d} jours":["Excellence award: within {d} days","Mención excelencia: en {d} días","Auszeichnung Exzellenz: in {d} Tagen"],
 "Contrat {a}/{b} : {c}":["Contract {a}/{b}: {c}","Contrato {a}/{b}: {c}","Vertrag {a}/{b}: {c}"],
 "Atteindre {m} en caisse":["Reach {m} in the bank","Alcanzar {m} en caja","{m} in der Kasse erreichen"],
