@@ -1,0 +1,320 @@
+// Tests de non-régression de la simulation. usage : python3 build.py && node tools/regress.js   (code de sortie ≠ 0 en cas d'échec)
+const fs=require('fs'),path=require('path');
+const ROOT=path.resolve(__dirname,'..');
+const store={};let W_=400,H_=800;
+const stub=()=>new Proxy(function(){},{get:(t,p)=>p==='parentElement'?stub():p==='getBoundingClientRect'?()=>({width:W_,height:H_,left:0,top:0}):p==='classList'?{add(){},remove(){},toggle(){}}:p==='style'?{}:p==='dataset'?{}:p==='getContext'?()=>stub():p==='appendChild'?()=>{}:()=>stub(),set:()=>true,apply:()=>stub()});
+global.document={getElementById:()=>stub(),querySelector:()=>stub(),querySelectorAll:()=>[],createElement:()=>stub(),addEventListener(){},readyState:'complete',hidden:false,createTextNode:()=>stub()};
+global.window={devicePixelRatio:1,addEventListener(){}};
+global.localStorage={getItem:k=>(k in store)?store[k]:null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>{delete store[k]}};
+global.performance={now:()=>0};global.requestAnimationFrame=()=>{};
+const html=fs.readFileSync(path.join(ROOT,'out/test.html'),'utf8');
+[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).forEach(s=>(0,eval)(s));
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+let fails=0,passes=0,cur='';
+function ok(c,msg){if(c)passes++;else{fails++;console.log('  ÉCHEC ['+cur+'] '+msg)}}
+function test(name,fn){cur=name;try{fn();console.log((fails?'':'')+'ok   '+name)}catch(e){fails++;console.log('  EXCEPTION ['+name+'] '+(e&&e.stack||e))}}
+function fresh(city,opts,seed){
+  const o=window.__TM_HOOK().S;if(o)o.over=true;
+  Object.keys(store).forEach(k=>delete store[k]);
+  Math.random=rng(seed||1);W_=400;H_=800;
+  return window.TM_SCENARIO(city||'lyon',opts);
+}
+const run=(h,sec)=>{for(let i=0;i<sec*20;i++)h.step(0.05)};
+function checkInv(h,tag){
+  const S=h.S,N=h.nodes,errs=[];
+  const E=m=>errs.push(m);
+  if(!isFinite(S.money))E('money non fini');
+  if(!(S.sat>=0&&S.sat<=1))E('sat hors [0,1] '+S.sat);
+  if(!isFinite(S.time)||S.day!==Math.floor(S.time/h.CFG.dayLen)+1)E('jour/temps incohérents '+S.day+' '+S.time);
+  if(!(S.price>=0.5&&S.price<=2))E('prix hors bornes '+S.price);
+  if(S.served<0||S.lost<0)E('compteurs négatifs');
+  N.forEach(n=>{
+    if(!isFinite(n.acc)||!isFinite(n.rate))E('NaN quartier '+n.name);
+    if(n.q.length>400)E('file qui fuit '+n.name+' '+n.q.length);
+    n.q.forEach(p=>{
+      if(!(p.dest>=0&&p.dest<N.length)||p.dest===n.i)E('destination invalide');
+      if(!isFinite(p.t))E('p.t NaN');
+      if(!p.taxi){
+        if(!p.segs||p.si>=p.segs.length)E('passager sans plan');
+        else if(p.ver===S.netVer&&!h.segsOk(p,n.i))E('plan obsolète non réparé à '+n.name);
+      }
+    });
+  });
+  S.lines.forEach(l=>{
+    if(l.buses.length<1)E('ligne sans véhicule');
+    l.buses.forEach(b=>{
+      if(!(b.k>=0&&b.k<l.legs.length))E('b.k hors bornes');
+      if(b.dir!==1&&b.dir!==-1)E('dir');
+      if(!(b.d>=0)||!isFinite(b.d))E('b.d '+b.d);
+      if(b.load.length>h.VT[b.type].cap)E('sur-capacité');
+      b.load.forEach(p=>{const sg=p.segs&&p.segs[p.si];if(!sg||sg.line!==l.id)E('passager à bord d\u2019une mauvaise ligne');else if(l.stops.indexOf(sg.to)<0)E('arrêt de descente absent')});
+    });
+  });
+  S.taxis.forEach(t=>{
+    if(t.state==='go'&&(!t.leg||!t.pax))E('taxi go sans leg/pax');
+    if(t.state==='idle'&&t.pax)E('taxi idle avec passager');
+    if(!isFinite(t.d))E('taxi d NaN');
+  });
+  if(errs.length){ok(false,(tag||'')+' → '+errs.slice(0,4).join(' | '))}else ok(true);
+  return errs.length===0;
+}
+
+// 1. villes : graphe connexe, plans cohérents
+test('plans valides sur les 5 villes',()=>{
+  ['lille','bordeaux','lyon','marseille','paris'].forEach(id=>{
+    const h=fresh(id,{});const S=h.S,N=h.nodes;
+    for(let a=0;a<N.length;a++)for(let b=0;b<N.length;b++){
+      const sg=h.plan(a,b);
+      if(a===b){ok(sg===null,'plan(a,a) doit être null');continue}
+      if(!sg)continue;
+      let okk=true,at=a;
+      sg.forEach(s=>{const l=h.lineById(s.line);if(!l||s.from!==at||s.from===s.to||l.stops.indexOf(s.from)<0||l.stops.indexOf(s.to)<0)okk=false;at=s.to});
+      if(at!==b)okk=false;
+      if(!okk){ok(false,id+' plan '+a+'->'+b+' incohérent');return}
+    }
+    ok(true);
+  });
+});
+
+// 2. suppression de ligne avec passagers
+test('suppression de lignes en pleine partie',()=>{
+  const h=fresh('lyon',{},3);run(h,70);checkInv(h,'avant');
+  const ids=h.S.lines.map(l=>l.id);
+  ids.forEach((id,ix)=>{
+    run(h,25);
+    const lost0=h.S.lost;
+    const onboard=h.S.lines.filter(l=>l.id===id)[0].buses.reduce((a,b)=>a+b.load.length,0);
+    h.removeLine(id);
+    ok(h.S.lost-lost0>=onboard,'les passagers à bord sont comptés perdus');
+    ok(!h.lineById(id),'ligne retirée');
+    run(h,2);checkInv(h,'après suppression '+id);
+  });
+  ok(h.S.lines.length===0,'toutes les lignes supprimées');
+  run(h,40);checkInv(h,'réseau vide');
+  const q=h.nodes.reduce((a,n)=>a+n.q.filter(p=>!p.taxi).length,0);
+  ok(q===0,'plus aucun passager de transport en commun dans les files');
+});
+test('suppression de ligne : re-routage des passagers en correspondance',()=>{
+  const h=fresh('lyon',{},4);run(h,100);
+  // la ligne supprimée est dans le trajet de passagers qui attendent une autre ligne
+  const withLater=[];h.nodes.forEach(n=>n.q.forEach(p=>{if(p.segs&&p.segs.length>1)withLater.push(p)}));
+  const ln=h.S.lines[0];h.removeLine(ln.id);run(h,1);
+  ok(checkInv(h,'après'),'invariants');
+  h.nodes.forEach(n=>n.q.forEach(p=>{if(p.segs&&p.segs.slice(p.si).some(s=>s.line===ln.id))ok(false,'plan référence la ligne supprimée')}));
+  h.S.lines.forEach(l=>l.buses.forEach(b=>b.load.forEach(p=>{if(p.segs.slice(p.si).some(s=>s.line===ln.id&&s.line!==l.id)){/* corrigé à la descente */}})));
+  run(h,60);checkInv(h,'plus tard');
+  h.S.lines.forEach(l=>l.buses.forEach(b=>b.load.forEach(p=>ok(p.segs[p.si].line===l.id,'à bord de la bonne ligne'))));
+});
+
+// 3. véhicules / taxis
+test('vente de véhicules et de taxis en cours de service',()=>{
+  const h=fresh('paris',{},5);run(h,80);
+  for(let i=0;i<10;i++){h.S.lines.forEach(l=>h.sellVehicle(l));run(h,3);checkInv(h,'vente véhicule '+i)}
+  h.S.lines.forEach(l=>ok(l.buses.length>=1,'au moins un véhicule par ligne'));
+  for(let i=0;i<8;i++){h.S.money=1e5;h.buyTaxi()}run(h,30);
+  while(h.S.taxis.length){h.sellTaxi();run(h,1);checkInv(h,'vente taxi')}
+  ok(h.S.taxis.length===0);
+  h.S.money=1e5;for(let i=0;i<20;i++)h.buyTaxi();
+  ok(h.S.taxis.length<=h.TAXI.max,'plafond de taxis');
+});
+test('taxis : jamais bloqués, destinations valides',()=>{
+  const h=fresh('lille',{empty:true},6);
+  h.S.money=5e4;for(let i=0;i<6;i++)h.buyTaxi();
+  let busy=0;
+  for(let i=0;i<20*60*3;i++){h.step(0.05);if(i%100===0)checkInv(h,'taxi');}
+  ok(h.S.taxiTrips>20,'les taxis font des courses ('+h.S.taxiTrips+')');
+  // un taxi « go » doit finir par se libérer
+  h.S.taxis.forEach(t=>{ok(t.state==='idle'||(t.leg&&t.pax),'état taxi cohérent')});
+});
+
+// 4. orientation en cours de partie
+test('layout() pendant la partie (portrait/paysage)',()=>{
+  const h=fresh('lyon',{},7);run(h,60);
+  for(let i=0;i<6;i++){W_=i%2?800:400;H_=i%2?400:800;h.layout();checkInv(h,'layout '+i);run(h,10);checkInv(h,'après layout '+i)}
+  h.S.lines.forEach(l=>l.legs.forEach(g=>ok(g.pts.every(p=>isFinite(p.x)&&isFinite(p.y))&&g.len>0,'legs finis')));
+  W_=400;H_=800;
+});
+
+// 5. sauvegarde / chargement
+test('save/load : aller-retour',()=>{
+  const h=fresh('bordeaux',{},8);run(h,150);
+  h.save();const raw=store[h.KEY];ok(!!raw,'sauvegarde écrite');
+  const o=JSON.parse(raw);ok(o.v===5,'format v5');
+  const day=h.S.day,money=h.S.money,nl=h.S.lines.length,nt=h.S.taxis.length,veh=h.S.lines.map(l=>l.buses.length).join();
+  h.startCity('bordeaux');
+  ok(h.S.day===day&&Math.abs(h.S.money-money)<1&&h.S.lines.length===nl&&h.S.taxis.length===nt&&h.S.lines.map(l=>l.buses.length).join()===veh,'état restauré');
+  run(h,60);checkInv(h,'après reprise');
+});
+test('save/load : ancien format v4 et sauvegardes corrompues',()=>{
+  const h=fresh('lille',{},9);run(h,30);
+  const base=JSON.parse((h.save(),store[h.KEY]));
+  const N=h.nodes.length;
+  const v4=Object.assign({},base,{v:4});delete v4.hist;delete v4.nr;
+  const cases={
+    'v4 valide':v4,
+    'JSON invalide':'{"v":5,"m":',
+    'null':'null',
+    'tableau':'[1,2,3]',
+    'version inconnue':Object.assign({},base,{v:99}),
+    'rates manquants':Object.assign({},base,{rates:undefined}),
+    'rates trop courts':Object.assign({},base,{rates:[1,2]}),
+    'lignes non tableau':Object.assign({},base,{lines:{}}),
+    'NaN partout':Object.assign({},base,{m:'abc',t:null,d:'x',s:NaN,sv:-5,ls:'q',pr:0,seq:'z',ne:'k'}),
+    'valeurs extrêmes':Object.assign({},base,{m:1e308,t:1e300,d:1e9,s:7,pr:1e9}),
+    'arrêts hors bornes':Object.assign({},base,{lines:[{id:1,md:'bus',c:'#f00',st:[0,999,2],b:['std'],rp:0,px:0},{id:2,md:'bus',c:'#0f0',st:[0,1,1],b:['std']},{id:3,md:'zzz',st:[0,1],b:['std']},{id:4,md:'train',st:[0,1],b:['train']},{id:5,md:'bus',st:[0,1,2],b:['inconnu','tram']},{id:5,md:'bus',st:[3,4],b:[]}]}),
+    'lignes en excès':Object.assign({},base,{lines:Array.from({length:40},(_,i)=>({id:i+1,md:'bus',c:'#f00',st:[i%N,(i+1)%N],b:['std']}))}),
+    'taxis énormes':Object.assign({},base,{tx:1e6}),
+    'done piégé':Object.assign({},base,{done:{m1:1,__proto__x:1,zz:1}}),
+  };
+  Object.keys(cases).forEach(k=>{
+    store[h.KEY]=typeof cases[k]==='string'?cases[k]:JSON.stringify(cases[k]);
+    let threw=false;try{h.startCity('lille')}catch(e){threw=true;console.log(e.stack)}
+    ok(!threw,k+' : pas d\u2019exception');
+    if(!threw){checkInv(h,k);run(h,5);checkInv(h,k+' (après 5 s)');ok(h.S.lines.length<=h.CFG.maxLines,k+' : ≤ 8 lignes');ok(h.S.taxis.length<=h.TAXI.max,k+' : taxis bornés')}
+  });
+  // la progression corrompue ne casse rien
+  store['tm4-prog']='{"unlocked":"abc","stars":5,"best":null}';h.loadProg();
+  ok(h.PROG.unlocked>=1&&h.PROG.unlocked<=5&&typeof h.PROG.stars==='object'&&typeof h.PROG.best==='object','PROG assaini');
+});
+
+// 6. NaN / Infinity / prix
+test('robustesse numérique',()=>{
+  const h=fresh('marseille',{},10);
+  [0,-3,NaN,Infinity,99].forEach(pv=>{h.S.price=pv;run(h,3);ok(isFinite(h.S.money)&&h.S.price>=0.5&&h.S.price<=2,'prix '+pv+' → '+h.S.price)});
+  h.S.price=1;h.S.money=NaN;run(h,2);ok(isFinite(h.S.money),'money NaN assaini');
+  h.S.sat=NaN;run(h,2);ok(isFinite(h.S.sat),'sat NaN assaini');
+  h.nodes[0].acc=NaN;run(h,1);ok(isFinite(h.nodes[0].acc),'acc NaN assaini');
+  checkInv(h,'fin');
+  // pas de très grande valeur de dt
+  h.step(1e9);h.step(NaN);h.step(-5);checkInv(h,'dt extrêmes');
+});
+
+// 7. victoire / défaite / missions / événements
+test('victoire unique, défaite unique',()=>{
+  const h=fresh('lille',{},11);
+  h.S.money=h.CITY.goal+1;run(h,3);
+  ok(h.S.won&&h.S.winCount===1,'victoire déclenchée une seule fois ('+h.S.winCount+')');
+  run(h,30);ok(h.S.winCount===1,'toujours une seule victoire');
+  ok(h.PROG.stars.lille>=1,'étoiles enregistrées');
+  const h2=fresh('lille',{empty:true},12);h2.S.money=-2500;run(h2,3);
+  ok(h2.S.over&&h2.S.loseCount===1,'défaite');
+  const h3=fresh('paris',{empty:true},13);h3.S.money=-1999;h3.step(0.05);ok(!h3.S.over,'−1999 : pas de faillite');
+});
+test('missions : jamais à tort, jamais deux fois',()=>{
+  const h=fresh('lyon',{empty:true},14);
+  run(h,3);ok(Object.keys(h.S.done).length===0,'aucune mission validée au démarrage');
+  const m0=h.S.money;
+  h.S.money=m0;const l=h.buildLine('bus',[0,1,2]);
+  run(h,2);ok(h.S.done.m1===1,'m1 après la première ligne');
+  const after=h.S.money;h.checkMissions();h.checkMissions();
+  ok(Math.abs(h.S.money-after)<1e-6,'pas de double récompense');
+  ok(h.MISSIONS.every(m=>m.rew>0&&isFinite(m.rew)),'récompenses finies');
+});
+test('événements : se terminent et ne s\u2019empilent pas',()=>{
+  const h=fresh('lyon',{},15);
+  let seen=0,maxActive=0;
+  for(let i=0;i<20*60*8;i++){h.step(0.05);const act=h.nodes.filter(n=>n.boost>h.S.time).length;maxActive=Math.max(maxActive,act);if(h.S.evt)seen++}
+  ok(seen>0,'au moins un événement en 8 jours');
+  ok(maxActive<=2,'pas d\u2019accumulation d\u2019événements ('+maxActive+')');
+  run(h,60*3);
+});
+
+// 8. comptabilité
+test('comptabilité : pas de double comptage de recettes',()=>{
+  const h=fresh('lyon',{},16);const S=h.S;
+  const m0=S.money;let rew=0;
+  const oc=h.checkMissions;
+  run(h,60*6);
+  let rev=S.dayRev,wage=0;S.hist.forEach(x=>{rev+=x.rev;wage+=x.wage});
+  const missions=h.MISSIONS.filter(m=>S.done[m.id]).reduce((a,m)=>a+m.rew,0);
+  ok(Math.abs((S.money-m0)-(rev-wage+missions))<2,'Δargent = recettes − salaires + missions ('+Math.round(S.money-m0)+' vs '+Math.round(rev-wage+missions)+')');
+  let by=0;for(const k in S.dayRevBy)by+=S.dayRevBy[k];ok(Math.abs(by-S.dayRev)<1e-6,'ventilation par mode = recettes du jour');
+  let linesRev=0;S.lines.forEach(l=>linesRev+=l.rev);
+  ok(linesRev<=S.dayRev+1e-6,'recettes de lignes ≤ recettes du jour');
+});
+test('vitesse : résultat indépendant du pas de temps',()=>{
+  function sim(chunk){
+    const h=fresh('lyon',{},17);
+    for(let i=0;i<20*60*3/ (chunk/0.05);i++)h.step(chunk);
+    return [Math.round(h.S.money*100),h.S.served,h.S.lost,h.S.day];
+  }
+  // les pas sont découpés en tranches ≤ 0,05 s : seules des poussières flottantes diffèrent (résultats à < 2 %)
+  const a=sim(0.05),b=sim(0.15),c=sim(0.3);
+  const close=(x,y)=>Math.abs(x[0]-y[0])<=0.02*Math.abs(x[0])&&Math.abs(x[1]-y[1])<=0.04*x[1]+5&&x[3]===y[3];
+  ok(close(a,b),'0,05 vs 0,15 : '+a+' / '+b);
+  ok(close(a,c),'0,05 vs 0,3 : '+a+' / '+c);
+});
+
+// 9. lignes dégénérées
+test('lignes à arrêts en double / API refuse les mauvaises lignes',()=>{
+  const h=fresh('lyon',{empty:true},18);h.S.money=1e6;
+  ok(!h.buildLine('bus',[0,0]).ok,'arrêt en double refusé');
+  ok(!h.buildLine('bus',[0]).ok,'1 arrêt refusé');
+  ok(!h.buildLine('bus',[0,999]).ok,'arrêt inexistant refusé');
+  ok(!h.buildLine('bus',[0,1.5]).ok,'arrêt non entier refusé');
+  ok(!h.buildLine('tram2',[0,1]).ok,'mode inconnu refusé');
+  const nonRail=h.nodes.filter(n=>!n.rail).map(n=>n.i);
+  ok(!h.buildLine('train',[nonRail[0],nonRail[1]]).ok,'train hors pôle refusé');
+  for(let i=0;i<8;i++)ok(h.buildLine('bus',[i,i+1]).ok,'ligne '+i);
+  ok(!h.buildLine('bus',[9,10]).ok,'9e ligne refusée');
+  h.S.money=10;h.removeLine(h.S.lines[0].id);ok(!h.buildLine('metro',[0,1,2]).ok,'argent insuffisant refusé');
+  // ligne manuelle à arrêt dupliqué (boucle) : ne doit ni planter ni produire de NaN
+  const l={id:++h.S.lineSeq,mode:'bus',color:'#000',stops:[3,4,5,3],legs:[],buses:[],rev:0,revPrev:0,pax:0};h.buildLegs(l);h.addVeh(l);h.addVeh(l);h.S.lines.push(l);h.netChanged();
+  run(h,60);ok(isFinite(h.S.money),'boucle : argent fini');
+});
+test('API : revente et remboursement',()=>{
+  const h=fresh('lille',{empty:true},19);h.S.money=20000;
+  const r=h.buildLine('bus',[0,1,2]);ok(r.ok&&Math.abs(h.S.money-(20000-r.cost))<1e-9,'coût débité');
+  const l=r.line;ok(h.buyVehicle(l,'art')&&l.buses.length===2,'véhicule acheté');
+  ok(!h.buyVehicle(l,'metro'),'type de véhicule incompatible refusé');
+  const m=h.S.money;ok(h.sellVehicle(l)&&Math.abs(h.S.money-m-1250)<1||Math.abs(h.S.money-m-2250)<1,'remboursement 50 %');
+  ok(!h.sellVehicle(l),'le dernier véhicule n\u2019est pas revendable');
+});
+
+// 10. performance
+test('performance : 8 lignes + 12 taxis + 30 véhicules',()=>{
+  const h=fresh('paris',{empty:true},20);const S=h.S;S.money=1e7;
+  const N=h.nodes.length,adj=N?h.edges:null;
+  for(let i=0;i<8;i++){const st=[];for(let k=0;k<6;k++)st.push((i*3+k*2)%N);const u=Array.from(new Set(st));const m=['bus','bus','bus','bus','tram','tram','metro','bus'][i];const r=h.buildLine(m,u);if(r.ok)for(let v=0;v<3;v++)h.buyVehicle(r.line,h.MODES[m].first)}
+  for(let i=0;i<12;i++)h.buyTaxi();
+  let veh=0;S.lines.forEach(l=>veh+=l.buses.length);ok(veh>=24,'≥ 24 véhicules ('+veh+')');
+  run(h,120);
+  const t0=process.hrtime.bigint();
+  for(let i=0;i<20*60;i++)h.step(0.05);
+  const ms=Number(process.hrtime.bigint()-t0)/1e6/(20*60);
+  console.log('     step moyen : '+ms.toFixed(3)+' ms (budget 16 ms/image, jusqu\u2019à ×3 → 3 pas par image)');
+  ok(ms<2.0,'pas de simulation < 2 ms ('+ms.toFixed(2)+')');
+  // reconstruction de tous les plans après un changement de réseau
+  const t1=process.hrtime.bigint();
+  for(let r=0;r<10;r++){h.netChanged();for(let a=0;a<N;a++)h.planFrom(a)}
+  const rb=Number(process.hrtime.bigint()-t1)/1e6/10;
+  console.log('     reconstruction complète des plans : '+rb.toFixed(1)+' ms');
+  ok(rb<60,'plans de tout le réseau < 60 ms ('+rb.toFixed(1)+')');
+  checkInv(h,'fin perf');
+});
+
+// 11. fuzz : opérations aléatoires
+test('fuzz : 400 opérations aléatoires',()=>{
+  ['lille','paris'].forEach((city,ci)=>{
+    const h=fresh(city,{empty:true},30+ci);const R=rng(77+ci);const S0=()=>h.S;
+    for(let it=0;it<400;it++){
+      const S=h.S;S.money=Math.max(S.money,3e4);
+      const r=R();
+      if(r<0.18){const m=['bus','bus','tram','metro','train'][Math.floor(R()*5)],k=2+Math.floor(R()*4),st=[];for(let i=0;i<k;i++){const x=Math.floor(R()*h.nodes.length);if(st.indexOf(x)<0)st.push(x)}h.buildLine(m,st)}
+      else if(r<0.28&&S.lines.length)h.removeLine(S.lines[Math.floor(R()*S.lines.length)].id);
+      else if(r<0.45&&S.lines.length){const l=S.lines[Math.floor(R()*S.lines.length)];h.buyVehicle(l,h.MODES[l.mode].veh[0])}
+      else if(r<0.55&&S.lines.length)h.sellVehicle(S.lines[Math.floor(R()*S.lines.length)]);
+      else if(r<0.65)h.buyTaxi();else if(r<0.72)h.sellTaxi();
+      else if(r<0.76){W_=R()<.5?400:800;H_=W_===400?800:400;h.layout()}
+      else if(r<0.80){h.save();h.startCity(city)}
+      else if(r<0.82){S.price=0.5+R()*1.5}
+      run(h,2+Math.floor(R()*8));
+      if(!checkInv(h,city+' it='+it))return;
+    }
+    W_=400;H_=800;
+  });
+});
+
+console.log('\n'+passes+' vérifications réussies, '+fails+' échec(s)');
+process.exit(fails?1:0);
