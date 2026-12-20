@@ -211,7 +211,7 @@ function lane(a,b,lid){
 // ---------- état ----------
 var S=null,PROG={unlocked:1,stars:{},best:{},sound:true,seen:false,last:'lille',ach:{},evk:{}};
 function blank(){
-  return{money:CITY.start,time:0,day:1,sat:0.7,served:0,lost:0,lines:[],taxis:[],taxiRev:0,taxiTrips:0,sel:null,build:null,speed:1,over:false,won:false,lineSeq:0,price:1,
+  return{money:CITY.start,time:CFG.dayLen*0.25,day:1,sat:0.7,served:0,lost:0,lines:[],taxis:[],taxiRev:0,taxiTrips:0,sel:null,build:null,speed:1,over:false,won:false,lineSeq:0,price:1,
     dayRev:0,lastRev:0,lastWage:0,done:{},nextEvent:150,modal:false,ovl:false,mtick:0,dtick:0,
     netVer:1,hist:[],dayPax:0,dayLost:0,dayRevBy:{bus:0,tram:0,metro:0,train:0,taxi:0},evt:null,evts:[],peak:1,noRoute:0,sandbox:false,sbInit:false,zopen:{0:1},cdone:0,cb:{served:0,zero:0,day:1,loss:100},streak:0,zeroN:0,net:{},depots:1,loan:0,ms:{},msGain:0,km:0,cong:{},ctick:0,xfers:0,evn:0};
 }
@@ -385,13 +385,17 @@ function condValue(c){
 }
 function condOk(c){var v=condValue(c);return c[0]==='lowloss'?v<=c[1]:v>=c[1]}
 function condPct(c){var v=condValue(c);if(c[0]==='lowloss')return v<=c[1]?100:Math.max(0,Math.min(99,Math.floor(100*c[1]/Math.max(1,v))));return Math.max(0,Math.min(100,Math.floor(100*v/Math.max(1e-9,c[1]))))}
+// contrat final (toutes les zones ouvertes) : couverture de toute la ville, satisfaction et caisse de fin
+var GOAL={cover:65,sat:70};
+function goalConds(){return[['cover',GOAL.cover],['sat',GOAL.sat],['money',CITY.goal]]}
+function goalOk(){return goalConds().every(condOk)}
 function contractDefs(){
   var Z=nZones(),map=CT_MAP[Math.min(8,Z)]||[],out=[],k=kr();
   map.forEach(function(ti,i){
     var d=CT[ti];
     out.push({id:'c'+(i+1),zone:i+1,title:d.t,c:d.c.map(function(x){return[x[0],condTarget(x)]}),rw:Math.round(d.rw*k/50)*50});
   });
-  out.push({id:'goal',zone:-1,title:_t('Objectif de {c}',{c:CITY.name}),c:[['money',CITY.goal]],rw:0});
+  out.push({id:'goal',zone:-1,title:_t('Plan de mobilité de {c}',{c:CITY.name}),c:goalConds(),rw:0});
   return out;
 }
 function contractView(d,state){
@@ -781,7 +785,7 @@ function stepOnce(dt){
   S.sat=Math.max(0,Math.min(1,S.sat));
   S.mtick+=dt;if(S.mtick>0.5){S.mtick=0;checkMissions()}
   if(!S.sandbox&&!S.over&&S.money-debt()<-2000)lose();
-  if(!S.sandbox&&!S.won&&!S.over&&S.cdone>=nZones()-1&&S.money>=CITY.goal)win();
+  if(!S.sandbox&&!S.won&&!S.over&&S.cdone>=nZones()-1&&goalOk())win();
 }
 
 // ---------- trafic ----------
@@ -905,32 +909,32 @@ function tickEvent(dt){
 
 // ---------- succès ----------
 var ACH=[
-  ['ligne1','Première ligne','Ouvre ta première ligne','🚏',function(){return S.lines.length>=1}],
-  ['tram1','Premier tram','Inaugure une ligne de tram','🚋',function(){return S.lines.some(function(l){return l.mode==='tram'})}],
-  ['metro1','Premier métro','Inaugure une ligne de métro','🚇',function(){return S.lines.some(function(l){return l.mode==='metro'})}],
-  ['train1','Premier train','Relie deux pôles par le train','🚆',function(){return S.lines.some(function(l){return l.mode==='train'})}],
-  ['pax1000','Mille voyageurs','Transporte 1 000 passagers dans une partie','👥',function(){return S.served>=1000}],
-  ['pax5000','Grande affluence','Transporte 5 000 passagers dans une partie','🚉',function(){return S.served>=5000}],
-  ['taxis10','Flotte de taxis','Mets 10 taxis en service','🚕',function(){return S.taxis.length>=10}],
-  ['zero','Zéro perdu','Termine une journée (≥ 20 voyageurs) sans aucun passager perdu','✨',null],
-  ['corresp','Roi de la correspondance','Fais voyager 50 passagers avec correspondance','🔀',function(){return S.xfers>=50}],
-  ['reseau8','Réseau complet','Exploite 8 lignes en même temps','🕸️',function(){return S.lines.length>=8}],
-  ['tousq','Aucun quartier oublié','Dessers tous les quartiers de la ville','🗺️',function(){return nodes.every(function(n){return n.served})}],
-  ['sat90','Voyageurs ravis','Atteins 90 % de satisfaction (à partir du jour 3)','😊',function(){return S.day>=3&&S.sat>=0.9}],
-  ['riche','Caisse pleine','Possède 100 000 € en caisse (hors bac à sable)','💰',function(){return !S.sandbox&&S.money>=100000}],
-  ['upg1','Première amélioration','Achète une amélioration de véhicules','🔧',function(){return S.lines.some(function(l){return l.upg&&Object.keys(l.upg).length})}],
-  ['upgfull','Flotte de rêve','Équipe une ligne de toutes ses améliorations','🏅',function(){return S.lines.some(function(l){return UPG[l.mode]&&UPG[l.mode].every(function(d){return l.upg&&l.upg[d[0]]})})}],
-  ['evt5','Imperturbable','Traverse 5 événements dans une partie','🛡️',function(){return S.evn>=5}],
-  ['evtall','Tous temps','Vis les 6 types d\u2019événements','🌦️',function(){return EVK.every(function(k){return PROG.evk[k]})}],
-  ['win1','Premier objectif','Gagne une ville','🏆',function(){return Object.keys(PROG.stars).some(function(k){return PROG.stars[k]>0})}],
-  ['stars3','Trois étoiles','Obtiens 3 étoiles dans une ville','⭐',function(){return Object.keys(PROG.stars).some(function(k){return PROG.stars[k]>=3})}],
-  ['villes5','Maître des cinq villes','Gagne les 5 villes','🌍',function(){return CITIES.every(function(c){return PROG.stars[c.id]>0})}],
-  ['zone2','Nouveau quartier','Ouvre une deuxième zone grâce à un contrat municipal','🗺️',function(){return !S.sandbox&&openCount()>=2}],
-  ['zones','Ville ouverte','Ouvre toutes les zones de la ville par contrats','🏙️',function(){return !S.sandbox&&nZones()>1&&openCount()>=nZones()}],
-  ['reseau1','Investisseur','Achète une amélioration de réseau','⚙️',function(){return Object.keys(S.net).some(function(k){return S.net[k]>0})}],
-  ['depot2','Nouveau dépôt','Construis un deuxième dépôt','🏭',function(){return S.depots>=2}],
-  ['jalons10','Collectionneur de jalons','Accomplis 10 jalons dans une partie','🎯',function(){return Object.keys(S.ms).length>=10}],
-  ['bac','Architecte libre','Joue en bac à sable','🧪',function(){return !!S.sandbox&&S.day>=2}]
+  ['ligne1','Première ligne','Ouvre ta première ligne','route',function(){return S.lines.length>=1}],
+  ['tram1','Premier tram','Inaugure une ligne de tram','tram',function(){return S.lines.some(function(l){return l.mode==='tram'})}],
+  ['metro1','Premier métro','Inaugure une ligne de métro','metro',function(){return S.lines.some(function(l){return l.mode==='metro'})}],
+  ['train1','Premier train','Relie deux pôles par le train','train',function(){return S.lines.some(function(l){return l.mode==='train'})}],
+  ['pax1000','Mille voyageurs','Transporte 1 000 passagers dans une partie','users',function(){return S.served>=1000}],
+  ['pax5000','Grande affluence','Transporte 5 000 passagers dans une partie','users',function(){return S.served>=5000}],
+  ['taxis10','Flotte de taxis','Mets 10 taxis en service','taxi',function(){return S.taxis.length>=10}],
+  ['zero','Zéro perdu','Termine une journée (≥ 20 voyageurs) sans aucun passager perdu','check',null],
+  ['corresp','Roi de la correspondance','Fais voyager 50 passagers avec correspondance','route',function(){return S.xfers>=50}],
+  ['reseau8','Réseau complet','Exploite 8 lignes en même temps','route',function(){return S.lines.length>=8}],
+  ['tousq','Aucun quartier oublié','Dessers tous les quartiers de la ville','pin',function(){return nodes.every(function(n){return n.served})}],
+  ['sat90','Voyageurs ravis','Atteins 90 % de satisfaction (à partir du jour 3)','smile',function(){return S.day>=3&&S.sat>=0.9}],
+  ['riche','Caisse pleine','Possède 100 000 € en caisse (hors bac à sable)','euro',function(){return !S.sandbox&&S.money>=100000}],
+  ['upg1','Première amélioration','Achète une amélioration de véhicules','gear',function(){return S.lines.some(function(l){return l.upg&&Object.keys(l.upg).length})}],
+  ['upgfull','Flotte de rêve','Équipe une ligne de toutes ses améliorations','medal',function(){return S.lines.some(function(l){return UPG[l.mode]&&UPG[l.mode].every(function(d){return l.upg&&l.upg[d[0]]})})}],
+  ['evt5','Imperturbable','Traverse 5 événements dans une partie','alert',function(){return S.evn>=5}],
+  ['evtall','Tous temps','Vis les 6 types d\u2019événements','sun',function(){return EVK.every(function(k){return PROG.evk[k]})}],
+  ['win1','Premier plan de mobilité','Réalise le plan de mobilité d\u2019une ville','trophy',function(){return Object.keys(PROG.stars).some(function(k){return PROG.stars[k]>0})}],
+  ['stars3','Mention excellence','Obtiens la mention excellence dans une ville','medal',function(){return Object.keys(PROG.stars).some(function(k){return PROG.stars[k]>=3})}],
+  ['villes5','Maître des cinq villes','Gagne les 5 villes','city',function(){return CITIES.every(function(c){return PROG.stars[c.id]>0})}],
+  ['zone2','Nouveau quartier','Ouvre une deuxième zone grâce à un contrat municipal','lock',function(){return !S.sandbox&&openCount()>=2}],
+  ['zones','Ville ouverte','Ouvre toutes les zones de la ville par contrats','city',function(){return !S.sandbox&&nZones()>1&&openCount()>=nZones()}],
+  ['reseau1','Investisseur','Achète une amélioration de réseau','gear',function(){return Object.keys(S.net).some(function(k){return S.net[k]>0})}],
+  ['depot2','Nouveau dépôt','Construis un deuxième dépôt','depot',function(){return S.depots>=2}],
+  ['jalons10','Collectionneur de jalons','Accomplis 10 jalons dans une partie','target',function(){return Object.keys(S.ms).length>=10}],
+  ['bac','Architecte libre','Joue en bac à sable','flask',function(){return !!S.sandbox&&S.day>=2}]
 ];
 var ACH_T={};ACH.forEach(function(a){ACH_T[a[0]]=a[4]});
 window.TM_ACH=ACH.map(function(a){return{id:a[0],name:a[1],desc:a[2],icon:a[3]}});
@@ -1803,16 +1807,17 @@ function openOv(){
   var f=$('#ovBody').querySelector('button');if(f)try{f.focus({preventScroll:true})}catch(e){}
 }
 function hideOverlay(){UI.ov=false;$('#overlay').classList.remove('show');if(S)S.ovl=false}
-function starsEl(n,big){var s=el(big?'div':'span',big?'bigstars':'stars');s.setAttribute('aria-label',_t('{n} étoile{n#|s} sur 3',{n:n}));for(var i=0;i<3;i++){var e=icEl('star');if(i<n)e.classList.add('on');s.appendChild(e)}return s}
+var MENTION=['','Mention bien','Mention très bien','Mention excellence'];
+function starsEl(n,big){var s=el(big?'div':'span',big?'bigstars':'stars');n=n|0;if(n>0){s.classList.add('mention','m'+n);s.appendChild(icEl('medal'));s.appendChild(document.createTextNode(tr(MENTION[Math.min(3,n)])))}return s}
 function stars(id){return PROG.stars[id]||0}
 function statGrid(rows){var g=el('div','stg');rows.forEach(function(r){var d=el('div');d.appendChild(el('small','',r[0]));d.appendChild(el('b',r[2]||'',r[1]));g.appendChild(d)});return g}
 function showWin(st,next){
   var c=$('#ovBody');clear(c);
   var hero=el('div','hero win');var lg=el('div','logo');lg.appendChild(icEl('trophy'));hero.appendChild(lg);
-  hero.appendChild(el('h2','','Ville conquise !'));
-  hero.appendChild(el('p','',_t('Objectif de {m} atteint à {c} en {d} jour{d#|s}.',{m:fmt(CITY.goal),c:CITY.name,d:S.day})));
+  hero.appendChild(el('h2','','Plan de mobilité réalisé !'));
+  hero.appendChild(el('p','',_t('{c} est entièrement desservie, en {d} jour{d#|s}.',{c:CITY.name,d:S.day})));
   hero.appendChild(starsEl(st,true));
-  hero.appendChild(el('p','note',st<3?_t('3 étoiles en {d} jours ou moins.',{d:CITY.par}):'Score parfait !'));
+  hero.appendChild(el('p','note',st<3?_t('Mention excellence en {d} jours ou moins.',{d:CITY.par}):'Mention excellence : performance parfaite !'));
   hero.appendChild(statGrid([['Passagers',nfmt(S.served)],['Lignes',String(S.lines.length)],['Taxis',String(S.taxis.length)],['Satisfaction',Math.round(S.sat*100)+' %']]));
   if(next){var u=el('p','',_t('{c} est débloquée !',{c:next.name}));u.style.fontWeight='700';hero.appendChild(u)}
   else hero.appendChild(el('p','','Tu as terminé toutes les villes. Bravo, directeur !'));
@@ -1894,14 +1899,14 @@ function homeCities(b){
     var r=el('div','hct');r.appendChild(el('b','',c.name));r.appendChild(el('small','',c.sub));
     var m=el('div','hmeta');
     if(pick)m.appendChild(el('span','','Sans objectif · construis librement'));
-    else{var o=el('span');o.appendChild(icEl('target'));o.appendChild(document.createTextNode(_t('Objectif {m}',{m:fmt(c.goal)})));m.appendChild(o)}
+    else{var o=el('span');o.appendChild(icEl('city'));o.appendChild(document.createTextNode(_t('{z} zones à ouvrir',{z:(c.zones||[]).length||1})));m.appendChild(o)}
     var d=el('span','hdf');d.appendChild(document.createTextNode(tr(DIFFN[hdiff(i)-1])+' '));var dd=el('span','hdd');for(var k=0;k<5;k++)dd.appendChild(el('i',k<hdiff(i)?'f':''));d.appendChild(dd);m.appendChild(d);
     r.appendChild(m);
     var f=el('div','hfoot');
     if(locked)f.appendChild(el('span','hnote',_t('Termine {c}',{c:CITIES[i-1].name})));
-    else{if(!pick)f.appendChild(starsEl(stars(c.id),false));var inf=savedInfo(c.id,pick);f.appendChild(el('span','hnote',inf?_t('Partie en cours · jour {d}',{d:inf.day}):(PROG.best[c.id]&&!pick?_t('Record : {d} j',{d:PROG.best[c.id]}):tr('Nouvelle partie'))))}
+    else{if(!pick)f.appendChild(starsEl(stars(c.id),false));var inf=savedInfo(c.id,pick);f.appendChild(el('span','hnote',inf?_t('Remplace la partie en cours (jour {d})',{d:inf.day}):(PROG.best[c.id]&&!pick?_t('Record : {d} j',{d:PROG.best[c.id]}):tr('Nouvelle partie'))))}
     r.appendChild(f);card.appendChild(r);
-    card.onclick=function(){if(locked){err(_t('Termine {c}',{c:CITIES[i-1].name}));return}unlockAudio();SFX.click();PROG.seen=true;saveProg();startCity(c.id,pick)};g.appendChild(card);
+    card.onclick=function(){if(locked){err(_t('Termine {c}',{c:CITIES[i-1].name}));return}unlockAudio();SFX.click();PROG.seen=true;saveProg();startCity(c.id,pick,true)};g.appendChild(card);
   });
   b.appendChild(g);
 }
@@ -1952,12 +1957,14 @@ function showWelcome(){openHome()}
 
 
 // --- didacticiel guidé ---
+// chaque étape attend une action réelle du joueur (w) ; les étapes sans w avancent avec « Suivant »
 var TUT=[
-  {t:'Ton objectif',p:function(){return S.sandbox?_t('Mode bac à sable : construis librement, sans objectif ni faillite. En haut : l\u2019heure, le jour, la satisfaction et la caisse.'):_t('Remplis ta caisse jusqu\u2019à {m} pour conquérir {c}. Le bouton Objectifs (en haut à droite) détaille ta progression ; le haut de l\u2019écran montre l\u2019heure, le jour, la satisfaction et la caisse.',{m:fmt(CITY.goal),c:CITY.name})},hl:'#bObj'},
-  {t:'Construire une ligne',p:function(){return 'Ouvre « Lignes » (colonne de droite), puis « Nouvelle ligne » et choisis un mode de transport. Le bus est idéal pour débuter.'},hl:'#bLines'},
-  {t:'Pose les arrêts',p:function(){return 'Touche les quartiers sur la carte, dans l\u2019ordre : des numéros apparaissent. Il en faut 2 au minimum. Pince pour zoomer, glisse pour te déplacer ; la boussole recentre la carte.'},hl:'#stage'},
-  {t:'Valide et surveille',p:function(){return 'Valide : ton premier véhicule part ! Le chiffre sur un quartier = passagers qui attendent. Ajoute des véhicules dans « Véhicules ».'},hl:'#bVeh'},
-  {t:'Finances, menu, aide',p:function(){return 'Les Finances montrent recettes et coûts, le Potentiel (en haut à gauche) aide à choisir où construire. L\u2019engrenage ouvre le menu : missions, villes, réglages et l\u2019aide.'},hl:'#gear'}
+  {t:'Bienvenue à {c}',p:function(){return S.sandbox?'Mode bac à sable : construis librement, sans objectif ni faillite.':'Tu diriges les transports de la ville. Un seul fil conducteur : les contrats municipaux. Chaque contrat rempli ouvre une nouvelle zone de la ville et rapporte une prime. Tout s\u2019achète en euros.'},hl:'#zonesP'},
+  {t:'Ouvre les lignes',p:function(){return 'Touche le bouton « Lignes » à droite.'},hl:'#bLines',w:function(){return UI.sheet==='lines'||UI.sheet==='build'||!!S.build||S.lines.length>0}},
+  {t:'Choisis le bus',p:function(){return 'Touche « Nouvelle ligne », puis « Bus » : le moins cher, idéal pour débuter.'},hl:'#sheet',w:function(){return !!S.build||S.lines.length>0}},
+  {t:'Pose les arrêts',p:function(){return 'Touche 3 quartiers voisins sur la carte, dans l\u2019ordre. Les quartiers grisés appartiennent à des zones encore fermées.'},w:function(){return S.lines.length>0||!!(S.build&&S.build.stops.length>=3)}},
+  {t:'Valide la ligne',p:function(){return 'Touche « Valider » : le premier bus part aussitôt.'},hl:'#sheet',w:function(){return S.lines.length>0}},
+  {t:'Suis ton contrat',p:function(){return 'Le bouton Objectifs (en haut à droite) montre le contrat en cours et ses conditions. Ajoute des véhicules quand les voyageurs s\u2019entassent aux arrêts.'},hl:'#bObj'}
 ];
 function startTutorial(){UI.tut=0;tutStep()}
 function clearHl(){document.querySelectorAll('.hl').forEach(function(e){e.classList.remove('hl')})}
@@ -1965,15 +1972,16 @@ function tutStep(){
   var c=$('#coach'),b=$('#coachBody'),s=TUT[UI.tut];clear(b);clearHl();
   if(!s){endTutorial();return}
   var h=$('#hud').getBoundingClientRect();c.style.paddingTop=(h.bottom+10)+'px';
-  b.appendChild(el('h4','',s.t));b.appendChild(el('p','',tr(s.p())));
+  b.appendChild(el('h4','',_t(s.t,{c:CITY.name})));b.appendChild(el('p','',tr(s.p())));
   var row=el('div','row'),dots=el('div','dots');TUT.forEach(function(x,i){dots.appendChild(el('i',i===UI.tut?'on':''))});row.appendChild(dots);
   row.appendChild(mbtn('Passer','','ghost',endTutorial));
   var last=UI.tut===TUT.length-1;
-  var nx=mbtn(last?'C\u2019est parti':'Suivant','','',function(){SFX.click();UI.tut++;tutStep()});row.appendChild(nx);
+  var nx=s.w?null:mbtn(last?'C\u2019est parti':'Suivant','','',function(){SFX.click();UI.tut++;tutStep()});if(nx)row.appendChild(nx);
   b.appendChild(row);c.classList.add('show');
   var t=document.querySelector(s.hl);if(t)t.classList.add('hl');
-  try{nx.focus({preventScroll:true})}catch(e){}
+  if(nx)try{nx.focus({preventScroll:true})}catch(e){}
 }
+function tutTick(){if(UI.tut<0)return;var s=TUT[UI.tut];if(s&&s.w&&s.w()){UI.tut++;SFX.click();tutStep()}else if(s&&s.hl==='#sheet'){var t=$('#sheet');if(t&&!t.classList.contains('hl'))t.classList.add('hl')}}
 function endTutorial(){
   UI.tut=-1;$('#coach').classList.remove('show');clearHl();
   refreshUI();
@@ -2244,7 +2252,7 @@ function renderHint(){
   if(UI.tut>=0)txt='';
   else if(S.build){var md=MODES[S.build.mode],n=S.build.stops.length;
     txt=n<2?tr('Touche les quartiers dans l\u2019ordre pour poser les arrêts.')+(md.rail?' '+tr('Pôles d\u2019affaires uniquement (cercles violets).'):md.road?'':' '+tr('Tracé direct, sous terre.')):tr('Continue de toucher des quartiers, ou valide la ligne.')}
-  else if(!S.lines.length&&!S.taxis.length)txt=CITY.name+(S.sandbox?' · '+tr('bac à sable, argent illimité.'):' · '+_t('objectif {m}.',{m:fmt(CITY.goal)}))+' '+tr('Ouvre « Construire » pour tracer ta première ligne.');
+  else if(!S.lines.length&&!S.taxis.length)txt=CITY.name+(S.sandbox?' · '+tr('bac à sable, argent illimité.'):'')+' '+tr('Touche « Lignes » puis « Nouvelle ligne » pour tracer ta première ligne.');
   h.textContent=txt;h.classList.toggle('show',!!txt);
 }
 function refreshUI(){renderTabs();renderSheet();renderHint();var q=$('#pausepill');if(q)updateSpeedUI()}
@@ -2335,7 +2343,7 @@ function menuCities(m){
     var locked=i>=PROG.unlocked&&!pick,cur=c.id===CITY.id&&!!S.sandbox===pick,b=el('button','city'+(cur?' cur':''));b.type='button';if(locked)b.disabled=true;
     b.appendChild(el('span','cn',String(i+1)));
     var left=el('span');left.appendChild(el('b','',c.name));left.appendChild(el('small','',c.sub));
-    left.appendChild(el('small','',pick?'Sans objectif · construis librement':_t('Objectif {m}',{m:fmt(c.goal)})+' · '+_t('3 étoiles en {d} j',{d:c.par})+(PROG.best[c.id]?' · '+_t('Record : {d} j',{d:PROG.best[c.id]}):'')));
+    left.appendChild(el('small','',pick?'Sans objectif · construis librement':_t('Objectif {m}',{m:fmt(c.goal)})+' · '+_t('Excellence en {d} j',{d:c.par})+(PROG.best[c.id]?' · '+_t('Record : {d} j',{d:PROG.best[c.id]}):'')));
     b.appendChild(left);
     var st=el('span','st');
     if(locked){st.appendChild(icEl('lock'));st.appendChild(el('div','',_t('Termine {c}',{c:CITIES[i-1].name})))}
@@ -2358,7 +2366,7 @@ function menuScores(m){
   var g=el('div','achg');
   L.forEach(function(a){
     var on=!!(PROG.ach&&PROG.ach[a.id]),d=el('div','ach'+(on?' on':''));
-    var ic=el('span','ai');if(on)ic.textContent=a.icon||'\u2605';else ic.appendChild(icEl('lock'));d.appendChild(ic);
+    var ic=el('span','ai');if(on)ic.appendChild(icEl(SVG[a.icon]?a.icon:'trophy'));else ic.appendChild(icEl('lock'));d.appendChild(ic);
     d.appendChild(el('b','',tr(a.name||a.id)));d.appendChild(el('small','',on||!a.hidden?tr(a.desc||''):'???'));
     d.setAttribute('aria-label',tr(a.name||a.id)+(on?' · '+tr('débloqué'):' · '+tr('verrouillé')));g.appendChild(d);
   });
@@ -2383,7 +2391,7 @@ function menuSettings(m){
     if(!armed){UI.arm='reset';clearTimeout(armT);armT=setTimeout(function(){UI.arm=null;if(S.modal&&UI.menuTab==='reglages')renderMenu()},5000);renderMenu();return}
     clearTimeout(armT);UI.arm=null;clearSave();closeMenu();newGame();UI.sheet=null;refreshUI();toast(_t('Nouvelle partie à {c}',{c:CITY.name}))
   });m.appendChild(rst);
-  m.appendChild(el('p','note',armed?'Touche encore pour confirmer : la partie de cette ville sera perdue (les étoiles gagnées sont conservées).':'Efface la partie en cours de cette ville. Les autres villes et tes étoiles sont conservées.'));
+  m.appendChild(el('p','note',armed?'Touche encore pour confirmer : la partie de cette ville sera perdue (tes mentions et records sont conservés).':'Efface la partie en cours de cette ville. Les autres villes, tes mentions et tes records sont conservés.'));
 }
 function menuHelp(m){
   var b=mbtn('Revoir le guide rapide','help','pri block',function(){closeMenu();startTutorial()});m.appendChild(b);
@@ -2461,7 +2469,7 @@ function achList(){var a=window.TM_ACH;return Array.isArray(a)?a:[]}
 function achToast(id){
   UI.achShown=UI.achShown||{};if(UI.achShown[id])return;UI.achShown[id]=1;
   var a=achList().filter(function(x){return x.id===id})[0];
-  toast('\u{1F3C6} '+_t('Succès débloqué : {a}',{a:a&&a.name?tr(a.name):String(id)}),'ach');try{SFX.mission()}catch(e){}
+  toast(_t('Succès débloqué : {a}',{a:a&&a.name?tr(a.name):String(id)}),'ach');try{SFX.mission()}catch(e){}
 }
 window.achToast=achToast;
 function achScan(){var o=PROG.ach;if(!o||typeof o!=='object')return;for(var k in o)if(o[k]&&!(UI.achShown&&UI.achShown[k]))achToast(k)}
@@ -2511,7 +2519,7 @@ function uiFrame(){
     if(calm||(Math.abs(T.z-view.z)<0.004&&Math.abs(T.px-view.px)<0.6&&Math.abs(T.py-view.py)<0.6)){view.z=T.z;view.px=T.px;view.py=T.py;UI.vt=null}
     else{view.z+=(T.z-view.z)*0.25;view.px+=(T.px-view.px)*0.25;view.py+=(T.py-view.py)*0.25}
   }
-  evFrame(k);
+  evFrame(k);tutTick();
   UI.sigT+=1;
   if(UI.sigT>=15){UI.sigT=0;achScan();var ae=document.activeElement,typing=ae&&ae.tagName==='INPUT'&&ae.type==='search';if(!typing&&(!S.modal&&!S.ovl||UI.tut>=0)){var s=sheetSig();if(s!==UI.sig)renderSheet()}updateSpeedUI();if(UI.card==='obj'&&(UI.objT=(UI.objT|0)+1)%6===0)renderObj()}
 }
@@ -2706,21 +2714,25 @@ function nodeHidden(n){
 function renderObj(){
   var c=$('#objCard');if(!c||UI.card!=='obj')return;var keep=c.querySelector('.scroll2'),sc=keep?keep.scrollTop:0;clear(c);
   var T=UI.otab||'obj',ms=xcall('milestones',null),cv2=xcall('coverage',null),O=[];
-  var ac=!S.sandbox&&xcall('contracts',null);ac=Array.isArray(ac)?ac.filter(function(c){return c.state==='active'&&c.id!=='goal'})[0]:null;
-  if(ac){var cp0=pctOf(ac.pct);O.push({t:_t('Contrat : {c}',{c:ctTitle(ac)}),d:(ac.conds||[]).map(function(c){return tr(c.label)}).join(' · '),lab:'Progression',cur:Math.round(cp0)+' %',p:cp0,money:rewardOf(ac.reward)})}
-  if(!S.sandbox){var pc=Math.max(0,Math.min(100,S.money/CITY.goal*100));
-    O.push({t:_t('Conquérir {c}',{c:CITY.name}),d:_t('Termine les contrats municipaux, puis remplis ta caisse jusqu\u2019à {m} pour débloquer la ville suivante.',{m:fmt(CITY.goal)}),lab:'Caisse',cur:fmt(S.money)+' / '+fmt(CITY.goal),p:pc,par:CITY.par})}
-  if(cv2&&typeof cv2.pct==='number')O.push({t:'Couvrir une plus grande partie de la ville',d:'Bâtiments et lieux dans la zone de desserte de tes arrêts.',lab:'Couverture du réseau',cur:cv2.pct.toFixed(1).replace('.',',')+' % / 70 %',p:Math.min(100,cv2.pct/70*100)});
-  MISSIONS.filter(function(m){return !S.done[m.id]}).slice(0,S.sandbox?5:3).forEach(function(m){var g=MPROG[m.id]?MPROG[m.id]():[0,1];O.push({t:m.txt,lab:'Progression',cur:g[2]==='€'?fmt(g[0])+' / '+fmt(g[1]):g[2]==='%'?g[0]+' % / '+g[1]+' %':g[0]+' / '+g[1],p:Math.min(100,g[0]/g[1]*100),money:m.rew})});
+  var all=!S.sandbox&&xcall('contracts',null);all=Array.isArray(all)?all:[];
+  var ac=all.filter(function(c){return c.state==='active'})[0]||null,nz=Math.max(1,all.length-1),nd=all.filter(function(c){return c.state==='done'}).length;
+  if(ac){
+    var isGoal=ac.id==='goal',ttl=isGoal?ctTitle(ac):_t('Contrat {a}/{b} : {c}',{a:Math.min(nz,nd+1),b:nz,c:ctTitle(ac)});
+    var zn=null;if(!isGoal){var zl=zoneInfo().list||[];zl.forEach(function(z){if(z.contract&&z.contract.id===ac.id)zn=zoneName(z)})}
+    O.push({t:ttl,d:isGoal?_t('Dernière étape : toute la ville est ouverte. Remplis ces trois conditions pour réaliser le plan de mobilité de {c}.',{c:CITY.name}):(zn?_t('Ouvre la zone {z}.',{z:zn}):''),conds:ac.conds,lab:'Progression',cur:Math.round(pctOf(ac.pct))+' %',p:pctOf(ac.pct),money:isGoal?0:rewardOf(ac.reward),par:isGoal?CITY.par:0});
+    if(!isGoal){var g=all[all.length-1];O.push({t:_t('Ensuite : plan de mobilité de {c}',{c:CITY.name}),d:(g&&g.conds||[]).map(function(c){return tr(c.label)}).join(' · '),lab:'Zones ouvertes',cur:(nd+1)+' / '+(nz+1),p:Math.min(100,(nd+1)/(nz+1)*100),par:CITY.par})}
+  }
+  MISSIONS.filter(function(m){return !S.done[m.id]}).slice(0,S.sandbox?5:2).forEach(function(m){var g=MPROG[m.id]?MPROG[m.id]():[0,1];O.push({bonus:1,t:m.txt,lab:'Progression',cur:g[2]==='€'?fmt(g[0])+' / '+fmt(g[1]):g[2]==='%'?g[0]+' % / '+g[1]+' %':g[0]+' / '+g[1],p:Math.min(100,g[0]/g[1]*100),money:m.rew})});
   var title=T==='obj'?_t('Objectifs en cours : {n}',{n:O.length}):T==='mil'?(Array.isArray(ms)?_t('{a} jalons sur {b}',{a:ms.filter(function(m){return m.pct>=100}).length,b:ms.length}):'Jalons'):'Quartiers';
   var h=el('div','fch');h.appendChild(el('h3','',title));c.appendChild(h);
   seg2(c,[['obj','Objectifs'],['mil','Jalons'],['qua','Quartiers']],T,function(v){UI.otab=v;renderObj()});
   var sc2=el('div','scroll2');c.appendChild(sc2);
   if(T==='obj'){
     if(S.sandbox)sc2.appendChild(emptyEl('Mode bac à sable : pas d\u2019objectif de caisse, construis librement !'));
-    O.forEach(function(o,i){var r=el('div',i?'obrow':'');r.appendChild(el('div','objh',o.t));if(o.d)r.appendChild(el('p','objd',o.d));
+    O.forEach(function(o,i){var r=el('div',i?'obrow':'');var hh=el('div','objh',o.t);if(o.bonus){var bt=el('span','btag','Bonus');hh.insertBefore(bt,hh.firstChild)}r.appendChild(hh);if(o.d)r.appendChild(el('p','objd',o.d));
+      if(o.conds)o.conds.forEach(function(c){var q=el('div','ocond'+(c.done?' ok':''));q.appendChild(icEl(c.done?'check':'target'));q.appendChild(el('span','',tr(c.label)));q.appendChild(el('b','',Math.round(c.pct)+' %'));r.appendChild(q)});
       var t=el('div','t');t.appendChild(el('span','',o.lab));t.appendChild(el('span','',o.cur));r.appendChild(t);var b=el('div','pbar'),bi=el('i');bi.style.width=o.p+'%';b.appendChild(bi);r.appendChild(b);
-      var cr=el('div','opr');if(o.money)cr.appendChild(chipE('+'+fmt(o.money),'m'));if(o.par)cr.appendChild(chipE(_t('Bonus : en {d} jours',{d:o.par}),'s'));if(cr.firstChild)r.appendChild(cr);sc2.appendChild(r)});
+      var cr=el('div','opr');if(o.money)cr.appendChild(chipE('+'+fmt(o.money),'m'));if(o.par)cr.appendChild(chipE(_t('Mention excellence : en {d} jours',{d:o.par}),'s'));if(cr.firstChild)r.appendChild(cr);sc2.appendChild(r)});
     if(!O.length&&!S.sandbox)sc2.appendChild(emptyEl('Toutes les missions sont accomplies, bravo !'));
   }else if(T==='mil'){
     if(!Array.isArray(ms)||!ms.length)sc2.appendChild(emptyEl('Les jalons ne sont pas encore disponibles.'));
@@ -2991,38 +3003,36 @@ function zoneBanner(z){
   var ni=zNodes(z)[0];if(ni!==undefined&&!S.build&&!UI.sheet)centerOn(ni);
   clearTimeout(UI.zbT);UI.zbT=setTimeout(function(){b.classList.remove('show')},5200);
 }
-var HATCH=null;
-function hatchPat(){
-  if(HATCH)return HATCH;var c=document.createElement('canvas');c.width=c.height=12;var g=c.getContext('2d');if(!g)return null;
-  g.strokeStyle='rgba(30,38,46,.5)';g.lineWidth=2.2;g.beginPath();g.moveTo(-2,14);g.lineTo(14,-2);g.moveTo(-2,2);g.lineTo(2,-2);g.moveTo(10,14);g.lineTo(14,10);g.stroke();
-  try{HATCH=ctx.createPattern(c,'repeat')}catch(e){HATCH=null}return HATCH;
-}
 function drawZones(k){
+  // zones fermées : un voile discret (union des disques, sans hachures) + un seul cartouche « verrou + nom » au centre de la zone
   var Z=zoneInfo();if(!Z.list)return;
   ctx.setTransform(dpr,0,0,dpr,0,0);
+  var R=Math.max(22,46*k);
   Z.list.forEach(function(z){
     if(z.open)return;var ids=zNodes(z);if(!ids.length)return;
-    var R=Math.max(26,64*k),sx=0,sy=0,cnt=0;
+    var sx=0,sy=0,cnt=0,vis=0;
+    ctx.beginPath();
     ids.forEach(function(i){
-      var n=nodes[i],x=n.x*k+vTX,y=n.y*k+vTY;if(x<-R||x>cw+R||y<-R||y>ch+R)return;
-      sx+=x;sy+=y;cnt++;
-      ctx.fillStyle='rgba(120,130,138,.55)';ctx.beginPath();ctx.arc(x,y,R,0,6.2832);ctx.fill();
-      var hp=hatchPat();if(hp){ctx.fillStyle=hp;ctx.fill()}
-      ctx.strokeStyle='rgba(60,70,78,.55)';ctx.lineWidth=1.5;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);
-      drawLock(x,y,Math.max(9,Math.min(16,R*0.28)));
+      var n=nodes[i],x=n.x*k+vTX,y=n.y*k+vTY;sx+=x;sy+=y;cnt++;
+      if(x<-R||x>cw+R||y<-R||y>ch+R)return;vis++;
+      ctx.moveTo(x+R,y);ctx.arc(x,y,R,0,6.2832);
     });
-    if(cnt&&k>0.18){
-      var x=sx/cnt,y=sy/cnt,nm=zoneName(z);ctx.font='700 '+Math.max(11,Math.min(15,12*Math.pow(k/0.8,0.3)))+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-      var w=ctx.measureText(nm).width+16;ctx.fillStyle='rgba(27,35,33,.88)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-w/2,y+R*0.5,w,22,11);else ctx.rect(x-w/2,y+R*0.5,w,22);ctx.fill();
-      ctx.fillStyle='#eef3f1';ctx.fillText(nm,x,y+R*0.5+11);
-    }
+    if(vis){ctx.fillStyle='rgba(28,36,40,.22)';ctx.fill('nonzero')}
+    if(!cnt)return;
+    var x=sx/cnt,y=sy/cnt;if(x<-80||x>cw+80||y<-40||y>ch+40)return;
+    var nm=zoneName(z),fs=Math.max(11,Math.min(14,12*Math.pow(k/0.8,0.3)));
+    ctx.font='700 '+fs+'px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
+    var tw=ctx.measureText(nm).width,w=tw+fs*2.6,h=fs+12,x0=x-w/2,y0=y-h/2;
+    ctx.fillStyle='rgba(27,35,33,.9)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x0,y0,w,h,h/2);else ctx.rect(x0,y0,w,h);ctx.fill();
+    drawLock(x0+fs*1.05,y,fs*0.95);
+    ctx.fillStyle='#eef3f1';ctx.fillText(nm,x0+fs*1.9,y+0.5);
   });
 }
 function drawLock(x,y,s){
-  ctx.save();ctx.translate(x,y);ctx.fillStyle='#1b2321';ctx.strokeStyle='#1b2321';ctx.lineWidth=s*0.2;ctx.lineCap='round';
+  ctx.save();ctx.translate(x,y);ctx.strokeStyle='#eef3f1';ctx.lineWidth=s*0.2;ctx.lineCap='round';
   ctx.beginPath();ctx.arc(0,-s*0.15,s*0.38,Math.PI,0);ctx.stroke();
   ctx.fillStyle='#eef3f1';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-s*0.55,-s*0.15,s*1.1,s*0.85,s*0.15);else ctx.rect(-s*0.55,-s*0.15,s*1.1,s*0.85);ctx.fill();
-  ctx.strokeStyle='#1b2321';ctx.lineWidth=1.4;ctx.stroke();ctx.fillStyle='#1b2321';ctx.beginPath();ctx.arc(0,s*0.22,s*0.1,0,6.2832);ctx.fill();ctx.restore();
+  ctx.fillStyle='#1b2321';ctx.beginPath();ctx.arc(0,s*0.22,s*0.1,0,6.2832);ctx.fill();ctx.restore();
 }
 function lockedTap(i){
   var z=zoneOf(i);SFX.error();
@@ -3190,14 +3200,15 @@ function loadEvents(o){
 }
 
 // ---------- boucle & démarrage ----------
-function startCity(id,sb){
+function startCity(id,sb,fresh){
   var c=CITIES.filter(function(x){return x.id===id})[0]||CITIES[0];
   if(S&&CITY)save();
   SB=!!sb;CITY=c;KEY='tm4-'+c.id+(SB?'-sb':'');PROG.last=c.id;PROG.lastSb=SB;saveProg();scaleMissions();
+  if(fresh){try{localStorage.removeItem(KEY)}catch(e){}}
   S=null;genCity(c);newGame();resetView();
   var resumed=load();S.sandbox=SB;UI.sbPick=SB;UI.hudC={};
   closeMenu();hideOverlay();closeHome();uiReset();refreshUI();updateSpeedUI();
-  toast((resumed?c.name+' · '+_t('partie reprise (jour {d})',{d:S.day}):c.name+(SB?' · '+tr('bac à sable, argent illimité'):' · '+_t('objectif {m}',{m:fmt(c.goal)})))+(SB&&resumed?' · '+tr('bac à sable'):''));
+  if(resumed)toast(c.name+' · '+_t('partie reprise (jour {d})',{d:S.day})+(SB?' · '+tr('bac à sable'):''));
 }
 var last=0,saveT=0;
 function frame(ts){
@@ -3223,5 +3234,5 @@ function boot(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.__TM_HOOK=function(){return{setLang:setLang,openHome:openHome,closeHome:closeHome,toggleCard:toggleCard,renderObj:renderObj,centerOn:centerOn,X:X,refreshUI:refreshUI,nodeScreen:nodeScreen,tap:tap,UI:UI,openMenu:openMenu,openTab:openTab,startTutorial:startTutorial,endTutorial:endTutorial,startBuild:startBuild,showWin:showWin,showLose:showLose,dayCard:dayCard,toast:toast,hideOverlay:hideOverlay,draw:draw,fxPop:fxPop,fxPing:fxPing,get view(){return view},get gfx(){return window.GFX},get S(){return S},get nodes(){return nodes},get edges(){return edges},startCity:startCity,step:step,buildLegs:buildLegs,netChanged:netChanged,addVeh:addVeh,addTaxi:addTaxi,get CITY(){return CITY},MODES:MODES,VT:VT,
   TAXI:TAXI,CFG:CFG,MISSIONS:MISSIONS,CITIES:CITIES,plan:plan,planFrom:planFrom,arrive:arrive,dropLine:dropLine,dispatchTaxis:dispatchTaxis,moveTaxi:moveTaxi,save:save,load:load,layout:layout,genCity:genCity,blank:blank,newGame:newGame,lineById:lineById,wagesOf:wagesOf,taxiWage:taxiWage,endDay:endDay,segsOk:segsOk,fixPax:fixPax,checkMissions:checkMissions,sanity:sanity,
-  buildLine:buildLine,lineCheck:lineCheck,canPay:canPay,devAll:devAll,coverage:coverage,milestones:milestones,checkMilestones:checkMilestones,subPct:subPct,loanMax:loanMax,depCap:depCap,vcost:vcost,modeOk:modeOk,unlocked:unlocked,vtOk:vtOk,MS:MS,NETU:NETU,CT:CT,DEP:DEP,LOAN:LOAN,SUB:SUB,netLv:netLv,openAll:openAll,openCount:openCount,nodeOpen:nodeOpen,syncZones:syncZones,contracts:contracts,contractDefs:contractDefs,checkContracts:checkContracts,zonesList:zonesList,condValue:condValue,networkList:networkList,buyNetwork:buyNetwork,depBuild:depBuild,depCost:depCost,loanTake:loanTake,loanRepay:loanRepay,loanState:loanState,subsidy:subsidy,vehCount:vehCount,initX:initX,upgFx:upgFx,capOf:capOf,UPG:UPG,TRAF:TRAF,updateTraffic:updateTraffic,startEvent:startEvent,evtOn:evtOn,edgeKey:edgeKey,checkAch:checkAch,unlockAch:unlockAch,setSandbox:setSandbox,ACH:ACH,EVK:EVK,loadEvents:loadEvents,buyVehicle:buyVehicle,sellVehicle:sellVehicle,removeLine:removeLine,buyTaxi:buyTaxi,sellTaxi:sellTaxi,lineCost:lineCost,lineStats:lineStats,topDest:topDest,cityStats:cityStats,peakMult:peakMult,dayPhase:dayPhase,pxKm:function(){return pxKm},get KEY(){return KEY},get PROG(){return PROG},loadProg:loadProg,win:win,lose:lose}};
+  buildLine:buildLine,lineCheck:lineCheck,GOAL:GOAL,goalOk:goalOk,canPay:canPay,devAll:devAll,coverage:coverage,milestones:milestones,checkMilestones:checkMilestones,subPct:subPct,loanMax:loanMax,depCap:depCap,vcost:vcost,modeOk:modeOk,unlocked:unlocked,vtOk:vtOk,MS:MS,NETU:NETU,CT:CT,DEP:DEP,LOAN:LOAN,SUB:SUB,netLv:netLv,openAll:openAll,openCount:openCount,nodeOpen:nodeOpen,syncZones:syncZones,contracts:contracts,contractDefs:contractDefs,checkContracts:checkContracts,zonesList:zonesList,condValue:condValue,networkList:networkList,buyNetwork:buyNetwork,depBuild:depBuild,depCost:depCost,loanTake:loanTake,loanRepay:loanRepay,loanState:loanState,subsidy:subsidy,vehCount:vehCount,initX:initX,upgFx:upgFx,capOf:capOf,UPG:UPG,TRAF:TRAF,updateTraffic:updateTraffic,startEvent:startEvent,evtOn:evtOn,edgeKey:edgeKey,checkAch:checkAch,unlockAch:unlockAch,setSandbox:setSandbox,ACH:ACH,EVK:EVK,loadEvents:loadEvents,buyVehicle:buyVehicle,sellVehicle:sellVehicle,removeLine:removeLine,buyTaxi:buyTaxi,sellTaxi:sellTaxi,lineCost:lineCost,lineStats:lineStats,topDest:topDest,cityStats:cityStats,peakMult:peakMult,dayPhase:dayPhase,pxKm:function(){return pxKm},get KEY(){return KEY},get PROG(){return PROG},loadProg:loadProg,win:win,lose:lose}};
 })();

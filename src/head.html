@@ -28,6 +28,8 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #app.calm *,#app.calm *::before,#app.calm *::after{animation:none!important;transition:none!important}
+.ocond{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin:4px 0}.ocond .ic{width:16px;height:16px;flex:none}.ocond span{flex:1}.ocond b{color:var(--ink);font-weight:700}.ocond.ok{color:var(--good)}.ocond.ok b{color:var(--good)}
+.btag{display:inline-block;font-size:11px;font-weight:800;color:#1f2933;background:var(--gold);border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:2px}
 </style>
 <style>
 /* ===== HUD ===== */
@@ -239,6 +241,8 @@ kbd{font:600 12px ui-monospace,Menlo,Consolas,monospace;background:var(--soft);b
 .bigstars .ic{width:46px;height:46px}
 .bigstars .on{color:var(--gold);animation:pop .5s var(--ease) both}
 .bigstars .on:nth-child(2){animation-delay:.15s}.bigstars .on:nth-child(3){animation-delay:.3s}
+.stars.mention,.bigstars.mention{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:12px;color:var(--gold);background:rgba(226,177,58,.14);border-radius:999px;padding:3px 10px 3px 6px}
+.bigstars.mention{font-size:16px;padding:6px 14px 6px 10px;margin:8px auto 12px;width:max-content}.bigstars.mention .ic{width:22px;height:22px}.stars.mention .ic{width:15px;height:15px}
 @keyframes pop{from{transform:scale(.2) rotate(-40deg);opacity:0}60%{transform:scale(1.25)}}
 .hero{text-align:center}
 .hero .logo{width:64px;height:64px;margin:0 auto 6px;border-radius:18px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center}
@@ -252,7 +256,7 @@ kbd{font:600 12px ui-monospace,Menlo,Consolas,monospace;background:var(--soft);b
 .stg b{font-size:17px;font-variant-numeric:tabular-nums}
 .col{display:flex;flex-direction:column;gap:8px}
 /* ===== didacticiel ===== */
-#coach{position:fixed;left:0;right:0;top:0;pointer-events:none;z-index:40;display:none;padding:calc(86px + env(safe-area-inset-top)) 10px 0}
+#coach{position:fixed;left:0;right:0;top:0;pointer-events:none;z-index:60;display:none;padding:calc(86px + env(safe-area-inset-top)) 10px 0}
 #coach.show{display:flex;justify-content:center}
 #coach .cc{pointer-events:auto;background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px;max-width:420px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:tin .3s var(--ease)}
 #coach .cc h4{margin:0 0 2px;font-size:15px}
@@ -382,7 +386,7 @@ body{background:#d8dcd6}
 .qrow .go{width:40px;height:40px;border-radius:50%;border:0;background:#394542;color:#dfe7e4;display:flex;align-items:center;justify-content:center;padding:0}
 .empty{padding:18px 10px;text-align:center;color:var(--mut);font-size:14px;border:1px dashed var(--line);border-radius:14px;margin:8px 0}
 #topstack{top:78px;left:76px;right:76px}
-#topstack #hint,#topstack #daycard{pointer-events:auto}
+#topstack #daycard{pointer-events:auto}#topstack #hint{pointer-events:none}
 /* feuilles du bas */
 #sheet{left:0;right:0;bottom:100%;max-height:min(74vh,640px);background:var(--card);color:var(--ink);border:0;border-radius:24px 24px 0 0;box-shadow:0 -10px 34px rgba(0,0,0,.42);padding:8px 14px calc(14px + env(safe-area-inset-bottom))}
 .grab{width:56px;height:5px;border-radius:3px;background:#56625f;margin:0 auto 8px}

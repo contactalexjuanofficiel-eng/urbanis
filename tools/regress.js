@@ -193,13 +193,18 @@ test('robustesse numérique',()=>{
 // 7. victoire / défaite / missions / événements
 test('victoire unique, défaite unique',()=>{
   const h=fresh('lille',{},11);
-  h.S.money=h.CITY.goal+1;run(h,3);
+  // plan de mobilité : caisse + couverture + satisfaction (couverture neutralisée ici, testée ailleurs)
+  const gc=h.GOAL.cover;h.GOAL.cover=0;h.S.sat=0.95;h.S.money=h.CITY.goal+1;run(h,3);h.GOAL.cover=gc;
   ok(h.S.won&&h.S.winCount===1,'victoire déclenchée une seule fois ('+h.S.winCount+')');
   run(h,30);ok(h.S.winCount===1,'toujours une seule victoire');
-  ok(h.PROG.stars.lille>=1,'étoiles enregistrées');
+  ok(h.PROG.stars.lille>=1,'mention enregistrée');
   const h2=fresh('lille',{empty:true},12);h2.S.money=-2500;run(h2,3);
   ok(h2.S.over&&h2.S.loseCount===1,'défaite');
   const h3=fresh('paris',{empty:true},13);h3.S.money=-1999;h3.step(0.05);ok(!h3.S.over,'−1999 : pas de faillite');
+});
+test('plan de mobilité : pas de victoire sans couverture',()=>{
+  const h=fresh('lille',{empty:true},21);h.openAll();h.S.money=h.CITY.goal*3;h.S.sat=0.95;run(h,3);
+  ok(!h.S.won,'caisse pleine mais réseau vide : pas de victoire');
 });
 test('missions : jamais à tort, jamais deux fois',()=>{
   const h=fresh('lyon',{empty:true},14);
