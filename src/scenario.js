@@ -2,7 +2,7 @@
 window.TM_SCENARIO=function(cityId,opts){
   opts=opts||{};
   var h=window.__TM_HOOK();h.startCity(cityId||'lyon');var S=h.S,n=h.nodes;
-  h.hideOverlay();h.endTutorial();S.ovl=false;
+  h.hideOverlay();h.closeHome&&h.closeHome();h.endTutorial();S.ovl=false;if(!opts.real)h.devAll();
   var a=n.map(function(){return[]});h.edges.forEach(function(e){a[e.a].push(e.b);a[e.b].push(e.a)});
   var colors=['#e4572e','#2e86ab','#17a398','#8e5ea2','#e09f1f','#5f9e3d'];
   function mk(mode,stops,nv){var l={id:++S.lineSeq,mode:mode,color:colors[S.lineSeq%colors.length],stops:stops,legs:[],buses:[],rev:0,revPrev:0,pax:0};h.buildLegs(l);for(var i=0;i<nv;i++)h.addVeh(l);S.lines.push(l);h.netChanged();return l}
@@ -21,7 +21,7 @@ window.TM_SCENARIO=function(cityId,opts){
 // États d'interface pour les captures : TM_UI('build'|'modes'|'lines'|'line'|'taxis'|'quartier'|'menu:bilan'|'menu:missions'|'menu:villes'|'menu:reglages'|'menu:aide'|'win'|'lose'|'daycard'|'tut'|'welcome')
 window.TM_UI=function(st){
   var h=window.__TM_HOOK(),S=h.S,P=st.split(':');
-  var tab=function(id){var b=document.querySelector('#tabs [data-tab='+id+']');b&&b.click()};
+  var tab=function(id){h.openTab(id)};
   switch(P[0]){
     case 'modes':tab('build');break;
     case 'build':tab('build');h.startBuild('bus');var s=S.lines[0]?S.lines[0].stops:[0,1,2];[0,1,2,3].forEach(function(i){if(h.nodes[i].x!==undefined&&S.build&&S.build.stops.indexOf(i)<0)S.build.stops.push(i)});h.refreshUI();break;

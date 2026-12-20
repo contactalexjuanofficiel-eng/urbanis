@@ -223,12 +223,13 @@ test('événements : se terminent et ne s\u2019empilent pas',()=>{
 // 8. comptabilité
 test('comptabilité : pas de double comptage de recettes',()=>{
   const h=fresh('lyon',{},16);const S=h.S;
-  const m0=S.money;let rew=0;
+  const m0=S.money,g0=S.msGain||0;let rew=0;
   const oc=h.checkMissions;
   run(h,60*6);
-  let rev=S.dayRev,wage=0;S.hist.forEach(x=>{rev+=x.rev;wage+=x.wage});
-  const missions=h.MISSIONS.filter(m=>S.done[m.id]).reduce((a,m)=>a+m.rew,0);
-  ok(Math.abs((S.money-m0)-(rev-wage+missions))<2,'Δargent = recettes − salaires + missions ('+Math.round(S.money-m0)+' vs '+Math.round(rev-wage+missions)+')');
+  let rev=S.dayRev,wage=0,sub=0,intr=0,rep=0;S.hist.forEach(x=>{rev+=x.rev;wage+=x.wage;sub+=x.sub||0;intr+=x.interest||0;rep+=x.repaid||0});
+  // msGain = missions + jalons + primes de contrats (tous crédités hors recettes) ; subvention, intérêts et remboursements viennent de l'historique
+  const missions=(S.msGain||0)-g0;
+  ok(Math.abs((S.money-m0)-(rev-wage+sub-intr-rep+missions))<2,'Δargent = recettes − salaires + subvention − prêt + primes ('+Math.round(S.money-m0)+' vs '+Math.round(rev-wage+sub-intr-rep+missions)+')');
   let by=0;for(const k in S.dayRevBy)by+=S.dayRevBy[k];ok(Math.abs(by-S.dayRev)<1e-6,'ventilation par mode = recettes du jour');
   let linesRev=0;S.lines.forEach(l=>linesRev+=l.rev);
   ok(linesRev<=S.dayRev+1e-6,'recettes de lignes ≤ recettes du jour');

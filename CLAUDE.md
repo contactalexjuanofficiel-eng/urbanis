@@ -23,3 +23,6 @@ Jeu de gestion de transports en commun, navigateur, mobile d'abord, interface en
 2. Vraies cartes OSM par ville (rues, eau, parcs, vrais arrêts) + vrais quartiers.
 3. Équilibrage avec de vrais joueurs ; tutoriel ; accessibilité ; perfs sur vrai téléphone.
 4. Publication (GitHub Pages ou autre) ; icône/PWA.
+
+## État de la branche `lot2-wip` (instantané en cours de travail)
+Fusion de l'UI sombre + accueil/langues (i18n.js), de la simulation (zones, contrats, trafic, événements, dépôts, prêt, jalons, succès) : le code compile et les tests passent sauf 1 (comptabilité des recettes). À finir : brancher les achats de l'UI sur buildLine/buyVehicle/buyTaxi (zones, dépôts), supprimer les restes d'étoiles, traduire les textes de la simulation, vérifier tous les écrans, puis intégrer les vraies cartes OpenStreetMap.
