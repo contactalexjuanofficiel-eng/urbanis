@@ -36,6 +36,8 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 /* v1.6 : zones tactiles ≥ 44 px, messages visibles au-dessus du panneau ouvert sur téléphone */
 #speed button{min-width:44px;min-height:44px}
 #app.sheet-open #topstack{z-index:7}
+/* panneau ouvert sur téléphone : seules les notifications et l'annonce de zone restent au-dessus (pas la bulle d'aide ni la pause) */
+#app.sheet-open #hint,#app.sheet-open #pausepill{display:none!important}
 </style>
 <style>
 /* ===== HUD ===== */
