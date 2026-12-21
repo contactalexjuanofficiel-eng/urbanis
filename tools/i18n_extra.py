@@ -173,6 +173,16 @@ X={
 "Soir de match au Vélodrome":["Match night at the Vélodrome","Noche de partido en el Vélodrome","Spielabend im Vélodrome"],
 "Cap sur la tour Eiffel":["Heading for the Eiffel Tower","Rumbo a la torre Eiffel","Kurs auf den Eiffelturm"],
 "Fond de carte © contributeurs OpenStreetMap, licence ODbL (données Overture Maps). Quartiers et réseau simplifiés pour le jeu.":["Base map © OpenStreetMap contributors, ODbL licence (Overture Maps data). Districts and network simplified for the game.","Mapa base © colaboradores de OpenStreetMap, licencia ODbL (datos de Overture Maps). Barrios y red simplificados para el juego.","Kartengrundlage © OpenStreetMap-Mitwirkende, Lizenz ODbL (Daten von Overture Maps). Viertel und Netz für das Spiel vereinfacht."],
+"Reprendre":["Resume","Reanudar","Fortsetzen"],
+"Jouer":["Play","Jugar","Spielen"],
+"Choisis ta ville":["Choose your city","Elige tu ciudad","Wähle deine Stadt"],
+"Partie en cours · jour {d}":["Game in progress · day {d}","Partida en curso · día {d}","Laufendes Spiel · Tag {d}"],
+"Confirmer : effacer la partie en cours ?":["Confirm: erase the current game?","Confirmar: ¿borrar la partida en curso?","Bestätigen: laufendes Spiel löschen?"],
+"Recommencer à zéro":["Start over","Empezar de cero","Neu beginnen"],
+"Guide pas à pas":["Step-by-step guide","Guía paso a paso","Schritt-für-Schritt-Anleitung"],
+"Pour une nouvelle partie : te montre comment tracer ta première ligne":["For a new game: shows you how to draw your first line","En una partida nueva: te enseña a trazar tu primera línea","Für ein neues Spiel: zeigt dir, wie du deine erste Linie zeichnest"],
+"Argent illimité, sans objectif ni faillite · toutes les zones ouvertes":["Unlimited money, no goal or bankruptcy · all zones open","Dinero ilimitado, sin objetivo ni quiebra · todas las zonas abiertas","Unbegrenztes Geld, kein Ziel, keine Pleite · alle Zonen offen"],
+"Toutes les villes sont ouvertes. Chaque ville garde sa propre partie.":["All cities are open. Each city keeps its own game.","Todas las ciudades están abiertas. Cada ciudad guarda su propia partida.","Alle Städte sind offen. Jede Stadt behält ihr eigenes Spiel."],
 }
 js=open(d+'/src/i18n.js',encoding='utf-8').read()
 a=js.index('window.TM_I18N=')+15;b=js.rindex(';')

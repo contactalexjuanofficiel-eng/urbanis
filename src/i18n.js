@@ -677,7 +677,14 @@ window.TM_I18N={
 "L’axe Part-Dieu – Bellecour": "The Part-Dieu – Bellecour axis",
 "Soir de match au Vélodrome": "Match night at the Vélodrome",
 "Cap sur la tour Eiffel": "Heading for the Eiffel Tower",
-"Fond de carte © contributeurs OpenStreetMap, licence ODbL (données Overture Maps). Quartiers et réseau simplifiés pour le jeu.": "Base map © OpenStreetMap contributors, ODbL licence (Overture Maps data). Districts and network simplified for the game."
+"Fond de carte © contributeurs OpenStreetMap, licence ODbL (données Overture Maps). Quartiers et réseau simplifiés pour le jeu.": "Base map © OpenStreetMap contributors, ODbL licence (Overture Maps data). Districts and network simplified for the game.",
+"Reprendre": "Resume",
+"Confirmer : effacer la partie en cours ?": "Confirm: erase the current game?",
+"Recommencer à zéro": "Start over",
+"Guide pas à pas": "Step-by-step guide",
+"Pour une nouvelle partie : te montre comment tracer ta première ligne": "For a new game: shows you how to draw your first line",
+"Argent illimité, sans objectif ni faillite · toutes les zones ouvertes": "Unlimited money, no goal or bankruptcy · all zones open",
+"Toutes les villes sont ouvertes. Chaque ville garde sa propre partie.": "All cities are open. Each city keeps its own game."
 },
 "es": {
 "Bus": "Autobús",
@@ -1353,7 +1360,14 @@ window.TM_I18N={
 "L’axe Part-Dieu – Bellecour": "El eje Part-Dieu – Bellecour",
 "Soir de match au Vélodrome": "Noche de partido en el Vélodrome",
 "Cap sur la tour Eiffel": "Rumbo a la torre Eiffel",
-"Fond de carte © contributeurs OpenStreetMap, licence ODbL (données Overture Maps). Quartiers et réseau simplifiés pour le jeu.": "Mapa base © colaboradores de OpenStreetMap, licencia ODbL (datos de Overture Maps). Barrios y red simplificados para el juego."
+"Fond de carte © contributeurs OpenStreetMap, licence ODbL (données Overture Maps). Quartiers et réseau simplifiés pour le jeu.": "Mapa base © colaboradores de OpenStreetMap, licencia ODbL (datos de Overture Maps). Barrios y red simplificados para el juego.",
+"Reprendre": "Reanudar",
+"Confirmer : effacer la partie en cours ?": "Confirmar: ¿borrar la partida en curso?",
+"Recommencer à zéro": "Empezar de cero",
+"Guide pas à pas": "Guía paso a paso",
+"Pour une nouvelle partie : te montre comment tracer ta première ligne": "En una partida nueva: te enseña a trazar tu primera línea",
+"Argent illimité, sans objectif ni faillite · toutes les zones ouvertes": "Dinero ilimitado, sin objetivo ni quiebra · todas las zonas abiertas",
+"Toutes les villes sont ouvertes. Chaque ville garde sa propre partie.": "Todas las ciudades están abiertas. Cada ciudad guarda su propia partida."
 },
 "de": {
 "Bus": "Bus",
@@ -2029,6 +2043,13 @@ window.TM_I18N={
 "L’axe Part-Dieu – Bellecour": "Die Achse Part-Dieu – Bellecour",
 "Soir de match au Vélodrome": "Spielabend im Vélodrome",
 "Cap sur la tour Eiffel": "Kurs auf den Eiffelturm",
-"Fond de carte © contributeurs OpenStreetMap, licence ODbL (données Overture Maps). Quartiers et réseau simplifiés pour le jeu.": "Kartengrundlage © OpenStreetMap-Mitwirkende, Lizenz ODbL (Daten von Overture Maps). Viertel und Netz für das Spiel vereinfacht."
+"Fond de carte © contributeurs OpenStreetMap, licence ODbL (données Overture Maps). Quartiers et réseau simplifiés pour le jeu.": "Kartengrundlage © OpenStreetMap-Mitwirkende, Lizenz ODbL (Daten von Overture Maps). Viertel und Netz für das Spiel vereinfacht.",
+"Reprendre": "Fortsetzen",
+"Confirmer : effacer la partie en cours ?": "Bestätigen: laufendes Spiel löschen?",
+"Recommencer à zéro": "Neu beginnen",
+"Guide pas à pas": "Schritt-für-Schritt-Anleitung",
+"Pour une nouvelle partie : te montre comment tracer ta première ligne": "Für ein neues Spiel: zeigt dir, wie du deine erste Linie zeichnest",
+"Argent illimité, sans objectif ni faillite · toutes les zones ouvertes": "Unbegrenztes Geld, kein Ziel, keine Pleite · alle Zonen offen",
+"Toutes les villes sont ouvertes. Chaque ville garde sa propre partie.": "Alle Städte sind offen. Jede Stadt behält ihr eigenes Spiel."
 }
 };
