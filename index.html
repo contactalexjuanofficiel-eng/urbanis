@@ -33,6 +33,9 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 #coach.mini .cc{padding:8px 12px}#coach.mini .cc h4{font-size:13px}#coach.mini .cc p{margin:0 0 4px;font-size:12px}#coach.mini .dots{display:none}#coach.mini .btn{min-height:36px}
 @media(max-width:640px){#app.sheet-open #daycard{display:none!important}}
 @media(max-width:560px){#mbody>.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:4px}#mbody>.seg button{min-width:0;padding:0 4px}}
+/* v1.6 : zones tactiles ≥ 44 px, messages visibles au-dessus du panneau ouvert sur téléphone */
+#speed button{min-width:44px;min-height:44px}
+#app.sheet-open #topstack{z-index:7}
 </style>
 <style>
 /* ===== HUD ===== */
@@ -188,6 +191,24 @@ canvas{display:block;touch-action:none}
 .lrow .lt small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lrow .rt{text-align:right;font-size:12px;color:var(--mut);white-space:nowrap}
 .lrow .rt b{display:block;font-size:14px;font-variant-numeric:tabular-nums}
+.adv{padding:10px 12px;border-radius:14px;background:var(--card2);margin:0 0 8px;border-left:3px solid var(--line)}
+.adv.s3{border-left-color:var(--bad)}.adv.s2{border-left-color:var(--warn)}.adv.s1{border-left-color:var(--acc)}
+.advh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.advc{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.advt{display:block;font-size:14px;margin:2px 0}.advf{display:flex;gap:6px;align-items:flex-start;font-size:13px;margin:6px 0 8px}.advf svg{flex:none;width:16px;height:16px;margin-top:1px;color:var(--good)}
+.lhc{display:flex;align-items:flex-end;gap:6px;height:86px;margin:4px 0 8px;padding:0 2px}
+.lhb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-width:0}
+.lhb i{display:block;width:100%;max-width:30px;border-radius:4px 4px 2px 2px}.lhb i.pos{background:var(--good)}.lhb i.neg{background:var(--bad)}
+.lhb small{font-size:10px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}.lhb span{font-size:10px;color:var(--mut)}
+.simt.lht td,.simt.lht th{padding:4px 3px;font-size:11.5px}.simt.lht th.lb{text-align:left}.simt.lht td.lb{min-width:0;width:28px}.lht caption{caption-side:bottom;text-align:left;font-size:11px;color:var(--mut);padding-top:3px}.kvs{margin:8px 0}.kvs .kv{padding:3px 0}.kv b.pos{color:var(--good)}.kv b.neg{color:var(--bad)}
+.simw{overflow-x:auto;margin:0 -2px 2px;-webkit-overflow-scrolling:touch}
+.simt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.simt th{font-size:11px;font-weight:700;color:var(--mut);text-align:right;padding:4px 6px;vertical-align:bottom}
+.simt td{text-align:right;padding:5px 6px;border-top:1px solid var(--line);white-space:nowrap}
+.simt td.lb{text-align:left;color:var(--mut);white-space:normal;min-width:96px}
+.simt .best{background:rgba(61,214,140,.10)}.simt th.best{color:var(--ink)}
+.simt td.pos{color:var(--good);font-weight:700}.simt td.neg{color:var(--bad);font-weight:700}
+.simrec{margin:8px 0 6px;padding:8px 10px;border-radius:12px;background:var(--soft)}
+.simrec .note{margin-top:4px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}
 .grid3>div{background:#f7f4ec;border-radius:12px;padding:8px 10px}
 .grid3 small{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
@@ -723,7 +744,7 @@ table.fin tr.tot td{border-top-color:var(--ink)}
       <div class="fb tr"><button class="fbtn" id="bObj" data-i18n-aria="Objectifs" aria-label="Objectifs"></button></div>
       <div id="potCard" class="fcard" hidden></div>
       <div id="objCard" class="fcard" hidden></div>
-      <div class="fb rc"><button class="fbtn" id="bCon" data-tab="con" data-i18n-aria="Contrats" aria-label="Contrats"></button><button class="fbtn" id="bLines" data-tab="lines" data-i18n-aria="Lignes" aria-label="Lignes"></button><button class="fbtn" id="bVeh" data-tab="veh" data-i18n-aria="Véhicules" aria-label="Véhicules"></button><button class="fbtn" id="bFin" data-tab="fin" data-i18n-aria="Finances" aria-label="Finances"></button></div>
+      <div class="fb rc"><button class="fbtn" id="bAst" data-tab="ast" data-i18n-aria="Assistant" aria-label="Assistant"></button><button class="fbtn" id="bCon" data-tab="con" data-i18n-aria="Contrats" aria-label="Contrats"></button><button class="fbtn" id="bLines" data-tab="lines" data-i18n-aria="Lignes" aria-label="Lignes"></button><button class="fbtn" id="bVeh" data-tab="veh" data-i18n-aria="Véhicules" aria-label="Véhicules"></button><button class="fbtn" id="bFin" data-tab="fin" data-i18n-aria="Finances" aria-label="Finances"></button></div>
       <div class="fb bl"><button class="zbtn" id="zin" data-i18n-aria="Zoom avant" aria-label="Zoom avant"></button><button class="zbtn" id="zout" data-i18n-aria="Zoom arrière" aria-label="Zoom arrière"></button><button class="fbtn comp" id="rz" data-i18n-aria="Recentrer la carte" aria-label="Recentrer la carte"></button></div>
     </div>
     <div id="panel">
@@ -1434,7 +1455,111 @@ window.TM_I18N={
 "Aucun taxi pour l’instant": "No taxis yet",
 "Les taxis ne suivent pas de ligne : ils vont chercher les voyageurs des quartiers mal desservis.": "Taxis don’t follow a line: they pick up passengers in poorly served districts.",
 "Réseaux": "Networks",
-"Nouvelle ligne de {m}": "New {m} line"
+"Nouvelle ligne de {m}": "New {m} line",
+"Trésorerie insuffisante : il manque {m}.": "Not enough cash: {m} short.",
+"Pas encore assez de données : attends la fin de la première journée pour juger.": "Not enough data yet: wait for the end of the first day.",
+"La ligne a de la place : remplissage moyen {f} %, aucun voyageur refusé.": "The line has room: average load {f}%, no passenger turned away.",
+"Le gain estimé ({r}/jour) ne couvre pas le salaire ({w}/jour).": "The estimated gain ({r}/day) does not cover the wage ({w}/day).",
+"Rentable (+{m}/jour), mais il te resterait moins d’une journée de dépenses ({s}).": "Profitable (+{m}/day), but you would have less than one day of expenses left ({s}).",
+"{n} voyageurs refusés ou en attente : environ +{p} voyageurs/jour, amorti en {d} jour{d#|s}.": "{n} passengers turned away or waiting: about +{p} passengers/day, paid back in {d} day{d#|s}.",
+"Ligne déficitaire": "Loss-making line",
+"Déficitaire mais utile": "Loss-making but useful",
+"Ligne surchargée": "Overloaded line",
+"Véhicules surdimensionnés": "Oversized vehicles",
+"Correspondance manquante": "Missing connection",
+"Arrêt mal desservi": "Poorly served stop",
+"Véhicule inutile": "Unneeded vehicle",
+"Amélioration possible": "Possible improvement",
+"Ouvrir la ligne": "Open the line",
+"{l} perd {m}/jour mais alimente le réseau": "{l} loses {m}/day but feeds the network",
+"{n} voyageurs en correspondance hier ont rapporté environ {v} aux autres lignes (surtout {p}). Sans elle, ces recettes disparaîtraient.": "{n} transferring passengers yesterday brought about {v} to other lines (mostly {p}). Without it, that revenue would disappear.",
+"À garder. Pour réduire la perte, retire un véhicule seulement si elle reste peu remplie.": "Keep it. To cut the loss, remove a vehicle only if it stays lightly loaded.",
+"Retirer un véhicule économise {w}/jour et rapporte {r} : la perte passerait à environ {n}/jour.": "Removing a vehicle saves {w}/day and brings in {r}: the result would become about {n}/day.",
+"Relie-la à une ligne plus fréquentée ou à un quartier commercial pour attirer des voyageurs.": "Connect it to a busier line or a shopping district to attract passengers.",
+"Véhicule retiré": "Vehicle removed",
+"{l} est surchargée": "{l} is overloaded",
+"{r} voyageur{r#|s} refusé{r#|s} faute de place hier, {w} en attente maintenant, remplissage moyen {f} %.": "{r} passenger{r#|s} turned away for lack of room yesterday, {w} waiting now, average load {f}%.",
+"Ajoute un {v} ({c}) : environ +{p} voyageurs et {n}/jour, amorti en {d} jours.": "Add a {v} ({c}): about +{p} passengers and {n}/day, paid back in {d} days.",
+"Ajoute un véhicule : consulte le comparatif dans la fiche de la ligne.": "Add a vehicle: check the comparison in the line sheet.",
+"{l} : {n} bus articulé{n#|s} trop grand{n#|s}": "{l}: {n} articulated bus{n#|es} too large",
+"Remplissage moyen {f} % et aucun voyageur refusé : des bus standards suffiraient.": "Average load {f}% and no passenger turned away: standard buses would do.",
+"Remplacer un articulé par un bus standard économise {w}/jour de salaire (achat {c}, revente de l’articulé {r}).": "Replacing an articulated bus with a standard one saves {w}/day in wages (purchase {c}, resale of the articulated bus {r}).",
+"{l} : un véhicule de trop": "{l}: one vehicle too many",
+"Remplissage moyen {f} %, aucun voyageur refusé hier avec {n} véhicules.": "Average load {f}%, no passenger turned away yesterday with {n} vehicles.",
+"Le retirer économise {w}/jour et rapporte {r}.": "Removing it saves {w}/day and brings in {r}.",
+"{q} : {n} voyageurs attendent {l}": "{q}: {n} passengers waiting for {l}",
+"Les voyageurs partent au bout de {s} s d’attente : chacun perdu fait baisser la satisfaction.": "Passengers leave after {s} s of waiting: each one lost lowers satisfaction.",
+"Un véhicule de plus sur {l} réduit l’attente à cet arrêt (environ {m}/jour de salaire).": "One more vehicle on {l} cuts the wait at this stop (about {m}/day in wages).",
+"{l} : {n} véhicule{n#|s} usé{n#|s}": "{l}: {n} worn vehicle{n#|s}",
+"Un véhicule usé roule 12 % moins vite et coûte {m}/jour de réparations.": "A worn vehicle runs 12% slower and costs {m}/day in repairs.",
+"Renouveler coûte {c} et supprime {m}/jour d’entretien.": "Renewing costs {c} and removes {m}/day of upkeep.",
+"{a} et {b} ne se croisent pas": "{a} and {b} don’t connect",
+"{p} ({a}) et {q} ({b}) sont à {m} m : les voyageurs ne peuvent pas passer d’une ligne à l’autre.": "{p} ({a}) and {q} ({b}) are {m} m apart: passengers cannot change between the two lines.",
+"Une ligne de bus courte {p} ⇄ {q} coûte {c} et ouvre tous les trajets entre les deux lignes (chaque arrêt desservi multiplie aussi la demande).": "A short bus line {p} ⇄ {q} costs {c} and opens every trip between the two lines (each served stop also boosts demand).",
+"Environ {n} voyageurs par jour pourraient partir de {q} (plus encore avec une correspondance).": "About {n} passengers a day could leave from {q} (even more with a connection).",
+"Une ligne de bus {q} ⇄ {p} coûte {c}, soit environ {r}/jour de recettes potentielles.": "A bus line {q} ⇄ {p} costs {c}, for about {r}/day of potential revenue.",
+"Crée une ligne qui le dessert.": "Create a line that serves it.",
+"Voir le quartier": "View the district",
+"Acheter : {v} · {m}": "Buy: {v} · {m}",
+"Ligne principale": "Main line",
+"Transporte à elle seule une grande part des voyageurs du réseau.": "Carries a large share of the network’s passengers on its own.",
+"Ligne de rabattement": "Feeder line",
+"Une grande partie de ses voyageurs changent de ligne : elle remplit les autres lignes.": "Many of its passengers change lines: it fills the other lines.",
+"Ligne secondaire": "Secondary line",
+"Complète le réseau sur son secteur.": "Completes the network in its area.",
+"Ligne de desserte locale": "Local service line",
+"Dessert un secteur avec peu d’échanges vers le reste du réseau.": "Serves an area with few transfers to the rest of the network.",
+"L’historique de la ligne apparaîtra à la fin de sa première journée.": "The line’s history will appear at the end of its first day.",
+"Bénéfice des derniers jours": "Profit over the last days",
+"Montants en euros": "Amounts in euros",
+"Refusés": "Turned away",
+"Entretien": "Upkeep",
+"Bénéfice de la ligne": "Line profit",
+"Voyageurs transportés": "Passengers carried",
+"Remplissage moyen": "Average load",
+"Refusés faute de place": "Turned away (no room)",
+"Correspondances entrantes": "Incoming transfers",
+"Correspondances sortantes": "Outgoing transfers",
+"{p} % des voyageurs du réseau, {x} % de ses voyageurs en correspondance.": "{p}% of the network’s passengers, {x}% of its passengers transferring.",
+"{n} échanges": "{n} transfers",
+"Lignes partenaires principales :": "Main partner lines:",
+"Recettes apportées aux autres lignes": "Revenue brought to other lines",
+"Contribution totale au réseau": "Total contribution to the network",
+"Seule, cette ligne perd {m}, mais les voyageurs qu’elle amène rapportent {f} aux autres lignes : la supprimer ferait perdre de l’argent au réseau.": "On its own this line loses {m}, but the passengers it brings earn {f} on other lines: removing it would cost the network money.",
+"Même en comptant les correspondances ({f}), la ligne reste déficitaire : réduis sa flotte ou relie-la à des quartiers plus fréquentés.": "Even counting transfers ({f}), the line still loses money: reduce its fleet or connect it to busier districts.",
+"Recommandé": "Recommended",
+"Risqué": "Risky",
+"Déconseillé": "Not advised",
+"À évaluer": "To assess",
+"Actuel": "Current",
+"Prix d’achat": "Purchase price",
+"Trésorerie restante": "Cash left",
+"Places": "Seats",
+"Capacité/jour": "Capacity/day",
+"Voyageurs gagnés/jour": "Passengers gained/day",
+"{n} hier": "{n} yesterday",
+"Rentabilité/jour": "Profit/day",
+"Voyageurs nécessaires/jour": "Passengers needed/day",
+"Seuil de rentabilité": "Break-even",
+"Actuel : remplissage moyen {f} %, {r} voyageur{r#|s} refusé{r#|s} faute de place hier. Recette moyenne : {m} par voyageur.": "Current: average load {f}%, {r} passenger{r#|s} turned away for lack of room yesterday. Average fare: {m} per passenger.",
+"Seuil : {n} voyageurs/jour pour payer le salaire, {k} pour amortir l’achat en {d} jours de vie. Usé après {d} jours : +{m}/jour d’entretien.": "Break-even: {n} passengers/day to pay the wage, {k} to pay back the purchase over its {d}-day life. Worn after {d} days: +{m}/day of upkeep.",
+"Info": "Info",
+"Conseil": "Tip",
+"Important": "Important",
+"Urgent": "Urgent",
+"Assistant": "Assistant",
+"{n} point{n#|s} à examiner": "{n} item{n#|s} to review",
+"Rien à signaler": "Nothing to report",
+"Crée une première ligne : l’assistant analysera ensuite ton réseau chaque jour.": "Create a first line: the assistant will then analyse your network every day.",
+"Ton réseau tourne bien : aucune ligne déficitaire, surchargée ou sous-utilisée.": "Your network runs well: no loss-making, overloaded or underused line.",
+"Les montants sont estimés à partir des résultats d’hier et des règles du jeu.": "Amounts are estimated from yesterday’s results and the game rules.",
+"Analyse · {n} dernier{n#|s} jour{n#|s}": "Analysis · last {n} day{n#|s}",
+"J{d}": "D{d}",
+"Rempl.": "Load",
+"Hier : remplissage moyen {f} %, {r} voyageur{r#|s} refusé{r#|s} faute de place. Recette moyenne : {m} par voyageur.": "Yesterday: average load {f}%, {r} passenger{r#|s} turned away for lack of room. Average fare: {m} per passenger.",
+"Analyse": "Analysis",
+"Grève : {l} à l’arrêt": "Strike: {l} stopped",
+"Panne sur {l} : un véhicule immobilisé ({v})": "Breakdown on {l}: one vehicle stopped ({v})"
 },
 "es": {
 "Bus": "Autobús",
@@ -2129,7 +2254,111 @@ window.TM_I18N={
 "Aucun taxi pour l’instant": "Aún no hay taxis",
 "Les taxis ne suivent pas de ligne : ils vont chercher les voyageurs des quartiers mal desservis.": "Los taxis no siguen una línea: recogen viajeros en los barrios mal servidos.",
 "Réseaux": "Redes",
-"Nouvelle ligne de {m}": "Nueva línea de {m}"
+"Nouvelle ligne de {m}": "Nueva línea de {m}",
+"Trésorerie insuffisante : il manque {m}.": "Tesorería insuficiente: faltan {m}.",
+"Pas encore assez de données : attends la fin de la première journée pour juger.": "Aún no hay datos suficientes: espera al final del primer día.",
+"La ligne a de la place : remplissage moyen {f} %, aucun voyageur refusé.": "La línea tiene sitio: ocupación media {f} %, ningún viajero rechazado.",
+"Le gain estimé ({r}/jour) ne couvre pas le salaire ({w}/jour).": "La ganancia estimada ({r}/día) no cubre el sueldo ({w}/día).",
+"Rentable (+{m}/jour), mais il te resterait moins d’une journée de dépenses ({s}).": "Rentable (+{m}/día), pero te quedaría menos de un día de gastos ({s}).",
+"{n} voyageurs refusés ou en attente : environ +{p} voyageurs/jour, amorti en {d} jour{d#|s}.": "{n} viajeros rechazados o esperando: unos +{p} viajeros/día, amortizado en {d} día{d#|s}.",
+"Ligne déficitaire": "Línea deficitaria",
+"Déficitaire mais utile": "Deficitaria pero útil",
+"Ligne surchargée": "Línea saturada",
+"Véhicules surdimensionnés": "Vehículos sobredimensionados",
+"Correspondance manquante": "Correspondencia ausente",
+"Arrêt mal desservi": "Parada mal servida",
+"Véhicule inutile": "Vehículo innecesario",
+"Amélioration possible": "Mejora posible",
+"Ouvrir la ligne": "Abrir la línea",
+"{l} perd {m}/jour mais alimente le réseau": "{l} pierde {m}/día pero alimenta la red",
+"{n} voyageurs en correspondance hier ont rapporté environ {v} aux autres lignes (surtout {p}). Sans elle, ces recettes disparaîtraient.": "{n} viajeros en correspondencia ayer aportaron unos {v} a otras líneas (sobre todo {p}). Sin ella, esos ingresos desaparecerían.",
+"À garder. Pour réduire la perte, retire un véhicule seulement si elle reste peu remplie.": "Consérvala. Para reducir la pérdida, retira un vehículo solo si sigue poco llena.",
+"Retirer un véhicule économise {w}/jour et rapporte {r} : la perte passerait à environ {n}/jour.": "Retirar un vehículo ahorra {w}/día y aporta {r}: el resultado pasaría a unos {n}/día.",
+"Relie-la à une ligne plus fréquentée ou à un quartier commercial pour attirer des voyageurs.": "Conéctala a una línea más concurrida o a un barrio comercial para atraer viajeros.",
+"Véhicule retiré": "Vehículo retirado",
+"{l} est surchargée": "{l} está saturada",
+"{r} voyageur{r#|s} refusé{r#|s} faute de place hier, {w} en attente maintenant, remplissage moyen {f} %.": "{r} viajero{r#|s} rechazado{r#|s} por falta de sitio ayer, {w} esperando ahora, ocupación media {f} %.",
+"Ajoute un {v} ({c}) : environ +{p} voyageurs et {n}/jour, amorti en {d} jours.": "Añade un {v} ({c}): unos +{p} viajeros y {n}/día, amortizado en {d} días.",
+"Ajoute un véhicule : consulte le comparatif dans la fiche de la ligne.": "Añade un vehículo: consulta la comparativa en la ficha de la línea.",
+"{l} : {n} bus articulé{n#|s} trop grand{n#|s}": "{l}: {n} autobús{n#|es} articulado{n#|s} demasiado grande{n#|s}",
+"Remplissage moyen {f} % et aucun voyageur refusé : des bus standards suffiraient.": "Ocupación media {f} % y ningún viajero rechazado: bastarían autobuses estándar.",
+"Remplacer un articulé par un bus standard économise {w}/jour de salaire (achat {c}, revente de l’articulé {r}).": "Sustituir un articulado por un autobús estándar ahorra {w}/día de sueldo (compra {c}, reventa del articulado {r}).",
+"{l} : un véhicule de trop": "{l}: un vehículo de más",
+"Remplissage moyen {f} %, aucun voyageur refusé hier avec {n} véhicules.": "Ocupación media {f} %, ningún viajero rechazado ayer con {n} vehículos.",
+"Le retirer économise {w}/jour et rapporte {r}.": "Retirarlo ahorra {w}/día y aporta {r}.",
+"{q} : {n} voyageurs attendent {l}": "{q}: {n} viajeros esperan {l}",
+"Les voyageurs partent au bout de {s} s d’attente : chacun perdu fait baisser la satisfaction.": "Los viajeros se van tras {s} s de espera: cada uno perdido baja la satisfacción.",
+"Un véhicule de plus sur {l} réduit l’attente à cet arrêt (environ {m}/jour de salaire).": "Un vehículo más en {l} reduce la espera en esta parada (unos {m}/día de sueldo).",
+"{l} : {n} véhicule{n#|s} usé{n#|s}": "{l}: {n} vehículo{n#|s} desgastado{n#|s}",
+"Un véhicule usé roule 12 % moins vite et coûte {m}/jour de réparations.": "Un vehículo desgastado va un 12 % más lento y cuesta {m}/día en reparaciones.",
+"Renouveler coûte {c} et supprime {m}/jour d’entretien.": "Renovar cuesta {c} y elimina {m}/día de mantenimiento.",
+"{a} et {b} ne se croisent pas": "{a} y {b} no se cruzan",
+"{p} ({a}) et {q} ({b}) sont à {m} m : les voyageurs ne peuvent pas passer d’une ligne à l’autre.": "{p} ({a}) y {q} ({b}) están a {m} m: los viajeros no pueden pasar de una línea a otra.",
+"Une ligne de bus courte {p} ⇄ {q} coûte {c} et ouvre tous les trajets entre les deux lignes (chaque arrêt desservi multiplie aussi la demande).": "Una línea de autobús corta {p} ⇄ {q} cuesta {c} y abre todos los trayectos entre las dos líneas (cada parada servida también multiplica la demanda).",
+"Environ {n} voyageurs par jour pourraient partir de {q} (plus encore avec une correspondance).": "Unos {n} viajeros al día podrían salir de {q} (aún más con una correspondencia).",
+"Une ligne de bus {q} ⇄ {p} coûte {c}, soit environ {r}/jour de recettes potentielles.": "Una línea de autobús {q} ⇄ {p} cuesta {c}, para unos {r}/día de ingresos potenciales.",
+"Crée une ligne qui le dessert.": "Crea una línea que lo sirva.",
+"Voir le quartier": "Ver el barrio",
+"Acheter : {v} · {m}": "Comprar: {v} · {m}",
+"Ligne principale": "Línea principal",
+"Transporte à elle seule une grande part des voyageurs du réseau.": "Transporta por sí sola una gran parte de los viajeros de la red.",
+"Ligne de rabattement": "Línea de aportación",
+"Une grande partie de ses voyageurs changent de ligne : elle remplit les autres lignes.": "Muchos de sus viajeros cambian de línea: llena las demás líneas.",
+"Ligne secondaire": "Línea secundaria",
+"Complète le réseau sur son secteur.": "Completa la red en su sector.",
+"Ligne de desserte locale": "Línea de servicio local",
+"Dessert un secteur avec peu d’échanges vers le reste du réseau.": "Sirve un sector con pocos intercambios con el resto de la red.",
+"L’historique de la ligne apparaîtra à la fin de sa première journée.": "El historial de la línea aparecerá al final de su primer día.",
+"Bénéfice des derniers jours": "Beneficio de los últimos días",
+"Montants en euros": "Importes en euros",
+"Refusés": "Rechazados",
+"Entretien": "Mantenimiento",
+"Bénéfice de la ligne": "Beneficio de la línea",
+"Voyageurs transportés": "Viajeros transportados",
+"Remplissage moyen": "Ocupación media",
+"Refusés faute de place": "Rechazados por falta de sitio",
+"Correspondances entrantes": "Correspondencias entrantes",
+"Correspondances sortantes": "Correspondencias salientes",
+"{p} % des voyageurs du réseau, {x} % de ses voyageurs en correspondance.": "{p} % de los viajeros de la red, {x} % de sus viajeros en correspondencia.",
+"{n} échanges": "{n} intercambios",
+"Lignes partenaires principales :": "Principales líneas asociadas:",
+"Recettes apportées aux autres lignes": "Ingresos aportados a otras líneas",
+"Contribution totale au réseau": "Contribución total a la red",
+"Seule, cette ligne perd {m}, mais les voyageurs qu’elle amène rapportent {f} aux autres lignes : la supprimer ferait perdre de l’argent au réseau.": "Por sí sola esta línea pierde {m}, pero los viajeros que aporta generan {f} en otras líneas: suprimirla haría perder dinero a la red.",
+"Même en comptant les correspondances ({f}), la ligne reste déficitaire : réduis sa flotte ou relie-la à des quartiers plus fréquentés.": "Incluso contando las correspondencias ({f}), la línea sigue siendo deficitaria: reduce su flota o conéctala a barrios más concurridos.",
+"Recommandé": "Recomendado",
+"Risqué": "Arriesgado",
+"Déconseillé": "Desaconsejado",
+"À évaluer": "Por evaluar",
+"Actuel": "Actual",
+"Prix d’achat": "Precio de compra",
+"Trésorerie restante": "Tesorería restante",
+"Places": "Plazas",
+"Capacité/jour": "Capacidad/día",
+"Voyageurs gagnés/jour": "Viajeros ganados/día",
+"{n} hier": "{n} ayer",
+"Rentabilité/jour": "Rentabilidad/día",
+"Voyageurs nécessaires/jour": "Viajeros necesarios/día",
+"Seuil de rentabilité": "Umbral de rentabilidad",
+"Actuel : remplissage moyen {f} %, {r} voyageur{r#|s} refusé{r#|s} faute de place hier. Recette moyenne : {m} par voyageur.": "Actual: ocupación media {f} %, {r} viajero{r#|s} rechazado{r#|s} por falta de sitio ayer. Ingreso medio: {m} por viajero.",
+"Seuil : {n} voyageurs/jour pour payer le salaire, {k} pour amortir l’achat en {d} jours de vie. Usé après {d} jours : +{m}/jour d’entretien.": "Umbral: {n} viajeros/día para pagar el sueldo, {k} para amortizar la compra en {d} días de vida. Desgastado tras {d} días: +{m}/día de mantenimiento.",
+"Info": "Info",
+"Conseil": "Consejo",
+"Important": "Importante",
+"Urgent": "Urgente",
+"Assistant": "Asistente",
+"{n} point{n#|s} à examiner": "{n} punto{n#|s} por revisar",
+"Rien à signaler": "Nada que señalar",
+"Crée une première ligne : l’assistant analysera ensuite ton réseau chaque jour.": "Crea una primera línea: el asistente analizará luego tu red cada día.",
+"Ton réseau tourne bien : aucune ligne déficitaire, surchargée ou sous-utilisée.": "Tu red funciona bien: ninguna línea deficitaria, saturada o infrautilizada.",
+"Les montants sont estimés à partir des résultats d’hier et des règles du jeu.": "Los importes se estiman a partir de los resultados de ayer y las reglas del juego.",
+"Analyse · {n} dernier{n#|s} jour{n#|s}": "Análisis · último{n#|s} {n} día{n#|s}",
+"J{d}": "D{d}",
+"Rempl.": "Ocup.",
+"Hier : remplissage moyen {f} %, {r} voyageur{r#|s} refusé{r#|s} faute de place. Recette moyenne : {m} par voyageur.": "Ayer: ocupación media {f} %, {r} viajero{r#|s} rechazado{r#|s} por falta de sitio. Ingreso medio: {m} por viajero.",
+"Analyse": "Análisis",
+"Grève : {l} à l’arrêt": "Huelga: {l} parada",
+"Panne sur {l} : un véhicule immobilisé ({v})": "Avería en {l}: un vehículo inmovilizado ({v})"
 },
 "de": {
 "Bus": "Bus",
@@ -2824,7 +3053,111 @@ window.TM_I18N={
 "Aucun taxi pour l’instant": "Noch keine Taxis",
 "Les taxis ne suivent pas de ligne : ils vont chercher les voyageurs des quartiers mal desservis.": "Taxis fahren keine Linie: Sie holen Fahrgäste in schlecht angebundenen Vierteln ab.",
 "Réseaux": "Netze",
-"Nouvelle ligne de {m}": "Neue {m}-Linie"
+"Nouvelle ligne de {m}": "Neue {m}-Linie",
+"Trésorerie insuffisante : il manque {m}.": "Zu wenig Geld: es fehlen {m}.",
+"Pas encore assez de données : attends la fin de la première journée pour juger.": "Noch zu wenig Daten: warte das Ende des ersten Tages ab.",
+"La ligne a de la place : remplissage moyen {f} %, aucun voyageur refusé.": "Die Linie hat Platz: Auslastung im Schnitt {f} %, kein Fahrgast abgewiesen.",
+"Le gain estimé ({r}/jour) ne couvre pas le salaire ({w}/jour).": "Der geschätzte Ertrag ({r}/Tag) deckt den Lohn ({w}/Tag) nicht.",
+"Rentable (+{m}/jour), mais il te resterait moins d’une journée de dépenses ({s}).": "Rentabel (+{m}/Tag), aber dir bliebe weniger als ein Tag Ausgaben ({s}).",
+"{n} voyageurs refusés ou en attente : environ +{p} voyageurs/jour, amorti en {d} jour{d#|s}.": "{n} abgewiesene oder wartende Fahrgäste: etwa +{p} Fahrgäste/Tag, amortisiert in {d} Tag{d#|en}.",
+"Ligne déficitaire": "Defizitäre Linie",
+"Déficitaire mais utile": "Defizitär, aber nützlich",
+"Ligne surchargée": "Überlastete Linie",
+"Véhicules surdimensionnés": "Überdimensionierte Fahrzeuge",
+"Correspondance manquante": "Fehlender Umstieg",
+"Arrêt mal desservi": "Schlecht bediente Haltestelle",
+"Véhicule inutile": "Überflüssiges Fahrzeug",
+"Amélioration possible": "Mögliche Verbesserung",
+"Ouvrir la ligne": "Linie öffnen",
+"{l} perd {m}/jour mais alimente le réseau": "{l} verliert {m}/Tag, speist aber das Netz",
+"{n} voyageurs en correspondance hier ont rapporté environ {v} aux autres lignes (surtout {p}). Sans elle, ces recettes disparaîtraient.": "{n} umsteigende Fahrgäste brachten gestern etwa {v} auf anderen Linien ein (vor allem {p}). Ohne sie fielen diese Einnahmen weg.",
+"À garder. Pour réduire la perte, retire un véhicule seulement si elle reste peu remplie.": "Behalten. Um den Verlust zu senken, nimm nur ein Fahrzeug heraus, wenn sie schwach ausgelastet bleibt.",
+"Retirer un véhicule économise {w}/jour et rapporte {r} : la perte passerait à environ {n}/jour.": "Ein Fahrzeug herauszunehmen spart {w}/Tag und bringt {r}: das Ergebnis läge dann bei etwa {n}/Tag.",
+"Relie-la à une ligne plus fréquentée ou à un quartier commercial pour attirer des voyageurs.": "Verbinde sie mit einer stärker genutzten Linie oder einem Einkaufsviertel, um Fahrgäste anzuziehen.",
+"Véhicule retiré": "Fahrzeug entfernt",
+"{l} est surchargée": "{l} ist überlastet",
+"{r} voyageur{r#|s} refusé{r#|s} faute de place hier, {w} en attente maintenant, remplissage moyen {f} %.": "{r} Fahrgäste gestern wegen Platzmangel abgewiesen, {w} warten jetzt, Auslastung im Schnitt {f} %.",
+"Ajoute un {v} ({c}) : environ +{p} voyageurs et {n}/jour, amorti en {d} jours.": "Füge ein Fahrzeug „{v}“ hinzu ({c}): etwa +{p} Fahrgäste und {n}/Tag, amortisiert in {d} Tagen.",
+"Ajoute un véhicule : consulte le comparatif dans la fiche de la ligne.": "Füge ein Fahrzeug hinzu: sieh dir den Vergleich in der Linienansicht an.",
+"{l} : {n} bus articulé{n#|s} trop grand{n#|s}": "{l}: {n} Gelenkbus{n#|se} zu groß",
+"Remplissage moyen {f} % et aucun voyageur refusé : des bus standards suffiraient.": "Auslastung im Schnitt {f} % und kein Fahrgast abgewiesen: Standardbusse würden reichen.",
+"Remplacer un articulé par un bus standard économise {w}/jour de salaire (achat {c}, revente de l’articulé {r}).": "Einen Gelenkbus durch einen Standardbus zu ersetzen spart {w}/Tag Lohn (Kauf {c}, Verkauf des Gelenkbusses {r}).",
+"{l} : un véhicule de trop": "{l}: ein Fahrzeug zu viel",
+"Remplissage moyen {f} %, aucun voyageur refusé hier avec {n} véhicules.": "Auslastung im Schnitt {f} %, gestern kein Fahrgast abgewiesen mit {n} Fahrzeugen.",
+"Le retirer économise {w}/jour et rapporte {r}.": "Es herauszunehmen spart {w}/Tag und bringt {r}.",
+"{q} : {n} voyageurs attendent {l}": "{q}: {n} Fahrgäste warten auf {l}",
+"Les voyageurs partent au bout de {s} s d’attente : chacun perdu fait baisser la satisfaction.": "Fahrgäste gehen nach {s} s Wartezeit: jeder verlorene senkt die Zufriedenheit.",
+"Un véhicule de plus sur {l} réduit l’attente à cet arrêt (environ {m}/jour de salaire).": "Ein Fahrzeug mehr auf {l} verkürzt die Wartezeit an dieser Haltestelle (etwa {m}/Tag Lohn).",
+"{l} : {n} véhicule{n#|s} usé{n#|s}": "{l}: {n} verschlissene{n#|} Fahrzeug{n#|e}",
+"Un véhicule usé roule 12 % moins vite et coûte {m}/jour de réparations.": "Ein verschlissenes Fahrzeug fährt 12 % langsamer und kostet {m}/Tag Reparaturen.",
+"Renouveler coûte {c} et supprime {m}/jour d’entretien.": "Erneuern kostet {c} und spart {m}/Tag Wartung.",
+"{a} et {b} ne se croisent pas": "{a} und {b} kreuzen sich nicht",
+"{p} ({a}) et {q} ({b}) sont à {m} m : les voyageurs ne peuvent pas passer d’une ligne à l’autre.": "{p} ({a}) und {q} ({b}) liegen {m} m auseinander: Fahrgäste können nicht zwischen den Linien umsteigen.",
+"Une ligne de bus courte {p} ⇄ {q} coûte {c} et ouvre tous les trajets entre les deux lignes (chaque arrêt desservi multiplie aussi la demande).": "Eine kurze Buslinie {p} ⇄ {q} kostet {c} und öffnet alle Fahrten zwischen beiden Linien (jede bediente Haltestelle steigert auch die Nachfrage).",
+"Environ {n} voyageurs par jour pourraient partir de {q} (plus encore avec une correspondance).": "Etwa {n} Fahrgäste pro Tag könnten von {q} abfahren (mit Umstieg noch mehr).",
+"Une ligne de bus {q} ⇄ {p} coûte {c}, soit environ {r}/jour de recettes potentielles.": "Eine Buslinie {q} ⇄ {p} kostet {c}, bei etwa {r}/Tag möglichen Einnahmen.",
+"Crée une ligne qui le dessert.": "Erstelle eine Linie, die ihn bedient.",
+"Voir le quartier": "Stadtteil ansehen",
+"Acheter : {v} · {m}": "Kaufen: {v} · {m}",
+"Ligne principale": "Hauptlinie",
+"Transporte à elle seule une grande part des voyageurs du réseau.": "Befördert allein einen großen Teil der Fahrgäste des Netzes.",
+"Ligne de rabattement": "Zubringerlinie",
+"Une grande partie de ses voyageurs changent de ligne : elle remplit les autres lignes.": "Viele ihrer Fahrgäste steigen um: sie füllt die anderen Linien.",
+"Ligne secondaire": "Nebenlinie",
+"Complète le réseau sur son secteur.": "Ergänzt das Netz in ihrem Bereich.",
+"Ligne de desserte locale": "Lokale Linie",
+"Dessert un secteur avec peu d’échanges vers le reste du réseau.": "Bedient einen Bereich mit wenig Umstiegen ins übrige Netz.",
+"L’historique de la ligne apparaîtra à la fin de sa première journée.": "Der Verlauf der Linie erscheint am Ende ihres ersten Tages.",
+"Bénéfice des derniers jours": "Gewinn der letzten Tage",
+"Montants en euros": "Beträge in Euro",
+"Refusés": "Abgewiesen",
+"Entretien": "Wartung",
+"Bénéfice de la ligne": "Gewinn der Linie",
+"Voyageurs transportés": "Beförderte Fahrgäste",
+"Remplissage moyen": "Durchschnittliche Auslastung",
+"Refusés faute de place": "Wegen Platzmangel abgewiesen",
+"Correspondances entrantes": "Eingehende Umstiege",
+"Correspondances sortantes": "Ausgehende Umstiege",
+"{p} % des voyageurs du réseau, {x} % de ses voyageurs en correspondance.": "{p} % der Fahrgäste des Netzes, {x} % ihrer Fahrgäste steigen um.",
+"{n} échanges": "{n} Umstiege",
+"Lignes partenaires principales :": "Wichtigste Partnerlinien:",
+"Recettes apportées aux autres lignes": "Einnahmen für andere Linien",
+"Contribution totale au réseau": "Gesamtbeitrag zum Netz",
+"Seule, cette ligne perd {m}, mais les voyageurs qu’elle amène rapportent {f} aux autres lignes : la supprimer ferait perdre de l’argent au réseau.": "Allein verliert diese Linie {m}, aber die Fahrgäste, die sie bringt, erzielen {f} auf anderen Linien: sie zu streichen kostet das Netz Geld.",
+"Même en comptant les correspondances ({f}), la ligne reste déficitaire : réduis sa flotte ou relie-la à des quartiers plus fréquentés.": "Selbst mit Umstiegen ({f}) bleibt die Linie defizitär: verkleinere ihre Flotte oder verbinde sie mit belebteren Vierteln.",
+"Recommandé": "Empfohlen",
+"Risqué": "Riskant",
+"Déconseillé": "Nicht empfohlen",
+"À évaluer": "Zu prüfen",
+"Actuel": "Aktuell",
+"Prix d’achat": "Kaufpreis",
+"Trésorerie restante": "Verbleibende Kasse",
+"Places": "Plätze",
+"Capacité/jour": "Kapazität/Tag",
+"Voyageurs gagnés/jour": "Gewonnene Fahrgäste/Tag",
+"{n} hier": "{n} gestern",
+"Rentabilité/jour": "Rendite/Tag",
+"Voyageurs nécessaires/jour": "Nötige Fahrgäste/Tag",
+"Seuil de rentabilité": "Gewinnschwelle",
+"Actuel : remplissage moyen {f} %, {r} voyageur{r#|s} refusé{r#|s} faute de place hier. Recette moyenne : {m} par voyageur.": "Aktuell: Auslastung im Schnitt {f} %, gestern {r} Fahrgäste wegen Platzmangel abgewiesen. Durchschnittserlös: {m} pro Fahrgast.",
+"Seuil : {n} voyageurs/jour pour payer le salaire, {k} pour amortir l’achat en {d} jours de vie. Usé après {d} jours : +{m}/jour d’entretien.": "Schwelle: {n} Fahrgäste/Tag für den Lohn, {k}, um den Kauf in {d} Tagen Lebensdauer zu amortisieren. Nach {d} Tagen verschlissen: +{m}/Tag Wartung.",
+"Info": "Info",
+"Conseil": "Tipp",
+"Important": "Wichtig",
+"Urgent": "Dringend",
+"Assistant": "Assistent",
+"{n} point{n#|s} à examiner": "{n} Punkt{n#|e} zu prüfen",
+"Rien à signaler": "Nichts zu melden",
+"Crée une première ligne : l’assistant analysera ensuite ton réseau chaque jour.": "Erstelle eine erste Linie: der Assistent analysiert dann täglich dein Netz.",
+"Ton réseau tourne bien : aucune ligne déficitaire, surchargée ou sous-utilisée.": "Dein Netz läuft gut: keine defizitäre, überlastete oder schwach genutzte Linie.",
+"Les montants sont estimés à partir des résultats d’hier et des règles du jeu.": "Die Beträge werden aus den Ergebnissen von gestern und den Spielregeln geschätzt.",
+"Analyse · {n} dernier{n#|s} jour{n#|s}": "Analyse · letzte{n#|n} {n} Tag{n#|e}",
+"J{d}": "T{d}",
+"Rempl.": "Ausl.",
+"Hier : remplissage moyen {f} %, {r} voyageur{r#|s} refusé{r#|s} faute de place. Recette moyenne : {m} par voyageur.": "Gestern: Auslastung im Schnitt {f} %, {r} Fahrgäste wegen Platzmangel abgewiesen. Durchschnittserlös: {m} pro Fahrgast.",
+"Analyse": "Analyse",
+"Grève : {l} à l’arrêt": "Streik: {l} steht still",
+"Panne sur {l} : un véhicule immobilisé ({v})": "Panne auf {l}: ein Fahrzeug steht ({v})"
 }
 };
 // ---------- données des villes (plans simplifiés : vrais quartiers, positions approximatives) ----------
@@ -3074,7 +3407,14 @@ function roadPath(from,to){
 function makeLeg(a,b,mode){
   var ids=(!mode||MODES[mode].road)?roadPath(a,b):[a,b],pts=ids.map(function(i){return{x:nodes[i].x,y:nodes[i].y}}),cum=[0];
   for(var k=1;k<pts.length;k++)cum.push(cum[k-1]+Math.hypot(pts[k].x-pts[k-1].x,pts[k].y-pts[k-1].y));
-  return{ids:ids,pts:pts,cum:cum,len:cum[cum.length-1]};
+  var leg={ids:ids,pts:pts,cum:cum,len:cum[cum.length-1]};
+  if(GEO&&mode&&mode!=='metro'){
+    var segs=[],any=false;
+    for(var j=1;j<ids.length;j++){var gm=routeGeom(ids[j-1],ids[j],mode);if(gm)any=true;else gm=[pts[j-1].x,pts[j-1].y,pts[j].x,pts[j].y];
+      var sc=[0];for(var q=2;q<gm.length;q+=2)sc.push(sc[sc.length-1]+Math.hypot(gm[q]-gm[q-2],gm[q+1]-gm[q-1]));segs.push({p:gm,c:sc,l:sc[sc.length-1]})}
+    if(any)leg.vis=segs;
+  }
+  return leg;
 }
 function sample(leg,t){
   if(leg.pts.length<2)return{x:leg.pts[0].x,y:leg.pts[0].y,seg:0,ang:0};
@@ -3487,7 +3827,7 @@ function arrive(b,l){
     if(window.FX_ON!==false)fxPop(nodes[n].x,nodes[n].y,f);
     p.si++;
     if(p.si>=p.segs.length){S.served++;S.dayPax++;if(p.segs.length>1)S.xfers++;satGood(fx.sat)}
-    else{p.t=0;if(fixPax(p,n))nodes[n].q.push(p)}
+    else{p.t=0;var nx=p.segs[p.si]&&p.segs[p.si].line,nl=nx&&nx!==l.id?lineById(nx):null;if(nl){lineInit(l);lineInit(nl);l.xo[nx]=(l.xo[nx]|0)+1;nl.xi[l.id]=(nl.xi[l.id]|0)+1}if(fixPax(p,n))nodes[n].q.push(p)}
   });
   b.load=keep;
   if(b.dir>0){if(b.k+1<l.legs.length)b.k++;else b.dir=-1}else{if(b.k-1>=0)b.k--;else b.dir=1}
@@ -3496,7 +3836,8 @@ function arrive(b,l){
   nodes[n].q.forEach(function(p){
     if(p.taxi||!p.segs){rest.push(p);return}
     var sg=p.segs[p.si];
-    if(sg&&b.load.length<capOf(l,b)&&sg.line===l.id&&sg.from===n&&ahead.indexOf(sg.to)>=0)b.load.push(p);else rest.push(p);
+    if(sg&&sg.line===l.id&&sg.from===n&&ahead.indexOf(sg.to)>=0){if(b.load.length<capOf(l,b)){b.load.push(p);return}if(p.rf!==p.si+1){p.rf=p.si+1;l.dRef=(l.dRef|0)+1}}
+    rest.push(p);
   });
   nodes[n].q=rest;
 }
@@ -3609,8 +3950,25 @@ function coverage(){
   });
   return{pct:tot?Math.round(1000*cov/tot)/10:0,byNode:by};
 }
+// clôture la journée d'une ligne : les montants réellement payés sont figés (un achat le lendemain ne change plus le bilan de la veille)
+var LH_MAX=7;
+function lineInit(l){if(!Array.isArray(l.lh))l.lh=[];if(!l.xo||typeof l.xo!=='object')l.xo={};if(!l.xi||typeof l.xi!=='object')l.xi={};if(!(l.dRef>=0))l.dRef=0;if(!(l.fS>=0))l.fS=0;if(!(l.fN>=0))l.fN=0;if(l.wPrev===undefined)l.wPrev=null;if(l.mPrev===undefined)l.mPrev=null;return l}
+function closeLineDay(l,lw,lm){
+  lineInit(l);
+  var rv=Math.round(l.rev||0);
+  l.lh.push({d:S.day,rev:rv,wage:lw,maint:lm,net:rv-lw-lm,pax:l.dayPax|0,fill:l.fN?Math.round(l.fS/l.fN*1000)/1000:0,ref:l.dRef|0,xo:l.xo,xi:l.xi,veh:l.buses.length});
+  if(l.lh.length>LH_MAX)l.lh.splice(0,l.lh.length-LH_MAX);
+  l.revPrev=l.rev;l.rev=0;l.paxPrev=l.dayPax|0;l.dayPax=0;l.wPrev=lw;l.mPrev=lm;l.dRef=0;l.xo={};l.xi={};l.fS=0;l.fN=0;
+}
+// échantillonne le remplissage des véhicules (moyenne de la journée)
+function sampleFill(){S.lines.forEach(function(l){var c=0,ld=0;l.buses.forEach(function(b){c+=capOf(l,b);ld+=b.load.length});if(c){l.fS=(l.fS||0)+ld/c;l.fN=(l.fN||0)+1}})}
+// voyageurs qui attendent réellement cette ligne (une correspondance n'est comptée que sur la ligne attendue)
+function waitAt(l,s){var q=nodes[s].q,c=0;for(var i=0;i<q.length;i++){var p=q[i];if(!p.taxi&&p.segs){var sg=p.segs[p.si];if(sg&&sg.line===l.id&&sg.from===s)c++}}return c}
+function lineWait(l){var w=0;l.stops.forEach(function(s){w+=waitAt(l,s)});return w}
+function lineCap(l){var c=0;l.buses.forEach(function(b){c+=capOf(l,b)});return c}
+function lineEarly(l){return l.wPrev===null||l.wPrev===undefined}
 function endDay(){
-  var w=0,by={},k,mt=0,newWorn=[];S.lines.forEach(function(l){w+=wagesOf(l);mt+=upkeepOf(l);var w0=wornN(l);l.buses.forEach(function(b){b.age=(b.age||0)+1});if(wornN(l)>w0)newWorn.push(l);l.revPrev=l.rev;l.rev=0;l.paxPrev=l.dayPax|0;l.dayPax=0});
+  var w=0,by={},k,mt=0,newWorn=[];S.lines.forEach(function(l){var lw=wagesOf(l),lm=upkeepOf(l);w+=lw;mt+=lm;closeLineDay(l,lw,lm);var w0=wornN(l);l.buses.forEach(function(b){b.age=(b.age||0)+1});if(wornN(l)>w0)newWorn.push(l)});
   w+=S.taxis.length*taxiWage();
   S.money-=w+mt;S.lastRev=S.dayRev;S.lastWage=w;S.lastMaint=mt;
   var sub=Math.round(S.dayRev*subPct()),intr=0,rep=0;S.money+=sub;
@@ -3656,7 +4014,7 @@ function stepOnce(dt){
   if(S.time>=S.nextEvent&&S.day>=3&&!window.__NE){if(S.evt)S.nextEvent=S.evt.until+1;else startEvent()}
   if(S.evt)tickEvent(dt);
   S.peak=peakMult();
-  if((S.ctick+=dt)>=TRAF.every){S.ctick=0;updateTraffic()}
+  if((S.ctick+=dt)>=TRAF.every){S.ctick=0;updateTraffic();sampleFill()}
   var pf=Math.pow(1/S.price,1.4)*S.peak*(0.8+0.4*S.sat),hasTaxi=S.taxis.length>0;
   nodes.forEach(function(n){
     if(!(n.acc>=0))n.acc=0;
@@ -3864,7 +4222,7 @@ function setSandbox(on){if(!S)return;S.sandbox=!!on;if(on){openAll();S.over=fals
 // ---------- actions du joueur (API sans DOM : utilisable par l'UI, les bots et les tests) ----------
 function lineCost(mode,n){return n*MODES[mode].stop+vcost(MODES[mode].first)}
 function newLine(mode,stops,color){
-  return{id:++S.lineSeq,mode:mode,color:color||usedColor(),stops:stops.slice(),legs:[],buses:[],rev:0,revPrev:0,pax:0,dayPax:0,paxPrev:0,upg:{}};
+  return{id:++S.lineSeq,mode:mode,color:color||usedColor(),stops:stops.slice(),legs:[],buses:[],rev:0,revPrev:0,pax:0,dayPax:0,paxPrev:0,upg:{},wPrev:null,mPrev:null,lh:[],dRef:0,xo:{},xi:{},fS:0,fN:0};
 }
 // vérifie sans rien modifier : {ok:true,cost} ou {ok:false,err} (err : mode, locked, stops, zone, rail, max, depot, money)
 function lineCheck(mode,stops){
@@ -3922,12 +4280,151 @@ function sellTaxi(){
   var tx=S.taxis.pop();if(tx.pax){S.lost++;S.dayLost++}
   S.money+=TAXI.cost/2;return true;
 }
+// ---------- simulateur d'achat (estimations tirées des vrais calculs du jeu) ----------
+function lastLH(l){return l.lh&&l.lh.length?l.lh[l.lh.length-1]:null}
+// recette moyenne par voyageur de la ligne (veille, sinon tarif d'un trajet moyen entre deux arrêts voisins)
+function avgFare(l){
+  var h=lastLH(l);if(h&&h.pax>5)return h.rev/h.pax;
+  var t=0;for(var k=0;k<l.stops.length-1;k++)t+=segFare(l.mode,l.stops[k],l.stops[k+1]);return l.stops.length>1?t/(l.stops.length-1)*1.6:MODES[l.mode].base*S.price;
+}
+// durée d'un aller-retour (s) : longueur réelle des tronçons, vitesse du mode, ralentissements observés, arrêts
+function roundTrip(l){
+  var fx=upgFx(l),sp=MODES[l.mode].speed*pxKm*fx.speed,len=0,f=1;l.legs.forEach(function(g){len+=g.len});
+  if(l.mode==='bus'&&l.buses.length){f=0;l.buses.forEach(function(b){f+=busSpeedF(b,fx)});f/=l.buses.length}
+  return 2*len/Math.max(1e-6,sp*f)+2*Math.max(1,l.stops.length-1)*MODES[l.mode].dwell*dwellF(l);
+}
+// voyageurs transportables par jour et par place (observé : passagers / (remplissage × places) ; sinon d'après la durée d'un aller-retour)
+function paxPerSeat(l){
+  var h=lastLH(l),cap=lineCap(l);
+  if(h&&h.pax>10&&h.fill>0.05&&cap)return h.pax/(h.fill*cap);
+  return 2*CFG.dayLen/roundTrip(l)*Math.max(1,(l.stops.length-1)/2);
+}
+function wagesWith(l,k){var w=0,f=upgFx(l).wage*wageF(l);l.buses.forEach(function(b){w+=wageOf(b.type)});return Math.round((w+wageOf(k))*f)}
+// buySim(l,k) : effet estimé de l'achat d'un véhicule de type k sur la ligne l
+function buySim(l,k){
+  var vt=VT[k],h=lastLH(l),cost=vcost(k),fare=avgFare(l),pps=paxPerSeat(l),cap=Math.max(1,Math.floor(vt.cap*upgFx(l).cap+1e-9));
+  var dW=wagesWith(l,k)-wagesOf(l),addPax=Math.round(cap*pps);
+  var ref=h?h.ref:0,todayF=Math.max(0.15,dayPhase()),refT=Math.round((l.dRef|0)/todayF),unmet=Math.max(ref,refT,0);
+  var fill=h?h.fill:lineFill(l),wait=lineWait(l);
+  // une ligne déjà pleine aux heures de pointe gagne aussi des voyageurs aujourd'hui refusés ou découragés
+  if(fill>0.8)unmet+=Math.round(wait*0.5);
+  var gain=Math.min(addPax,unmet),dRev=Math.round(gain*fare),dNet=dRev-dW;
+  var life=VLIFE[k]||20,needW=Math.ceil(dW/Math.max(0.01,fare)),needLife=Math.ceil((dW+cost/life)/Math.max(0.01,fare));
+  var cashAfter=S.sandbox?S.money:Math.round(S.money-cost),safety=S.lastWage+(S.lastMaint|0);
+  var rec,why;
+  if(!S.sandbox&&cashAfter<0){rec='no';why=_t('Trésorerie insuffisante : il manque {m}.',{m:fmt(-cashAfter)})}
+  else if(!h&&!l.dRef){rec='wait';why=tr('Pas encore assez de données : attends la fin de la première journée pour juger.')}
+  else if(unmet<=0&&fill<0.6){rec='no';why=_t('La ligne a de la place : remplissage moyen {f} %, aucun voyageur refusé.',{f:Math.round(fill*100)})}
+  else if(dNet<=0){rec='no';why=_t('Le gain estimé ({r}/jour) ne couvre pas le salaire ({w}/jour).',{r:fmt(dRev),w:fmt(dW)})}
+  else if(!S.sandbox&&cashAfter<safety){rec='risk';why=_t('Rentable (+{m}/jour), mais il te resterait moins d’une journée de dépenses ({s}).',{m:fmt(dNet),s:fmt(safety)})}
+  else{rec='yes';why=_t('{n} voyageurs refusés ou en attente : environ +{p} voyageurs/jour, amorti en {d} jour{d#|s}.',{n:unmet,p:gain,d:Math.ceil(cost/dNet)})}
+  return{type:k,cost:cost,cashAfter:cashAfter,cap:cap,addPax:addPax,dWage:dW,dMaint:0,maintLater:Math.round(wageOf(k)*0.5),life:life,fare:Math.round(fare*100)/100,unmet:unmet,gain:gain,dRev:dRev,dNet:dNet,needPax:needW,needLife:needLife,payback:dNet>0?Math.ceil(cost/dNet):null,rec:rec,why:why};
+}
+// état actuel de la flotte de la ligne (référence du comparatif)
+function fleetNow(l){var h=lastLH(l);return{veh:l.buses.length,cap:lineCap(l),capDay:Math.round(lineCap(l)*paxPerSeat(l)),fill:h?h.fill:lineFill(l),ref:h?h.ref:0,net:lineEarly(l)?null:lineProfit(l),wage:wagesOf(l),pax:h?h.pax:l.paxPrev|0}}
+// ---------- assistant d'exploitation ----------
+// rôle d'une ligne dans le réseau : voyageurs échangés hier avec chaque autre ligne et recettes qu'ils ont apportées à ces lignes
+function linePartners(l,all){
+  var H=all?(l.lh||[]):(lastLH(l)?[lastLH(l)]:[]),P={};if(!H.length)return[];
+  H.forEach(function(h){[['xo',h.xo],['xi',h.xi]].forEach(function(a){var m=a[1]||{};Object.keys(m).forEach(function(id){var o=lineById(+id);if(!o)return;var e=P[id]||(P[id]={l:o,out:0,inn:0});if(a[0]==='xo')e.out+=m[id];else e.inn+=m[id]})})});
+  return Object.keys(P).map(function(k){var e=P[k];e.n=e.out+e.inn;e.value=Math.round(e.n*avgFare(e.l));return e}).sort(function(a,b){return b.n-a.n});
+}
+// valeur apportée au reste du réseau (recettes des autres lignes générées par les correspondances)
+function feederValue(l){return linePartners(l).reduce(function(a,e){return a+e.value},0)}
+// salaire économisé en retirant le véhicule le moins chargé (celui que sellVehicle retire)
+function sellGain(l){
+  if(l.buses.length<2)return null;var bi=0;l.buses.forEach(function(b,i){if(b.load.length<l.buses[bi].load.length)bi=i});
+  var f=upgFx(l).wage*wageF(l),w=0;l.buses.forEach(function(b,i){if(i!==bi)w+=wageOf(b.type)});
+  return{type:l.buses[bi].type,wage:wagesOf(l)-Math.round(w*f),refund:VT[l.buses[bi].type].cost/2};
+}
+var ADV_CAT={deficit:'Ligne déficitaire',useful:'Déficitaire mais utile',over:'Ligne surchargée',big:'Véhicules surdimensionnés',xfer:'Correspondance manquante',stop:'Arrêt mal desservi',idle:'Véhicule inutile',improve:'Amélioration possible'};
+// advisor() : liste des constats {k,sev(0..3),cat,l,node,t,why,fix,act}
+function advisor(){
+  var A=[];if(!S||!S.lines.length)return A;
+  var go=function(l){return{lab:'Ouvrir la ligne',fn:function(){S.sel=l.id;UI.sheet='lines';refreshUI()}}};
+  S.lines.forEach(function(l){
+    var h=lastLH(l),early=lineEarly(l),p=lineProfit(l),fill=h?h.fill:lineFill(l),ref=h?h.ref:0,nm=lineLabel(l),sg=sellGain(l);
+    // 1. déficit (en tenant compte du rôle de rabattement)
+    if(!early&&p<0){
+      var fv=feederValue(l),pt=linePartners(l);
+      if(fv>=-p&&pt.length)A.push({k:'u'+l.id,sev:0,cat:'useful',l:l,t:_t('{l} perd {m}/jour mais alimente le réseau',{l:nm,m:fmt(-p)}),
+        why:_t('{n} voyageurs en correspondance hier ont rapporté environ {v} aux autres lignes (surtout {p}). Sans elle, ces recettes disparaîtraient.',{n:pt.reduce(function(a,e){return a+e.n},0),v:fmt(fv),p:lineLabel(pt[0].l)}),
+        fix:tr('À garder. Pour réduire la perte, retire un véhicule seulement si elle reste peu remplie.'),act:go(l)});
+      else A.push({k:'d'+l.id,sev:fill<0.4?3:2,cat:'deficit',l:l,t:_t('{l} perd {m} par jour',{l:nm,m:fmt(-p)}),
+        why:_t('Hier : recettes {r}, salaires {w}, entretien {e}. Remplissage moyen {f} %.',{r:fmt(h?h.rev:0),w:fmt(l.wPrev),e:fmt(l.mPrev),f:Math.round(fill*100)}),
+        fix:sg&&fill<0.6?_t('Retirer un véhicule économise {w}/jour et rapporte {r} : la perte passerait à environ {n}/jour.',{w:fmt(sg.wage),r:fmt(sg.refund),n:sgn(p+sg.wage)}):tr('Relie-la à une ligne plus fréquentée ou à un quartier commercial pour attirer des voyageurs.'),
+        act:sg&&fill<0.6?{lab:_t('Retirer un véhicule · +{m}',{m:fmt(sg.refund)}),fn:function(){if(sellVehicle(l)){SFX.click();toast(tr('Véhicule retiré'),'good');save()}refreshUI()}}:go(l)});
+    }
+    // 2. surcharge
+    var wq=lineWait(l),cap=lineCap(l);
+    if(ref>=10||fill>0.85||wq>Math.max(30,cap*1.3)){
+      var best=null;MODES[l.mode].veh.filter(vtOk).forEach(function(k){var x=buySim(l,k);if(!best||x.dNet>best.dNet)best=x});
+      A.push({k:'o'+l.id,sev:ref>=30||wq>cap*1.3?3:2,cat:'over',l:l,t:_t('{l} est surchargée',{l:nm}),
+        why:_t('{r} voyageur{r#|s} refusé{r#|s} faute de place hier, {w} en attente maintenant, remplissage moyen {f} %.',{r:ref,w:wq,f:Math.round(fill*100)}),
+        fix:best&&best.dNet>0?_t('Ajoute un {v} ({c}) : environ +{p} voyageurs et {n}/jour, amorti en {d} jours.',{v:lcm(tr(VT[best.type].lab)),c:fmt(best.cost),p:best.gain,n:sgn(best.dNet),d:best.payback}):tr('Ajoute un véhicule : consulte le comparatif dans la fiche de la ligne.'),act:go(l)});
+    }
+    var worst=-1,wv=0;l.stops.forEach(function(s2){var w=waitAt(l,s2);if(w>wv){wv=w;worst=s2}});
+    // 3. véhicules surdimensionnés (articulés peu remplis)
+    var nArt=l.buses.filter(function(b){return b.type==='art'}).length;
+    if(!early&&nArt&&fill<0.4&&ref===0&&wv<=10){var d=Math.round((wageOf('art')-wageOf('std'))*upgFx(l).wage*wageF(l));
+      A.push({k:'b'+l.id,sev:1,cat:'big',l:l,t:_t('{l} : {n} bus articulé{n#|s} trop grand{n#|s}',{l:nm,n:nArt}),
+        why:_t('Remplissage moyen {f} % et aucun voyageur refusé : des bus standards suffiraient.',{f:Math.round(fill*100)}),
+        fix:_t('Remplacer un articulé par un bus standard économise {w}/jour de salaire (achat {c}, revente de l’articulé {r}).',{w:fmt(d),c:fmt(vcost('std')),r:fmt(VT.art.cost/2)}),act:go(l)})}
+    // 6. véhicule inutile
+    else if(!early&&sg&&fill<0.3&&ref===0&&p>=0&&wv<=10)A.push({k:'i'+l.id,sev:1,cat:'idle',l:l,t:_t('{l} : un véhicule de trop',{l:nm}),
+      why:_t('Remplissage moyen {f} %, aucun voyageur refusé hier avec {n} véhicules.',{f:Math.round(fill*100),n:l.buses.length}),
+      fix:_t('Le retirer économise {w}/jour et rapporte {r}.',{w:fmt(sg.wage),r:fmt(sg.refund)}),
+      act:{lab:_t('Retirer un véhicule · +{m}',{m:fmt(sg.refund)}),fn:function(){if(sellVehicle(l)){SFX.click();toast(tr('Véhicule retiré'),'good');save()}refreshUI()}}});
+    // 5. arrêt mal desservi : longue file pour cette ligne
+    if(wv>18&&!(ref>=10||fill>0.85))A.push({k:'s'+l.id+'_'+worst,sev:2,cat:'stop',l:l,node:worst,t:_t('{q} : {n} voyageurs attendent {l}',{q:nodes[worst].name,n:wv,l:nm}),
+      why:_t('Les voyageurs partent au bout de {s} s d’attente : chacun perdu fait baisser la satisfaction.',{s:CFG.patience}),
+      fix:_t('Un véhicule de plus sur {l} réduit l’attente à cet arrêt (environ {m}/jour de salaire).',{l:nm,m:fmt(wagesWith(l,MODES[l.mode].first)-wagesOf(l))}),act:go(l)});
+    // 7. amélioration : véhicules usés
+    var wn=wornN(l);if(wn)A.push({k:'w'+l.id,sev:2,cat:'improve',l:l,t:_t('{l} : {n} véhicule{n#|s} usé{n#|s}',{l:nm,n:wn}),
+      why:_t('Un véhicule usé roule 12 % moins vite et coûte {m}/jour de réparations.',{m:fmt(Math.round(wageOf(l.buses[0].type)*0.5))}),
+      fix:_t('Renouveler coûte {c} et supprime {m}/jour d’entretien.',{c:fmt(renewCost(l)),m:fmt(upkeepOf(l)-Math.round(l.stops.length*MODES[l.mode].stop*0.03))}),
+      act:{lab:_t('Renouveler · {m}',{m:fmt(renewCost(l))}),fn:function(){if(renewLine(l)){SFX.build();toast(tr('Véhicules renouvelés'),'good');save()}else err(_t('Il manque {m}',{m:fmt(Math.max(0,renewCost(l)-S.money))}));refreshUI()}}});
+  });
+  // 4. correspondances manquantes : deux lignes qui passent tout près sans arrêt commun
+  var R0=0.7*pxKm,done={};
+  for(var a=0;a<S.lines.length;a++)for(var b=a+1;b<S.lines.length;b++){
+    var la=S.lines[a],lb=S.lines[b];if(la.stops.some(function(x){return lb.stops.indexOf(x)>=0}))continue;
+    var bd=1e9,pa=-1,pb=-1;la.stops.forEach(function(x){lb.stops.forEach(function(y){var d=dist(nodes[x],nodes[y]);if(d<bd){bd=d;pa=x;pb=y}})});
+    if(bd<R0&&!done[pa+'_'+pb]){done[pa+'_'+pb]=1;var m=geoKm(pa,pb)*1000;
+      A.push({k:'x'+la.id+'_'+lb.id,sev:1,cat:'xfer',l:la,t:_t('{a} et {b} ne se croisent pas',{a:lineLabel(la),b:lineLabel(lb)}),
+        why:_t('{p} ({a}) et {q} ({b}) sont à {m} m : les voyageurs ne peuvent pas passer d’une ligne à l’autre.',{p:nodes[pa].name,a:lineLabel(la),q:nodes[pb].name,b:lineLabel(lb),m:Math.round(m/10)*10}),
+        fix:_t('Une ligne de bus courte {p} ⇄ {q} coûte {c} et ouvre tous les trajets entre les deux lignes (chaque arrêt desservi multiplie aussi la demande).',{p:nodes[pa].name,q:nodes[pb].name,c:fmt(lineCost('bus',2))}),act:null})}
+  }
+  // 5 bis. quartier ouvert non desservi à forte demande
+  var un=null;nodes.forEach(function(n,i){if(!n.served&&nodeOpen(i)&&(!un||n.rate>un.rate))un=n});
+  if(un&&S.day>=2){var ui=un.i,near=-1,nd=1e9;nodes.forEach(function(n,i){if(n.served){var d=dist(n,un);if(d<nd){nd=d;near=i}}});
+    var pot=Math.round(un.rate*CFG.dayLen);
+    A.push({k:'n'+ui,sev:1,cat:'stop',node:ui,t:_t('{q} n’est pas desservi',{q:un.name}),
+      why:_t('Environ {n} voyageurs par jour pourraient partir de {q} (plus encore avec une correspondance).',{n:pot,q:un.name}),
+      fix:near>=0?_t('Une ligne de bus {q} ⇄ {p} coûte {c}, soit environ {r}/jour de recettes potentielles.',{q:un.name,p:nodes[near].name,c:fmt(lineCost('bus',2)),r:fmt(pot*segFare('bus',ui,near))}):tr('Crée une ligne qui le dessert.'),
+      act:{lab:'Voir le quartier',fn:function(){UI.q=ui;UI.sheet='quartier';S.sel=null;centerOn(ui);refreshUI()}}});
+  }
+  return A.sort(function(x,y){return y.sev-x.sev});
+}
+// lineAnalysis(l) : synthèse des 7 derniers jours (historique figé) et place de la ligne dans le réseau
+function lineAnalysis(l){
+  var H=(l.lh||[]).slice(-LH_MAX),t={rev:0,wage:0,maint:0,net:0,pax:0,ref:0,xin:0,xout:0,fill:0};
+  H.forEach(function(h){t.rev+=h.rev;t.wage+=h.wage;t.maint+=h.maint;t.net+=h.net;t.pax+=h.pax;t.ref+=h.ref;t.fill+=h.fill;
+    Object.keys(h.xi||{}).forEach(function(k){t.xin+=h.xi[k]});Object.keys(h.xo||{}).forEach(function(k){t.xout+=h.xo[k]})});
+  if(H.length)t.fill/=H.length;
+  // part des voyageurs du réseau sur la même période (jours communs)
+  var days={};H.forEach(function(h){days[h.d]=1});var tot=0;
+  S.lines.forEach(function(o){(o.lh||[]).forEach(function(h){if(days[h.d])tot+=h.pax})});
+  var share=tot?t.pax/tot:0,P=linePartners(l,true),feed=P.reduce(function(a,e){return a+e.value},0),xr=t.pax?(t.xin+t.xout)/t.pax:0;
+  var role=!H.length?'':share>=0.3?'main':xr>=0.25?'feeder':share>=0.12?'second':'local';
+  return{days:H,tot:t,share:share,partners:P.slice(0,3),feed:feed,xr:xr,role:role,contrib:t.net+feed};
+}
 // ---------- données pour l'interface ----------
 // lineStats(l) : rentabilité de la veille (recettes, salaires, bénéfice, passagers, remplissage moyen)
 function lineStats(l){
-  var w=wagesOf(l),cap=0,ld=0;
+  var cap=0,ld=0,e=lineEarly(l),w=e?0:l.wPrev,m=e?0:l.mPrev,r=Math.round(l.revPrev||0);
   l.buses.forEach(function(b){cap+=capOf(l,b);ld+=b.load.length});
-  return{rev:Math.round(l.revPrev),wage:w,net:Math.round(l.revPrev-w),pax:l.paxPrev|0,veh:l.buses.length,fill:cap?ld/cap:0,today:Math.round(l.rev)};
+  return{rev:r,wage:w,maint:m,net:e?0:r-w-m,early:e,wageNow:wagesOf(l),maintNow:upkeepOf(l),pax:l.paxPrev|0,veh:l.buses.length,fill:cap?ld/cap:0,today:Math.round(l.rev||0),wait:lineWait(l)};
 }
 // topDest(i,k) : les k destinations les plus demandées au départ du quartier i [{node,name,n}]
 function topDest(i,k){
@@ -4021,6 +4518,8 @@ function sampleF(leg,t){
   if(pts.length<2){sx_=pts[0].x;sy_=pts[0].y;sseg=0;sang=0;return}
   var k=1;while(k<cum.length-1&&cum[k]<t)k++;
   var s=Math.max(0,Math.min(1,(t-cum[k-1])/Math.max(1e-6,cum[k]-cum[k-1]))),p=pts[k-1],q=pts[k];
+  if(leg.vis){var sg=leg.vis[k-1],P=sg.p,C=sg.c,d=s*sg.l,m=1;while(m<C.length-1&&C[m]<d)m++;var f=Math.max(0,Math.min(1,(d-C[m-1])/Math.max(1e-6,C[m]-C[m-1])));
+    var ax=P[2*m-2],ay=P[2*m-1],bx=P[2*m],by=P[2*m+1];sx_=ax+(bx-ax)*f;sy_=ay+(by-ay)*f;sseg=k;sang=Math.atan2(by-ay,bx-ax);return}
   sx_=p.x+(q.x-p.x)*s;sy_=p.y+(q.y-p.y)*s;sseg=k;sang=Math.atan2(q.y-p.y,q.x-p.x);
 }
 function angLerp(a,t,f){var d=t-a;d-=Math.floor((d+Math.PI)/6.283185307)*6.283185307;return a+d*f}
@@ -4056,7 +4555,52 @@ function paintBlock(c,n,b,bi,detail){
 }
 function polyPath(c,pts){c.beginPath();pts.forEach(function(p,i){i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y)})}
 // fond de carte réel (src/geo.js, généré par tools/geo_build.py) : couches décodées une fois par mise en page en Path2D
-var GEO=null,GEOA=null,GEOB=[],GEOBB=null;
+var GEO=null,GEOA=null,GEOB=[],GEOBB=null,GEOL={},RGRAPH={},RCACHE={};
+var ROUTE_KEYS=['r0','r1','r2','r3','rl'];
+// ---- tracés réalistes : les bus et trams suivent les vraies rues, les trains les vraies voies ; le métro reste souterrain (ligne directe).
+// Seul le dessin et la position affichée changent : la simulation garde ses distances (équilibrage inchangé).
+function routeGraph(kind){
+  if(RGRAPH[kind])return RGRAPH[kind];
+  var keys=kind==='rail'?[['rl',1]]:[['r1',0.8],['r2',0.88],['r3',1],['r0',1.7]],idx={},X=[],Y=[],A=[],CELL=24,grid={};
+  function v(x,y){var k=x.toFixed(2)+','+y.toFixed(2),i=idx[k];if(i===undefined){i=idx[k]=X.length;X.push(x);Y.push(y);A.push([]);var gk=Math.floor(x/CELL)+':'+Math.floor(y/CELL);(grid[gk]=grid[gk]||[]).push(i)}return i}
+  keys.forEach(function(kw){(GEOL[kw[0]]||[]).forEach(function(pl){var prev=v(pl[0],pl[1]);for(var q=2;q<pl.length;q+=2){var cur=v(pl[q],pl[q+1]);if(cur!==prev){var d=Math.hypot(X[cur]-X[prev],Y[cur]-Y[prev])*kw[1];A[prev].push(cur,d);A[cur].push(prev,d)}prev=cur}})});
+  var G={X:X,Y:Y,A:A,grid:grid,CELL:CELL};
+  // recoud les bouts de rue qui ne se touchent pas exactement (simplification, classes de routes différentes)
+  var ends=[];for(var e=0;e<X.length;e++)if(A[e].length===2)ends.push(e);
+  ends.forEach(function(e){var o=A[e][0],b=nearV(G,X[e],Y[e],5,function(w){return w!==e&&w!==o});if(b>=0){var d=Math.hypot(X[b]-X[e],Y[b]-Y[e])+0.01;A[e].push(b,d);A[b].push(e,d)}});
+  // composante principale : on ne s'accroche qu'au grand réseau connecté
+  var comp=new Int32Array(X.length).fill(-1),nc=0,best=0,bs=0;
+  for(var r=0;r<X.length;r++){if(comp[r]>=0||!A[r].length)continue;var st=[r],sz=0;comp[r]=nc;while(st.length){var u=st.pop();sz++;var a=A[u];for(var q=0;q<a.length;q+=2)if(comp[a[q]]<0){comp[a[q]]=nc;st.push(a[q])}}if(sz>bs){bs=sz;best=nc}nc++}
+  G.comp=comp;G.main=best;
+  return RGRAPH[kind]=G;
+}
+function nearV(G,x,y,maxD,ok){
+  var cx=Math.floor(x/G.CELL),cy=Math.floor(y/G.CELL),best=-1,bd=maxD*maxD,r=Math.ceil(maxD/G.CELL);
+  if(!ok&&G.comp)ok=function(v){return G.comp[v]===G.main};
+  for(var i=-r;i<=r;i++)for(var j=-r;j<=r;j++){var c=G.grid[(cx+i)+':'+(cy+j)];if(!c)continue;for(var q=0;q<c.length;q++){var v=c[q],d=(G.X[v]-x)*(G.X[v]-x)+(G.Y[v]-y)*(G.Y[v]-y);if(d<bd&&G.A[v].length&&(!ok||ok(v))){bd=d;best=v}}}
+  return best;
+}
+function dijkstra(G,s,t,limit){
+  var dist={},prev={},h=[[0,s]];dist[s]=0;
+  function push(e){h.push(e);var i=h.length-1;while(i>0){var p=(i-1)>>1;if(h[p][0]<=h[i][0])break;var tmp=h[p];h[p]=h[i];h[i]=tmp;i=p}}
+  function pop(){var top=h[0],last=h.pop();if(h.length){h[0]=last;var i=0;for(;;){var l=2*i+1,r=l+1,m=i;if(l<h.length&&h[l][0]<h[m][0])m=l;if(r<h.length&&h[r][0]<h[m][0])m=r;if(m===i)break;var tmp=h[m];h[m]=h[i];h[i]=tmp;i=m}}return top}
+  var n=0;
+  while(h.length){var e=pop(),u=e[1];if(e[0]>dist[u])continue;if(u===t)break;if(e[0]>limit||++n>60000)return null;
+    var a=G.A[u];for(var q=0;q<a.length;q+=2){var w=a[q],nd=e[0]+a[q+1];if(dist[w]===undefined||nd<dist[w]){dist[w]=nd;prev[w]=u;push([nd,w])}}}
+  if(dist[t]===undefined)return null;var path=[t];while(path[0]!==s)path.unshift(prev[path[0]]);return path;
+}
+function routeGeom(a,b,mode){
+  if(!GEO||!mode||mode==='metro')return null;
+  var key=mode+':'+a+':'+b;if(key in RCACHE)return RCACHE[key];
+  var rk=mode+':'+b+':'+a;if(rk in RCACHE){var r0=RCACHE[rk];if(!r0)return RCACHE[key]=null;var rv=[];for(var q=r0.length-2;q>=0;q-=2)rv.push(r0[q],r0[q+1]);return RCACHE[key]=rv}
+  var G=routeGraph(mode==='train'?'rail':'road'),A=nodes[a],B=nodes[b],st=Math.hypot(B.x-A.x,B.y-A.y),rail=mode==='train',snap=rail?Math.max(30,0.8*pxKm):Math.max(14,0.35*pxKm),res=null;
+  var s=nearV(G,A.x,A.y,snap),t=nearV(G,B.x,B.y,snap);
+  if(s>=0&&t>=0&&s!==t){var p=dijkstra(G,s,t,st*2.6);
+    if(p){var pts=[A.x,A.y],len=0,px=A.x,py=A.y;p.forEach(function(v){pts.push(G.X[v],G.Y[v])});pts.push(B.x,B.y);
+      for(var q=2;q<pts.length;q+=2)len+=Math.hypot(pts[q]-pts[q-2],pts[q+1]-pts[q-1]);
+      if(len<=st*(rail?2.4:2.1))res=pts}}
+  return RCACHE[key]=res;
+}
 function geoBuild(proj){
   GEO=null;GEOBB=null;var g=window.TM_GEO&&window.TM_GEO[CITY.id];if(!g||typeof Path2D==='undefined')return;
   if(!GEOA){GEOA={};var al='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';for(var a=0;a<64;a++)GEOA[al.charCodeAt(a)]=a}
@@ -4068,7 +4612,9 @@ function geoBuild(proj){
         var bd=1e9,bt='res',bz=-1;nodes.forEach(function(nd){var d=(nd.x-b.cx)*(nd.x-b.cx)+(nd.y-b.cy)*(nd.y-b.cy);if(d<bd){bd=d;bt=nd.type;bz=nd.i}});b.t=bt;b.n=bz;
         b.v=((bi*2654435761)>>>0)%1000/1000;b.e=Math.min(9,b.h*mpm*2.2)});
       GEOB.sort(function(a,b){return a.cy-b.cy});}
-    for(var key in g.L){if(key==='b')continue;var path=new Path2D();geoEach(g,key,function(la,lo,j){var p=proj(la,lo);if(j)path.lineTo(p.x,p.y);else path.moveTo(p.x,p.y)},function(){path.closePath()});P[key]=path}
+    GEOL={};RGRAPH={};RCACHE={};
+    for(var key in g.L){if(key==='b')continue;var path=new Path2D(),keep=ROUTE_KEYS.indexOf(key)>=0,arr=keep?(GEOL[key]=[]):null,cl=null;
+      geoEach(g,key,function(la,lo,j){var p=proj(la,lo);if(j)path.lineTo(p.x,p.y);else path.moveTo(p.x,p.y);if(keep){if(!j){cl=[];arr.push(cl)}cl.push(p.x,p.y)}},function(){path.closePath()});P[key]=path}
     GEO=P;
   }catch(e){GEO=null}
 }
@@ -4185,6 +4731,9 @@ function linePath(c,l,frac){
     g=l.legs[gi2];
     for(j=1;j<g.ids.length;j++){
       laneF(g.ids[j-1],g.ids[j],l.id);
+      if(g.vis){var V=g.vis[j-1],P=V.p;
+        if(!full){if(drawn+V.l>tot){var rem=tot-drawn;c.moveTo(P[0]+lx,P[1]+ly);for(var q=2;q<P.length;q+=2){if(V.c[q/2]>rem){var f2=(rem-V.c[q/2-1])/Math.max(1e-6,V.c[q/2]-V.c[q/2-1]);c.lineTo(P[q-2]+(P[q]-P[q-2])*f2+lx,P[q-1]+(P[q+1]-P[q-1])*f2+ly);return}c.lineTo(P[q]+lx,P[q+1]+ly)}return}drawn+=V.l}
+        c.moveTo(P[0]+lx,P[1]+ly);for(var q2=2;q2<P.length;q2+=2)c.lineTo(P[q2]+lx,P[q2+1]+ly);continue}
       var ax=g.pts[j-1].x+lx,ay=g.pts[j-1].y+ly,bx=g.pts[j].x+lx,by=g.pts[j].y+ly;
       if(!full){
         var sl=Math.hypot(bx-ax,by-ay);
@@ -4332,7 +4881,8 @@ function renderBase(){
   ctx.setTransform(cd*k,0,0,cd*k,cd*(bG.tx+mx),cd*(bG.ty+my));
   ctx.lineCap='round';ctx.lineJoin='round';
   paintBase(k);
-  if(GEO)blurLocked(k,pw,ph,cd);
+  // bac à sable ou toutes les zones ouvertes : rien à flouter
+  if(GEO&&!(S&&S.sandbox)&&openCount()<nZones())blurLocked(k,pw,ph,cd);
   ctx=main;
   bK.ok=true;bK.city=CITY.id;bK.nv=netVersion;bK.sel=S.sel;bK.nl=S.lines.length;bK.anim=animSig;bK.cw=cw;bK.ch=ch;bK.dpr=dpr;bK.W=W;bK.H=H;bK.h=curHash;bK.S=S;bK.zo=openCount()+(S.sandbox?100:0);
   bV.z=view.z;bV.px=view.px;bV.py=view.py;
@@ -4467,6 +5017,7 @@ function ensureLb(){
 function labelOverlap(L,x,y,w,h,cnt){
   for(var j=0;j<cnt;j++)if(x<L.px[j]+L.pw[j]&&x+w>L.px[j]&&y<L.py[j]+L.ph[j]&&y+h>L.py[j])return true;
   for(var i=0;i<L.n;i++)if(x<L.ox[i]+L.ow[i]&&x+w>L.ox[i]&&y<L.oy[i]+L.oh[i]&&y+h>L.oy[i])return true;
+  for(var z=0;z<ZP.length;z++){var r=ZP[z];if(x<r[0]+r[2]&&x+w>r[0]&&y<r[1]+r[3]&&y+h>r[1])return true}
   return false;
 }
 function drawLabels(k,ns,dt){
@@ -4616,7 +5167,9 @@ function draw(){
   if(lV.z!==view.z||lV.px!==view.px||lV.py!==view.py){lV.z=view.z;lV.px=view.px;lV.py=view.py;tVC=nowS}
   baseDirtyFrame=false;
   var vMatch=bV.z===view.z&&bV.px===view.px&&bV.py===view.py;
-  if(!baseKeyOK()||(!vMatch&&nowS-tVC>0.14))renderBase();
+  // simple glissement resté dans la marge déjà dessinée (20 % autour de l'écran) : pas de redessin complet, seulement une copie décalée
+  var inMargin=bV.z===view.z&&bG.mx>0&&Math.abs(view.px-bV.px)<bG.mx*0.75&&Math.abs(view.py-bV.py)<bG.my*0.75;
+  if(!baseKeyOK()||(!vMatch&&!inMargin&&nowS-tVC>0.14))renderBase();
   pf('base');
   var r=k/bG.k,cvW=cv.width,cvH=cv.height;
   if(Math.abs(r-1)<1e-9&&bG.cdpr===dpr){
@@ -4732,7 +5285,7 @@ var SVG={
   filter:'<path d="M3.5 4.5h17l-6.5 8v6.5l-4 2v-8.5z"/>',
   checklist:'<path d="M3.5 6l1.7 1.7L8 4.5M3.5 12l1.7 1.7L8 10.5M3.5 18l1.7 1.7L8 16.5M11.5 6.5h9M11.5 12.5h9M11.5 18.5h9"/>',
   flask:'<path d="M9 3h6M10 3v6l-5.2 9.2A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.8L14 9V3M7.5 15h9"/>',
-  dollar:'<path d="M12 3v18M16.5 7.8C16 6.2 14.4 5.3 12 5.3S7.6 6.4 7.6 8.4c0 4.4 8.8 2.2 8.8 6.6 0 2-1.8 3.4-4.4 3.4s-4.2-.9-4.7-2.7"/>',
+  dollar:'<path d="M17.5 6.6A7 7 0 1 0 17.5 17.4M4.5 10.2h9M4.5 13.8h9"/>',
   bag:'<path d="M5 8h14l1 12H4zM8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/>',
   play:'<path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/>',
   ff:'<path d="M2.5 5v14l9-7zM12.5 5v14l9-7z" fill="currentColor"/>',
@@ -4790,7 +5343,7 @@ function lineCode(l){return (MCODE[l.mode]||'')+lineNo(l)}
 function lineLabel(l){return tr(MODES[l.mode].name)+' '+lineNo(l)}
 var MODE_ORDER=['bus','tram','metro','train'];
 var NETN={bus:'Réseau de bus',tram:'Réseau de tram',metro:'Réseau de métro',train:'Réseau ferré'};
-function lineProfit(l){return (l.revPrev||0)-wagesOf(l)-upkeepOf(l)}
+function lineProfit(l){return lineEarly(l)?0:Math.round(l.revPrev||0)-l.wPrev-l.mPrev}
 function mbtn(label,icn,cls,fn,aria){
   var b=el('button','btn '+(cls||''));b.type='button';
   if(icn)b.appendChild(icEl(icn));
@@ -4813,7 +5366,8 @@ function toast(msg,kind){
   var now=Date.now();if(msg===UI.lastToast&&now-UI.lastToastT<1500)return;UI.lastToast=msg;UI.lastToastT=now;
   var box=$('#toasts'),t=el('div','toast '+(kind||''));t.appendChild(icEl(icn));t.appendChild(el('span','',msg));
   box.appendChild(t);
-  while(box.children.length>2)box.removeChild(box.firstChild);
+  // sur téléphone, une seule notification à la fois pour ne pas masquer la carte
+  while(box.children.length>(isSide()?2:1))box.removeChild(box.firstChild);
   setTimeout(function(){t.classList.add('out');setTimeout(function(){try{t.remove()}catch(e){}},320)},3400);
 }
 function clearToasts(){clear($('#toasts'))}
@@ -4937,7 +5491,7 @@ function homeCredits(b){
   b.appendChild(homeBack('main','Crédits'));
   var c=el('div','hcred');
   [['Urbanis','Jeu de gestion de transports en commun.'],['Conception et développement','Équipe Urbanis'],['Cartes','Fond de carte © contributeurs OpenStreetMap, licence ODbL (données Overture Maps). Quartiers et réseau simplifiés pour le jeu.'],['Sons et graphismes','Générés dans le jeu, aucune ressource externe.']].forEach(function(r){var d=el('div','cr');d.appendChild(el('b','',r[0]));d.appendChild(el('span','',r[1]));c.appendChild(d)});
-  b.appendChild(c);b.appendChild(el('div','hver','Urbanis · v1.5'));
+  b.appendChild(c);b.appendChild(el('div','hver','Urbanis · v1.6'));
 }
 function showHome(){
   var b=$('#homeBody');clear(b);var v=UI.hv||'main';
@@ -5000,7 +5554,7 @@ function showHome(){
   var r4=el('div','hrow4');
   [['Succès','medal',function(){UI.menuTab='scores';openMenu()}],['Scores','trophy',function(){UI.menuTab='scores';openMenu()}],['Paramètres','gear',function(){UI.menuTab='reglages';openMenu()}],['Crédits','users',function(){UI.hv='credits';showHome()}]].forEach(function(x){var q=el('button');q.type='button';q.appendChild(icEl(x[1]));q.appendChild(el('span','',x[0]));q.onclick=function(){unlockAudio();SFX.click();x[2]()};r4.appendChild(q)});
   b.appendChild(r4);
-  b.appendChild(el('div','hver','Urbanis · v1.5'));
+  b.appendChild(el('div','hver','Urbanis · v1.6'));
 }
 function showWelcome(){openHome()}
 
@@ -5036,10 +5590,10 @@ function alertsList(){
   var A=[];if(!S||S.over||S.won)return A;
   S.lines.forEach(function(l){
     var go=function(){S.sel=l.id;UI.sheet='lines';refreshUI()},q=0,cap=0;
-    l.stops.forEach(function(s){q+=nodes[s].q.length});l.buses.forEach(function(b){cap+=VT[b.type].cap});
+    q=lineWait(l);cap=lineCap(l);
     if(q>Math.max(30,cap*1.3))A.push({k:'s'+l.id,p:3,ic:'users',l:l,t:_t('{l} saturée : {n} voyageurs attendent',{l:lineLabel(l),n:q}),go:go});
     else if(wornN(l))A.push({k:'w'+l.id,p:2,ic:'gear',l:l,t:_t('{l} : {n} véhicule{n#|s} usé{n#|s} à renouveler',{l:lineLabel(l),n:wornN(l)}),go:go});
-    else if(S.day>2&&l.revPrev>0&&lineProfit(l)<0)A.push({k:'p'+l.id,p:1,ic:'alert',l:l,t:_t('{l} perd {m} par jour',{l:lineLabel(l),m:fmt(-lineProfit(l))}),go:go});
+    else if(S.day>2&&!lineEarly(l)&&l.revPrev>0&&lineProfit(l)<0)A.push({k:'p'+l.id,p:1,ic:'alert',l:l,t:_t('{l} perd {m} par jour',{l:lineLabel(l),m:fmt(-lineProfit(l))}),go:go});
   });
   if(!A.length&&S.day>=3&&S.lines.length){
     var best=null;nodes.forEach(function(n,i){if(!n.served&&nodeOpen(i)&&(!best||n.rate*(n.mult||1)>best.rate*(best.mult||1)))best=n});
@@ -5171,18 +5725,18 @@ function linesPanel(box){
     var r=el('button','lrow');r.type='button';r.style.setProperty('--lc',l.color);
     r.appendChild(mtile(l.mode,36));
     var t=el('div','lt');t.appendChild(el('b','',lineLabel(l)));t.appendChild(el('small','',nodes[l.stops[0]].name+' ⇄ '+nodes[l.stops[l.stops.length-1]].name+' · '+_t('{n} arrêts',{n:l.stops.length})));r.appendChild(t);
-    var p=lineProfit(l),early=!l.revPrev&&S.day<=1,rt=el('div','rt');rt.appendChild(el('b',early?'':p>=0?'pos':'neg',early?'— /j':sgn(p)+'/j'));rt.appendChild(document.createTextNode(_t('{n} véhicule{n#|s}',{n:l.buses.length})));r.appendChild(rt);
+    var p=lineProfit(l),early=lineEarly(l),rt=el('div','rt');rt.appendChild(el('b',early?'':p>=0?'pos':'neg',early?'— /j':sgn(p)+'/j'));rt.appendChild(document.createTextNode(_t('{n} véhicule{n#|s}',{n:l.buses.length})));r.appendChild(rt);
     r.onclick=function(){SFX.click();S.sel=l.id;refreshUI()};
     box.appendChild(r);
   });
 }
 function linePanel(box,l){
-  var back=mbtn('','back','ghost sm',function(){SFX.click();S.sel=null;UI.arm=null;refreshUI()},'Retour à la liste des lignes');back.style.padding='0 6px';
+  var back=mbtn('','back','ghost sm',function(){SFX.click();S.sel=null;UI.arm=null;refreshUI()},'Retour à la liste des lignes');back.style.padding='0 6px';back.style.minWidth='44px';
   box.appendChild(el('div','grab'));
   var h=el('div','sh');h.appendChild(back);h.appendChild(mtile(l.mode,36));
   var t=el('div');var tt=el('h2','',lineLabel(l));var dt=el('span','dot');dt.style.background=l.color;dt.style.marginLeft='8px';tt.appendChild(dt);t.appendChild(tt);
   t.appendChild(el('div','sub',nodes[l.stops[0]].name+' ⇄ '+nodes[l.stops[l.stops.length-1]].name));h.appendChild(t);var cx=el('button','bigx');cx.type='button';cx.setAttribute('aria-label',tr('Fermer'));cx.style.marginLeft='auto';cx.appendChild(icEl('close'));cx.onclick=function(){SFX.click();closeSheet()};h.appendChild(cx);box.appendChild(h);
-  var p=lineProfit(l),wg=wagesOf(l),early=!l.revPrev&&S.day<=1;
+  var p=lineProfit(l),wg=wagesOf(l),early=lineEarly(l);
   var g=el('div','grid3');
   [['Véhicules',String(l.buses.length)],['Recettes hier',fmt(l.revPrev||0)],['Bénéfice/j',early?'—':sgn(p)]].forEach(function(r,i){var d=el('div');d.appendChild(el('small','',r[0]));d.appendChild(el('b',i===2&&!early?(p>=0?'pos':'neg'):'',r[1]));g.appendChild(d)});
   box.appendChild(g);
@@ -5190,18 +5744,19 @@ function linePanel(box,l){
   var row=el('div','row wrap');row.style.marginBottom='8px';row.appendChild(badge);row.appendChild(pill(_t('Salaires {m}/jour',{m:fmt(wg)})));row.appendChild(pill(_t('Entretien {m}/jour',{m:fmt(upkeepOf(l))})));row.appendChild(pill(_t('Aujourd\u2019hui {m}',{m:sgn(l.rev||0)})));row.appendChild(pill(_t('{n} passagers',{n:nfmt(l.pax)}),'',null));box.appendChild(row);
   box.appendChild(el('div','sect','Arrêts · passagers en attente'));
   var sg=el('div','stops'),hot=0;
-  l.stops.forEach(function(s,i){var n=nodes[s],sp=el('span','stp'+(n.q.length>18?' hot':''));if(n.q.length>18)hot++;sp.textContent=(i+1)+'. '+n.name+(n.q.length?' · '+n.q.length:'');sg.appendChild(sp)});
+  l.stops.forEach(function(s,i){var n=nodes[s],wq=waitAt(l,s),sp=el('span','stp'+(wq>18?' hot':''));if(wq>18)hot++;sp.textContent=(i+1)+'. '+n.name+(wq?' · '+wq:'');sg.appendChild(sp)});
   box.appendChild(sg);
   var adv=hot&&p>=0?'Files longues : ajoute un véhicule pour désengorger la ligne.':(!early&&p<0&&l.buses.length>1)?'La ligne perd de l\u2019argent : retire un véhicule ou relie-la à d\u2019autres lignes.':(!early&&p<0)?'Relie cette ligne à d\u2019autres pour attirer plus de voyageurs.':'';
   if(adv){var a=el('div','note',adv);a.style.marginTop='0';a.style.marginBottom='8px';box.appendChild(a)}
+  analysisUI(box,l);
   box.appendChild(el('div','sect','Véhicules'));
+  simTable(box,l);
   MODES[l.mode].veh.forEach(function(k){
     var vt=VT[k],short=vcost(k)-S.money,rw=el('div');rw.style.marginBottom='6px';
-    var b=mbtn(tr(vt.lab)+' · '+fmt(vcost(k)),'plus','pri block',function(){
+    var b=mbtn(_t('Acheter : {v} · {m}',{v:tr(vt.lab),m:fmt(vcost(k))}),'plus','pri block',function(){
       if(!buyVehicle(l,k)){var e=vehErr(l,k);err(e==='money'?_t('Il manque {m}',{m:fmt(Math.max(0,vcost(k)-S.money))}):xerrText(e));return}
       SFX.build();refreshUI();save();
     });setDisabled(b,short>0||!vtOk(k));rw.appendChild(b);
-    rw.appendChild(el('div','note',_t('{n} places · salaire {m}/jour',{n:vt.cap,m:fmt(wageOf(k))})));
     if(!vtOk(k))rw.appendChild(el('div','why lk',xerrText('locked')));else if(!depFree(1))rw.appendChild(el('div','why',xerrText('depot')));else if(short>0)rw.appendChild(el('div','why',_t('Il manque {m}',{m:fmt(short)})));
     box.appendChild(rw);
   });
@@ -5227,6 +5782,61 @@ function linePanel(box,l){
   box.appendChild(del);
   box.appendChild(el('div','note',armed?'Touche encore pour confirmer (aucun remboursement, les passagers à bord sont perdus).':'Suppression définitive, sans remboursement.'));
 }
+var ROLE={main:['Ligne principale','Transporte à elle seule une grande part des voyageurs du réseau.'],feeder:['Ligne de rabattement','Une grande partie de ses voyageurs changent de ligne : elle remplit les autres lignes.'],second:['Ligne secondaire','Complète le réseau sur son secteur.'],local:['Ligne de desserte locale','Dessert un secteur avec peu d\u2019échanges vers le reste du réseau.']};
+function analysisUI(box,l){
+  var A=lineAnalysis(l),H=A.days,t=A.tot;
+  box.appendChild(el('div','sect',H.length?_t('Analyse · {n} dernier{n#|s} jour{n#|s}',{n:H.length}):tr('Analyse')));
+  if(!H.length){box.appendChild(el('p','note','L\u2019historique de la ligne apparaîtra à la fin de sa première journée.'));return}
+  // graphique du bénéfice quotidien
+  var mx=1;H.forEach(function(h){mx=Math.max(mx,Math.abs(h.net))});
+  var ch=el('div','lhc');ch.setAttribute('role','img');ch.setAttribute('aria-label',tr('Bénéfice des derniers jours'));
+  H.forEach(function(h){var c=el('div','lhb'),bar=el('i',h.net>=0?'pos':'neg');bar.style.height=Math.max(3,Math.round(Math.abs(h.net)/mx*46))+'px';c.appendChild(el('small','',sgnK(h.net)));c.appendChild(bar);c.appendChild(el('span','',_t('J{d}',{d:h.d})));ch.appendChild(c)});
+  box.appendChild(ch);
+  // tableau jour par jour
+  var tb=el('table','simt lht'),hd=el('tr');var cap=el('caption','',tr('Montants en euros'));tb.appendChild(cap);['Jour','Recettes','Dépenses','Bénéfice','Rempl.','Refusés'].forEach(function(x,i){hd.appendChild(el('th',i?'':'lb',x))});tb.appendChild(hd);
+  H.slice().reverse().forEach(function(h){var r=el('tr');r.appendChild(el('td','lb',_t('J{d}',{d:h.d})));r.appendChild(el('td','',nfmt(h.rev)));r.appendChild(el('td','',nfmt(h.wage+h.maint)));r.appendChild(el('td',h.net>=0?'pos':'neg',sgnN(h.net)));r.appendChild(el('td','',Math.round(h.fill*100)+' %'));r.appendChild(el('td',h.ref?'neg':'',String(h.ref)));tb.appendChild(r)});
+  var w=el('div','simw');w.appendChild(tb);box.appendChild(w);
+  // détail cumulé
+  var g=el('div','kvs');
+  [['Recettes (billets)',fmt(t.rev)],['Salaires',sgn(-t.wage)],['Entretien',sgn(-t.maint)],['Bénéfice de la ligne',sgn(t.net)],['Voyageurs transportés',nfmt(t.pax)],['Remplissage moyen',Math.round(t.fill*100)+' %'],['Refusés faute de place',nfmt(t.ref)],['Correspondances entrantes',nfmt(t.xin)],['Correspondances sortantes',nfmt(t.xout)]].forEach(function(r,i){var k=el('div','kv');k.appendChild(el('span','',r[0]));k.appendChild(el('b',i===3?(t.net>=0?'pos':'neg'):i===6&&t.ref?'neg':'',r[1]));g.appendChild(k)});
+  box.appendChild(g);
+  // rôle dans le réseau
+  var R0=ROLE[A.role],rc=el('div','simrec');rc.appendChild(pill(tr(R0[0]),A.role==='main'?'good':'','route'));
+  rc.appendChild(el('div','note',tr(R0[1])+' '+_t('{p} % des voyageurs du réseau, {x} % de ses voyageurs en correspondance.',{p:Math.round(A.share*100),x:Math.round(A.xr*100)})));
+  if(A.partners.length){var pl=el('div','stops');pl.style.marginTop='6px';A.partners.forEach(function(e){var sp=el('span','stp');var d=el('span','dot');d.style.background=e.l.color;sp.appendChild(d);sp.appendChild(document.createTextNode(' '+lineLabel(e.l)+' · '+_t('{n} échanges',{n:nfmt(e.n)})));pl.appendChild(sp)});rc.appendChild(el('div','note','Lignes partenaires principales :'));rc.appendChild(pl)}
+  var k2=el('div','kv');k2.style.marginTop='6px';k2.appendChild(el('span','','Recettes apportées aux autres lignes'));k2.appendChild(el('b','',fmt(A.feed)));rc.appendChild(k2);
+  var k3=el('div','kv');k3.appendChild(el('span','','Contribution totale au réseau'));k3.appendChild(el('b',A.contrib>=0?'pos':'neg',sgn(A.contrib)));rc.appendChild(k3);
+  if(t.net<0&&A.contrib>=0)rc.appendChild(el('div','note',_t('Seule, cette ligne perd {m}, mais les voyageurs qu\u2019elle amène rapportent {f} aux autres lignes : la supprimer ferait perdre de l\u2019argent au réseau.',{m:fmt(-t.net),f:fmt(A.feed)})));
+  else if(t.net<0)rc.appendChild(el('div','note',_t('Même en comptant les correspondances ({f}), la ligne reste déficitaire : réduis sa flotte ou relie-la à des quartiers plus fréquentés.',{f:fmt(A.feed)})));
+  box.appendChild(rc);
+}
+function sgnN(n){return (n>=0?'+':'−')+nfmt(Math.abs(Math.round(n)))}
+function sgnK(n){var a=Math.abs(n);return (n>=0?'+':'−')+(a>=1000?nfmt(Math.round(a/100)/10,{maximumFractionDigits:1})+'k':String(Math.round(a)))}
+// comparatif avant achat : flotte actuelle et +1 véhicule de chaque type (buySim)
+var REC={yes:['Recommandé','good','check'],risk:['Risqué','warn','alert'],no:['Déconseillé','bad','alert'],wait:['À évaluer','','clock']};
+function simTable(box,l){
+  var F=fleetNow(l),T=MODES[l.mode].veh.filter(vtOk).map(function(k){return buySim(l,k)});if(!T.length)return;
+  var best=null;T.forEach(function(x){if(x.rec==='yes'&&(!best||x.dNet>best.dNet))best=x});
+  var w=el('div','simw'),tb=el('table','simt'),hd=el('tr');hd.appendChild(el('th',''));hd.appendChild(el('th','','Actuel'));
+  T.forEach(function(x){var th=el('th',x===best?'best':'','+1 '+tr(VT[x.type].lab));hd.appendChild(th)});tb.appendChild(hd);
+  function row(lab,cur,f,cls){var r=el('tr');r.appendChild(el('td','lb',lab));r.appendChild(el('td','',cur));T.forEach(function(x){var v=f(x),c=cls?cls(x):'';r.appendChild(el('td',(x===best?'best ':'')+c,v))});tb.appendChild(r)}
+  var pos=function(v){return v>0?'pos':v<0?'neg':''};
+  row('Véhicules',String(F.veh),function(){return String(F.veh+1)});
+  row('Prix d’achat','—',function(x){return fmt(x.cost)});
+  row('Trésorerie restante',fmt(S.money),function(x){return fmt(x.cashAfter)},function(x){return x.cashAfter<0?'neg':''});
+  row('Places',String(F.cap),function(x){return '+'+x.cap});
+  row('Capacité/jour',_t('{n} voy.',{n:nfmt(F.capDay)}),function(x){return '+'+nfmt(x.addPax)});
+  row('Charges/jour',fmt(F.wage),function(x){return '+'+fmt(x.dWage)});
+  row('Voyageurs gagnés/jour',_t('{n} hier',{n:nfmt(F.pax)}),function(x){return '+'+x.gain});
+  row('Rentabilité/jour',F.net===null?'—':sgn(F.net),function(x){return sgn(x.dNet)},function(x){return pos(x.dNet)});
+  row('Voyageurs nécessaires/jour','—',function(x){return String(x.needPax)});
+  row('Seuil de rentabilité','—',function(x){return x.payback?_t('{d} j',{d:x.payback}):tr('jamais')});
+  w.appendChild(tb);box.appendChild(w);
+  var f=el('div','note');f.style.marginTop='4px';f.textContent=_t('Hier : remplissage moyen {f} %, {r} voyageur{r#|s} refusé{r#|s} faute de place. Recette moyenne : {m} par voyageur.',{f:Math.round(F.fill*100),r:F.ref,m:fmt2(T[0].fare)});box.appendChild(f);
+  T.forEach(function(x){var R=REC[x.rec],c=el('div','simrec');c.appendChild(pill(_t('{v} : {r}',{v:tr(VT[x.type].lab),r:tr(R[0])}),R[1],R[2]));c.appendChild(el('div','note',x.why));
+    c.appendChild(el('div','note',_t('Seuil : {n} voyageurs/jour pour payer le salaire, {k} pour amortir l’achat en {d} jours de vie. Usé après {d} jours : +{m}/jour d’entretien.',{n:x.needPax,k:x.needLife,d:x.life,m:fmt(x.maintLater)})));box.appendChild(c)});
+}
+function fmt2(v){return nfmt(v,{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2})}
 // améliorations de véhicules : interface générique, active seulement si window.TM_UPG expose upgradeList(line) et buyUpgrade(line,id)
 function upgList(l){try{var U=window.TM_UPG;if(U&&typeof U.upgradeList==='function'&&typeof U.buyUpgrade==='function'){var a=U.upgradeList(l);return Array.isArray(a)?a:[]}}catch(e){}return[]}
 function upgradeUI(box,l){
@@ -5247,6 +5857,26 @@ function upgradeUI(box,l){
     }
     box.appendChild(c);
   });
+}
+// panneau Assistant : constats triés par gravité, explication, solution chiffrée, action
+var advC={t:-1,n:0};
+function advCount(){var now=performance.now();if(now-advC.t>1500){advC.t=now;advC.n=advisor().filter(function(a){return a.sev>=2}).length}return advC.n}
+var SEVL=[['Info','','info'],['Conseil','','bulb'],['Important','warn','alert'],['Urgent','bad','alert']];
+function assistSheet(box){
+  var A=advisor();
+  sheetHead(box,'Assistant',A.length?_t('{n} point{n#|s} à examiner',{n:A.length}):tr('Rien à signaler'),'bulb');
+  if(!S.lines.length){box.appendChild(el('p','note','Crée une première ligne : l’assistant analysera ensuite ton réseau chaque jour.'));return}
+  if(!A.length){box.appendChild(el('p','note','Ton réseau tourne bien : aucune ligne déficitaire, surchargée ou sous-utilisée.'));return}
+  A.forEach(function(a){
+    var c=el('div','adv s'+a.sev),hd=el('div','advh');var L=SEVL[a.sev];
+    hd.appendChild(pill(tr(L[0]),L[1],L[2]));hd.appendChild(el('span','advc',ADV_CAT[a.cat]));
+    if(a.l){var d=el('span','dot');d.style.background=a.l.color;hd.appendChild(d)}
+    c.appendChild(hd);c.appendChild(el('b','advt',a.t));c.appendChild(el('p','note',a.why));
+    var f=el('p','advf');f.appendChild(icEl('chevr'));f.appendChild(el('span','',a.fix));c.appendChild(f);
+    if(a.act){var b=mbtn(a.act.lab,'','sm',function(){SFX.click();a.act.fn()});c.appendChild(b)}
+    box.appendChild(c);
+  });
+  box.appendChild(el('p','note','Les montants sont estimés à partir des résultats d’hier et des règles du jeu.'));
 }
 function taxisPanel(box){
   var nT=S.taxis.length;
@@ -5312,6 +5942,7 @@ function renderSheet(){
   else if(v==='lines'){var l=S.sel&&lineById(S.sel);if(l)linePanel(sh,l);else{S.sel=null;linesSheet(sh)}}
   else if(v==='veh')vehiclesSheet(sh);
   else if(v==='fin')financesSheet(sh);
+  else if(v==='ast')assistSheet(sh);
   else if(v==='con')contractsSheet(sh);
   else if(v==='filter')filterSheet(sh);
   else if(v==='taxis')taxisPanel(sh);
@@ -5324,9 +5955,10 @@ function sheetSig(){
   if(v==='buildp'){var b=S.build;return v+b.stops.length+f(buildCost())}
   if(v==='build')return v+MODE_ORDER.map(function(m){return f(MODES[m].stop*2+firstCost(m))}).join('')+S.lines.length;
   if(v==='lines'){var l=S.sel&&lineById(S.sel);if(!l)return v+(UI.lt||'')+S.day+S.lines.map(function(x){return x.buses.length+':'+Math.round(lineProfit(x)/10)+':'+Math.round(lineFill(x)*20)}).join(',')+(UI.lt==='stops'?nodes.map(function(n){return n.q.length>>1}).join(''):'');
-    return v+l.id+l.buses.length+(UI.upg===l.id?'u'+upgList(l).map(function(u){return (u.owned||u.done||u.bought?1:0)+(S.money>=(u.cost!==undefined?u.cost:u.price)?'y':'n')}).join(''):'')+S.day+f(VT.std.cost)+f(VT.art.cost)+f(VT.tram.cost)+f(VT.metro.cost)+f(VT.train.cost)+Math.floor((l.rev||0)/20)+l.stops.map(function(s){return nodes[s].q.length>18?1:0}).join('')}
+    return v+l.id+l.buses.length+'w'+lineWait(l)+(l.lh?l.lh.length:0)+(UI.upg===l.id?'u'+upgList(l).map(function(u){return (u.owned||u.done||u.bought?1:0)+(S.money>=(u.cost!==undefined?u.cost:u.price)?'y':'n')}).join(''):'')+S.day+f(VT.std.cost)+f(VT.art.cost)+f(VT.tram.cost)+f(VT.metro.cost)+f(VT.train.cost)+Math.floor((l.rev||0)/20)+l.stops.map(function(s){return nodes[s].q.length>18?1:0}).join('')}
   if(v==='taxis')return v+S.taxis.length+f(TAXI.cost)+S.taxiTrips;
   if(v==='veh')return v+S.lines.length+S.taxis.length+S.lines.reduce(function(a,l){return a+l.buses.length},0)+(UI.vtab||'')+Math.floor(S.money/500);
+  if(v==='ast')return v+S.day+advisor().map(function(a){return a.k+a.t}).join('|');
   if(v==='fin')return v+S.day+S.hist.length+Math.floor(S.dayRev/200)+S.lines.length;
   if(v==='con'){var zl=zonesRaw();return v+(zl?zl.map(function(z){return (z.open?1:0)+':'+Math.round(pctOf(z.contract&&z.contract.pct))}).join(','):'')}
   if(v==='filter')return v;
@@ -5368,12 +6000,13 @@ function menuBilan(m){
   kv(m,_t('Objectif ({p} %)',{p:Math.round(pc)}),fmt(S.money)+' / '+fmt(CITY.goal));
   var mt=el('div','meter');var mi=el('i');mi.style.width=pc+'%';mi.style.background='var(--good)';mt.appendChild(mi);m.appendChild(mt);
   m.appendChild(el('h3','','Finances'));
-  var wtot=S.lines.reduce(function(a,l){return a+wagesOf(l)},0)+S.taxis.length*taxiWage(),prof=S.lastRev-S.lastWage;
-  var tb=el('table','fin');var th=el('thead');var trh=el('tr');['','Recettes','Salaires','Bénéfice'].forEach(function(x,i){trh.appendChild(el('th',i?'n':'',x))});th.appendChild(trh);tb.appendChild(th);
+  var wtot=S.lines.reduce(function(a,l){return a+wagesOf(l)},0)+S.taxis.length*taxiWage(),hy=S.hist[S.hist.length-1];
+  var tb=el('table','fin');var th=el('thead');var trh=el('tr');['','Recettes','Dépenses','Bénéfice'].forEach(function(x,i){trh.appendChild(el('th',i?'n':'',x))});th.appendChild(trh);tb.appendChild(th);
   var bd=el('tbody');
   function frow(lab,a,b,c,cls){var r=el('tr',cls||'');r.appendChild(el('td','',lab));r.appendChild(el('td','n',a));r.appendChild(el('td','n',b));var cc=el('td','n '+(c.charAt(0)==='+'?'pos':c.charAt(0)==='−'?'neg':''),c);r.appendChild(cc);bd.appendChild(r)}
   frow('Aujourd\u2019hui',fmt(S.dayRev),'—','—');
-  frow('Hier',fmt(S.lastRev),S.lastWage?'−'+fmt(S.lastWage):'0 €',S.lastRev||S.lastWage?sgn(prof):'0 €','tot');
+  // hier : bilan complet (billets + subvention − salaires − entretien − intérêts), identique au journal des finances
+  if(hy)frow('Hier',fmt(hy.rev+(hy.sub|0)),sgn(-(hy.wage+(hy.maint|0)+(hy.interest|0))),sgn(hy.net),'tot');else frow('Hier',fmt(0),fmt(0),fmt(0),'tot');
   tb.appendChild(bd);m.appendChild(tb);
   kv(m,'Salaires prévus par jour','−'+fmt(wtot));
   kv(m,'Passagers transportés',nfmt(S.served));
@@ -5401,7 +6034,7 @@ var MPROG={
   m9:function(){return[Math.min(3,S.taxis.length),3]},
   m5:function(){return[Math.min(75,Math.round(S.sat*100)),75,'%',S.day<5?_t('dès le jour 5 (jour {d})',{d:S.day}):'']},
   m10:function(){return[S.lines.some(function(l){return l.mode==='tram'})?1:0,1]},
-  m6:function(){return[Math.max(0,Math.min(20000,S.money)),20000,'€']},
+  m6:function(){var m=MISSIONS.filter(function(x){return x.id==='m6'})[0],g=m&&m.goal||20000;return[Math.max(0,Math.min(g,S.money)),g,'€']},
   m11:function(){return[S.lines.some(function(l){return l.mode==='metro'})?1:0,1]},
   m7:function(){return[Math.min(2000,S.served),2000]},
   m12:function(){return[S.lines.some(function(l){return l.mode==='train'})?1:0,1]},
@@ -5567,9 +6200,9 @@ function evLabel(ev){
   switch(k){
     case 'pic':return _t('{e} à {n} : affluence ×3',{e:tid('evt.'+ev.type,tr(EVT[ev.type]||'Événement')),n:nm(ev.node)});
     case 'match':return ev.ph?_t('Fin du match à {n} : retour massif vers {d}',{n:nm(ev.node),d:nm(ev.dest)}):_t('Match au stade de {n} : afflux de supporters',{n:nm(ev.node)});
-    case 'greve':return _t('Grève : ligne {l} ({m}) à l\u2019arrêt',{l:ev.line,m:l?tr(MODES[l.mode].name):''});
+    case 'greve':return _t('Grève : {l} à l\u2019arrêt',{l:l?lineLabel(l):String(ev.line)});
     case 'travaux':return _t('Travaux entre {a} et {b} : vitesse /2',{a:nm(ev.a),b:nm(ev.b)});
-    case 'panne':{var b=l&&l.buses[ev.vi];return _t('Panne : {v} de la ligne {l} immobilisé',{v:b?tr(VT[b.type].lab).toLowerCase():tr('véhicule'),l:ev.line})}
+    case 'panne':{var b=l&&l.buses[ev.vi];return _t('Panne sur {l} : un véhicule immobilisé ({v})',{v:b?lcm(tr(VT[b.type].lab)):tr('véhicule'),l:l?lineLabel(l):String(ev.line)})}
     case 'meteo':return _t('Pluie : taxis très demandés, bus plus lents');
   }
   return tr(ev.label||'Événement');
@@ -5619,12 +6252,12 @@ function bindUI(){
   $('#zin').onclick=function(){userMoved();zoomAt(cw/2,ch/2,1.3);SFX.click()};
   $('#zout').onclick=function(){userMoved();zoomAt(cw/2,ch/2,0.77);SFX.click()};
   $('#rz').appendChild(icEl('compass'));$('#rz').onclick=function(){UI.vt=null;UI.fit=false;resetView();UI.moved=false;autoFit();SFX.click()};
-  [['#gear','gear'],['#mPlus','plus'],['#bPot','target'],['#bFil','filter'],['#bObj','checklist'],['#bCon','contract'],['#bLines','route'],['#bVeh','bus'],['#bFin','dollar'],['#zonesP','lock']].forEach(function(x){var e=$(x[0]);if(e)e.appendChild(icEl(x[1]))});
+  [['#gear','gear'],['#mPlus','plus'],['#bPot','target'],['#bFil','filter'],['#bObj','checklist'],['#bCon','contract'],['#bLines','route'],['#bVeh','bus'],['#bFin','dollar'],['#bAst','bulb'],['#zonesP','lock']].forEach(function(x){var e=$(x[0]);if(e)e.appendChild(icEl(x[1]))});
   $('#gear').onclick=function(){SFX.click();openMenu()};
   $('#mPlus').onclick=function(){SFX.click();openTab('fin')};$('#zonesP').onclick=function(){SFX.click();openTab('con')};
   $('#bPot').onclick=function(){toggleCard('pot')};$('#bObj').onclick=function(){toggleCard('obj')};
   $('#bFil').onclick=function(){SFX.click();openTab('filter')};
-  ['con','lines','veh','fin'].forEach(function(id){$('#b'+id.charAt(0).toUpperCase()+id.slice(1)).onclick=function(){SFX.click();openTab(id)}});
+  ['con','lines','veh','fin','ast'].forEach(function(id){$('#b'+id.charAt(0).toUpperCase()+id.slice(1)).onclick=function(){SFX.click();openTab(id)}});
   var sb=document.querySelectorAll('#speed button');
   if(!sb.length)return;
   sb[0].appendChild(icEl('pause'));sb[1].appendChild(icEl('play'));sb[2].appendChild(icEl('ff'));
@@ -5674,15 +6307,15 @@ function faceOf(v){return v>=65?['smile','']:v>=40?['meh','mid']:['sad','low']}
 function faceEl(v,cls){var f=faceOf(v),s=el('span',(cls||'fc')+(f[1]?' '+f[1]:''));s.appendChild(icEl(f[0]));return s}
 function gmClock(){var m=Math.floor(dayPhase()*1440)%1440;return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2)}
 function lblEl(l,cls){var s=el('span','lbl'+(cls?' '+cls:''),lineLabel(l));s.style.background=l.color;s.style.textShadow='0 1px 1px rgba(0,0,0,.35)';return s}
-function lineFill(l){var t=0,c=0;l.buses.forEach(function(b){t+=b.load.length;c+=VT[b.type].cap});return c?t/c:0}
+function lineFill(l){var t=0,c=0;l.buses.forEach(function(b){t+=b.load.length;c+=capOf(l,b)});return c?t/c:0}
 function stopSat(n){return Math.round(Math.max(0,Math.min(1,1-n.q.length/30))*100)}
-function lineSatV(l){var w=0;l.stops.forEach(function(s){w+=nodes[s].q.length});return Math.round(Math.max(0,Math.min(1,1-w/l.stops.length/30))*100)}
+function lineSatV(l){var w=lineWait(l);return Math.round(Math.max(0,Math.min(1,1-w/l.stops.length/30))*100)}
 function lineFreq(l){
   var len=0;l.legs.forEach(function(g){len+=g.len});var sp=MODES[l.mode].speed*pxKm||1;
   var T=2*len/sp+2*l.stops.length*MODES[l.mode].dwell,iv=T/Math.max(1,l.buses.length);
   return Math.max(1,Math.round(iv*1440/CFG.dayLen));
 }
-function lineBad(l){var early=!l.revPrev&&S.day<=1;return(!early&&lineProfit(l)<0)||lineFill(l)>0.92||lineSatV(l)<40}
+function lineBad(l){var early=lineEarly(l);return(!early&&lineProfit(l)<0)||lineFill(l)>0.92||lineSatV(l)<40}
 function servedNode(n){return S.lines.some(function(l){return l.stops.indexOf(n.i)>=0})}
 function stopLines(n){return S.lines.filter(function(l){return l.stops.indexOf(n.i)>=0})}
 function centerOn(i){
@@ -5744,9 +6377,9 @@ function updateSpeedUI(){
 // ---------- boutons flottants & cartes ----------
 function updateFloat(){
   var cur=S.build?'lines':(UI.sheet==='quartier'?null:(UI.sheet==='build'?'lines':UI.sheet)),side=isSide();if(side&&!cur)cur='lines';
-  ['con','lines','veh','fin'].forEach(function(id){
+  ['con','lines','veh','fin','ast'].forEach(function(id){
     var b=$('#b'+id.charAt(0).toUpperCase()+id.slice(1));if(!b||!b.classList)return;b.classList.toggle('on',cur===id);b.setAttribute('aria-pressed',cur===id?'true':'false');
-    var n=id==='con'?((zonesRaw()||[]).filter(function(z){return !z.open}).length):id==='lines'?S.lines.length:id==='veh'?S.lines.reduce(function(a,l){return a+l.buses.length},0)+S.taxis.length:0,bd=b.querySelector('.bd');
+    var n=id==='con'?((zonesRaw()||[]).filter(function(z){return !z.open}).length):id==='lines'?S.lines.length:id==='veh'?S.lines.reduce(function(a,l){return a+l.buses.length},0)+S.taxis.length:id==='ast'?advCount():0,bd=b.querySelector('.bd');
     if(n){if(!bd){bd=el('span','bd');b.appendChild(bd)}bd.textContent=String(n)}else if(bd)bd.remove();
   });
   var f=$('#bFil');if(f&&f.classList){f.classList.toggle('on',cur==='filter');var hid=UI.flt&&Object.keys(UI.flt).some(function(k){return UI.flt[k]===false});f.classList.toggle('hot',!!hid)}
@@ -5842,7 +6475,7 @@ function renderObj(){
 function lineCard(l){
   var b=el('button','lc');b.type='button';
   var r1=el('div','r1');r1.appendChild(lblEl(l));r1.appendChild(faceEl(lineSatV(l)));
-  var early=!l.revPrev&&S.day<=1,p=lineProfit(l);r1.appendChild(el('span','amt '+(early?'':p>=0?'pos2':'neg2'),early?'—':sgn(p)));b.appendChild(r1);
+  var early=lineEarly(l),p=lineProfit(l);r1.appendChild(el('span','amt '+(early?'':p>=0?'pos2':'neg2'),early?'—':sgn(p)));b.appendChild(r1);
   var r2=el('div','r2'),v=el('span');v.appendChild(icEl(MODES[l.mode].veh.length&&l.mode==='bus'?'bus':l.mode));v.appendChild(document.createTextNode(String(l.buses.length)));r2.appendChild(v);
   var f=el('span');f.appendChild(icEl('clock'));f.appendChild(document.createTextNode(_t('toutes les {n} min',{n:lineFreq(l)})));r2.appendChild(f);
   r2.appendChild(el('span','',l.hours||'24 h / 24'));b.appendChild(r2);
@@ -6131,7 +6764,23 @@ function drawLinkGoal(k,t){
   });
   ctx.restore();
 }
+// cartouches de zones déjà posés (obstacles pour les noms de quartiers)
+var ZP=[],UIOB={t:-1e9,r:[]};
+// rectangles des boutons flottants et bulles posés sur la carte (coordonnées du canevas), relus au plus une fois par seconde
+function uiObst(){
+  var now=performance.now();if(now-UIOB.t<1000)return UIOB.r;UIOB.t=now;var R=[];
+  try{var c=cv.getBoundingClientRect();document.querySelectorAll('.fb .fbtn,.fb .zbtn,#topstack>*,#coach').forEach(function(e){if(e.hidden||e.offsetParent===null)return;var b=e.getBoundingClientRect();if(b.width&&b.height)R.push([b.left-c.left,b.top-c.top,b.width,b.height])})}catch(e){}
+  return UIOB.r=R;
+}
+function zoneFree(x,y,w,h){
+  var U=uiObst();for(var u=0;u<U.length;u++){var q=U[u];if(x<q[0]+q[2]+4&&x+w>q[0]-4&&y<q[1]+q[3]+4&&y+h>q[1]-4)return false}
+  for(var j=0;j<ZP.length;j++){var r=ZP[j];if(x<r[0]+r[2]&&x+w>r[0]&&y<r[1]+r[3]&&y+h>r[1])return false}
+  if(lb)for(var i=0;i<lb.n;i++){if(lb.ow[i]&&x<lb.ox[i]+lb.ow[i]+4&&x+w>lb.ox[i]-4&&y<lb.oy[i]+lb.oh[i]+4&&y+h>lb.oy[i]-4)return false;
+}
+  return true;
+}
 function drawZones(k){
+  ZP=[];
   // zones fermées : un voile discret (union des disques, sans hachures) + un seul cartouche « verrou + nom » au centre de la zone
   var Z=zoneInfo();if(!Z.list)return;
   ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -6148,11 +6797,16 @@ function drawZones(k){
     if(vis&&!GEO){ctx.fillStyle='rgba(28,36,40,.22)';ctx.fill('nonzero')}
     if(!cnt)return;
     // cartouche sur le quartier de la zone le plus éloigné des quartiers ouverts (évite de masquer leurs noms)
-    var bi=ids[0],bd=-1;ids.forEach(function(i){var m=1e9;nodes.forEach(function(q){if(nodeOpen(q.i))m=Math.min(m,dist(q,nodes[i]))});if(m>bd){bd=m;bi=i}});
-    var x=nodes[bi].x*k+vTX,y=nodes[bi].y*k+vTY+Math.max(16,R*0.45);if(x<-80||x>cw+80||y<-40||y>ch+40)return;
+    var cand=ids.map(function(i){var m=1e9;nodes.forEach(function(q){if(nodeOpen(q.i))m=Math.min(m,dist(q,nodes[i]))});return{i:i,m:m}}).sort(function(a,b){return b.m-a.m});
     var nm=zoneName(z),fs=Math.max(11,Math.min(14,12*Math.pow(k/0.8,0.3)));
     ctx.font='700 '+fs+'px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
-    var tw=ctx.measureText(nm).width,w=tw+fs*2.6,h=fs+12,x0=x-w/2,y0=y-h/2;
+    var tw=ctx.measureText(nm).width,w=tw+fs*2.6,h=fs+12,dy=Math.max(16,R*0.45),best=null;
+    // essaie plusieurs quartiers de la zone et plusieurs positions : la première place libre (sans marqueur ni nom ni autre cartouche) gagne
+    for(var ci=0;ci<cand.length&&ci<8&&!best;ci++){var nd=nodes[cand[ci].i],bx=nd.x*k+vTX,by=nd.y*k+vTY;
+      [[0,dy],[0,-dy],[0,dy*2.1],[0,-dy*2.1],[w*0.6,dy],[-w*0.6,dy],[w*0.6,-dy],[-w*0.6,-dy]].some(function(o2){var o=o2[1],px=Math.max(4,Math.min(cw-4-w,bx+o2[0]-w/2)),py=by+o-h/2;
+        if(py<4||py+h>ch-4||bx<-80||bx>cw+80)return false;if(!zoneFree(px,py,w,h))return false;best={x0:px,y0:py};return true})}
+    if(!best){var n0=nodes[cand[0].i],fx=n0.x*k+vTX,fy=n0.y*k+vTY+dy;if(fx<-80||fx>cw+80||fy<-40||fy>ch+40)return;best={x0:Math.max(4,Math.min(cw-4-w,fx-w/2)),y0:fy-h/2}}
+    var x0=best.x0,y0=best.y0,y=y0+h/2;ZP.push([x0,y0,w,h]);
     ctx.fillStyle='rgba(27,35,33,.9)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x0,y0,w,h,h/2);else ctx.rect(x0,y0,w,h);ctx.fill();
     drawLock(x0+fs*1.05,y,fs*0.95);
     ctx.fillStyle='#eef3f1';ctx.fillText(nm,x0+fs*1.9,y+0.5);
@@ -6244,11 +6898,13 @@ function loadProg(){
 function save(){
   try{
     if(!S||S.over)return;
-    localStorage.setItem(KEY,JSON.stringify({v:5,m:S.money,t:S.time,d:S.day,s:S.sat,sv:S.served,ls:S.lost,pr:S.price,seq:S.lineSeq,done:S.done,ne:S.nextEvent,lr:S.lastRev,lw:S.lastWage,dr:S.dayRev,won:S.won,tx:S.taxis.length,tr:S.taxiRev,tt:S.taxiTrips,nr:S.noRoute,hist:S.hist.slice(-60),zo:Object.keys(S.zopen).filter(function(k){return S.zopen[k]}).map(Number),cd:S.cdone,cbs:S.cb,sk:S.streak,zn:S.zeroN,net:S.net,dp:S.depots,ln:Math.round(S.loan),msd:Object.keys(S.ms),km:S.km,sb:S.sandbox?1:0,sbi:S.sbInit?1:0,xf:S.xfers,en:S.evn,evt:S.evt,evts:S.evts.slice(-20),
+    localStorage.setItem(KEY,JSON.stringify({v:6,dpx:S.dayPax|0,dl:S.dayLost|0,drb:S.dayRevBy,lm:S.lastMaint|0,m:S.money,t:S.time,d:S.day,s:S.sat,sv:S.served,ls:S.lost,pr:S.price,seq:S.lineSeq,done:S.done,ne:S.nextEvent,lr:S.lastRev,lw:S.lastWage,dr:S.dayRev,won:S.won,tx:S.taxis.length,tr:S.taxiRev,tt:S.taxiTrips,nr:S.noRoute,hist:S.hist.slice(-60),zo:Object.keys(S.zopen).filter(function(k){return S.zopen[k]}).map(Number),cd:S.cdone,cbs:S.cb,sk:S.streak,zn:S.zeroN,net:S.net,dp:S.depots,ln:Math.round(S.loan),msd:Object.keys(S.ms),km:S.km,sb:S.sandbox?1:0,sbi:S.sbInit?1:0,xf:S.xfers,en:S.evn,evt:S.evt,evts:S.evts.slice(-20),
       rates:nodes.map(function(n){return n.rate}),
-      lines:S.lines.map(function(l){return{id:l.id,md:l.mode,c:l.color,st:l.stops,b:l.buses.map(function(b){return b.type}),a:l.buses.map(function(b){return b.age|0}),rp:l.revPrev,px:l.pax,pp:l.paxPrev|0,u:Object.keys(l.upg||{}).filter(function(k){return l.upg[k]})}})}));
+      lines:S.lines.map(function(l){return{id:l.id,md:l.mode,c:l.color,st:l.stops,b:l.buses.map(function(b){return b.type}),a:l.buses.map(function(b){return b.age|0}),rp:l.revPrev,px:l.pax,pp:l.paxPrev|0,r:Math.round((l.rev||0)*100)/100,dp:l.dayPax|0,wp:l.wPrev,mp:l.mPrev,lh:l.lh||[],fs:l.fS||0,fn:l.fN||0,rf:l.dRef|0,xo:l.xo||{},xi:l.xi||{},u:Object.keys(l.upg||{}).filter(function(k){return l.upg[k]})}})}));
   }catch(e){}
 }
+function loadXM(o){var r={};if(o&&typeof o==='object')Object.keys(o).slice(0,20).forEach(function(k){var id=Math.floor(+k);if(id>0)r[id]=Math.floor(num(o[k],0,0,1e9))});return r}
+function loadLH(a){var r=[];if(Array.isArray(a))a.slice(-LH_MAX).forEach(function(h){if(h&&typeof h==='object'&&isFinite(h.d)){var rv=Math.round(num(h.rev,0,0,1e9)),w=Math.round(num(h.wage,0,0,1e9)),m=Math.round(num(h.maint,0,0,1e9));r.push({d:Math.floor(num(h.d,1,1,9999)),rev:rv,wage:w,maint:m,net:rv-w-m,pax:Math.floor(num(h.pax,0,0,1e9)),fill:num(h.fill,0,0,1),ref:Math.floor(num(h.ref,0,0,1e9)),xo:loadXM(h.xo),xi:loadXM(h.xi),veh:Math.floor(num(h.veh,0,0,100))})}});return r}
 function num(x,def,lo,hi){x=+x;if(!isFinite(x))return def;if(lo!==undefined&&x<lo)return lo;if(hi!==undefined&&x>hi)return hi;return x}
 // load() lit les formats v4 et v5, valide tout (valeurs finies, lignes/arrêts/véhicules cohérents) et n'écrase l'état qu'une fois la lecture réussie.
 function load(){
@@ -6256,7 +6912,7 @@ function load(){
   try{
     var j=localStorage.getItem(KEY);if(!j)return false;
     var o=JSON.parse(j);
-    if(!o||typeof o!=='object'||(o.v!==4&&o.v!==5)||!Array.isArray(o.rates)||o.rates.length!==nodes.length||!Array.isArray(o.lines))return false;
+    if(!o||typeof o!=='object'||(o.v!==4&&o.v!==5&&o.v!==6)||!Array.isArray(o.rates)||o.rates.length!==nodes.length||!Array.isArray(o.lines))return false;
     var T=blank(),i,ids={},maxId=0;
     T.day=Math.floor(num(o.d,1,1,9999));
     T.time=(T.day-1)*CFG.dayLen+(((num(o.t,0,0,1e9)%CFG.dayLen)+CFG.dayLen)%CFG.dayLen);
@@ -6277,7 +6933,7 @@ function load(){
     T.loan=Math.floor(num(o.ln,0,0,loanMax()));
     if(Array.isArray(o.msd))o.msd.slice(0,100).forEach(function(k){if(MS.some(function(m){return m.id===k}))T.ms[k]=1});T.evn=Math.floor(num(o.en,0,0,1e9));T.sat=num(o.s,0.7,0,1);T.served=Math.floor(num(o.sv,0,0,1e9));T.lost=Math.floor(num(o.ls,0,0,1e9));
     T.price=num(o.pr,1,0.5,2);T.nextEvent=num(o.ne,T.time+100,0,1e9);T.lastRev=num(o.lr,0,0,1e9);T.lastWage=num(o.lw,0,0,1e9);T.dayRev=num(o.dr,0,0,1e9);
-    T.won=!!o.won;T.taxiRev=num(o.tr,0,0,1e9);T.taxiTrips=Math.floor(num(o.tt,0,0,1e9));T.noRoute=Math.floor(num(o.nr,0,0,1e9));
+    T.won=!!o.won;T.dayPax=Math.floor(num(o.dpx,0,0,1e9));T.dayLost=Math.floor(num(o.dl,0,0,1e9));T.lastMaint=Math.floor(num(o.lm,0,0,1e9));if(o.drb&&typeof o.drb==='object')for(var rk in T.dayRevBy)T.dayRevBy[rk]=num(o.drb[rk],0,0,1e9);T.taxiRev=num(o.tr,0,0,1e9);T.taxiTrips=Math.floor(num(o.tt,0,0,1e9));T.noRoute=Math.floor(num(o.nr,0,0,1e9));
     T.done={};if(o.done&&typeof o.done==='object')for(var k in o.done)if(o.done[k]&&MISSIONS.some(function(m){return m.id===k}))T.done[k]=1;
     if(Array.isArray(o.hist))T.hist=o.hist.filter(function(h){return h&&typeof h==='object'&&isFinite(h.d)&&isFinite(h.rev)}).slice(-60);
     o.lines.slice(0,CFG.maxLines).forEach(function(x){
@@ -6287,12 +6943,14 @@ function load(){
       var id=Math.floor(num(x.id,0,1,1e9));
       if(!ok||!id||ids[id])return;
       ids[id]=1;maxId=Math.max(maxId,id);
-      var l={id:id,mode:x.md,color:typeof x.c==='string'?x.c.slice(0,20):COLORS[0],stops:x.st.slice(),legs:[],buses:[],rev:0,revPrev:num(x.rp,0,0,1e9),pax:Math.floor(num(x.px,0,0,1e9)),dayPax:0,paxPrev:Math.floor(num(x.pp,0,0,1e9)),upg:{}};
+      var l={id:id,mode:x.md,color:typeof x.c==='string'?x.c.slice(0,20):COLORS[0],stops:x.st.slice(),legs:[],buses:[],revPrev:num(x.rp,0,0,1e9),pax:Math.floor(num(x.px,0,0,1e9)),dayPax:Math.floor(num(x.dp,0,0,1e9)),paxPrev:Math.floor(num(x.pp,0,0,1e9)),upg:{},rev:num(x.r,0,0,1e9),wPrev:x.wp==null?null:num(x.wp,0,0,1e9),mPrev:x.mp==null?null:num(x.mp,0,0,1e9),lh:loadLH(x.lh),dRef:Math.floor(num(x.rf,0,0,1e9)),xo:loadXM(x.xo),xi:loadXM(x.xi),fS:num(x.fs,0,0,1e9),fN:Math.floor(num(x.fn,0,0,1e9))};
       if(Array.isArray(x.u))x.u.forEach(function(k){if(typeof k==='string'&&UPG[x.md].some(function(d){return d[0]===k}))l.upg[k]=true});
       buildLegs(l);
       (Array.isArray(x.b)?x.b:[]).slice(0,40).forEach(function(t){addVeh(l,t)});
       if(Array.isArray(x.a))l.buses.forEach(function(b,i){b.age=Math.floor(num(x.a[i],0,0,999))});
       if(!l.buses.length)addVeh(l);
+      // anciennes sauvegardes : pas de bilan figé, on reconstitue celui de la veille avec la flotte chargée
+      if(l.wPrev===null&&(l.revPrev>0||T.day>1)){l.wPrev=wagesOf(l);l.mPrev=upkeepOf(l)}
       S.lines.push(l);
     });
     S.lineSeq=Math.max(Math.floor(num(o.seq,0,0,1e9)),maxId);
@@ -6339,7 +6997,8 @@ function startCity(id,sb,fresh){
   S=null;genCity(c);newGame();resetView();
   var resumed=load();S.sandbox=SB;UI.sbPick=SB;UI.hudC={};
   closeMenu();hideOverlay();closeHome();uiReset();refreshUI();updateSpeedUI();
-  if(resumed)toast(c.name+' · '+_t('partie reprise (jour {d})',{d:S.day})+(SB?' · '+tr('bac à sable'):''));
+  // pas de « partie reprise » pour une partie vide (ville lancée en arrière-plan à l'ouverture du jeu)
+  if(resumed&&(S.day>1||S.lines.length||S.taxis.length))toast(c.name+' · '+_t('partie reprise (jour {d})',{d:S.day})+(SB?' · '+tr('bac à sable'):''));
 }
 var last=0,saveT=0;
 function frame(ts){
