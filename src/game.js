@@ -1671,7 +1671,8 @@ function renderBase(){
   ctx.setTransform(cd*k,0,0,cd*k,cd*(bG.tx+mx),cd*(bG.ty+my));
   ctx.lineCap='round';ctx.lineJoin='round';
   paintBase(k);
-  if(GEO)blurLocked(k,pw,ph,cd);
+  // bac à sable ou toutes les zones ouvertes : rien à flouter
+  if(GEO&&!(S&&S.sandbox)&&openCount()<nZones())blurLocked(k,pw,ph,cd);
   ctx=main;
   bK.ok=true;bK.city=CITY.id;bK.nv=netVersion;bK.sel=S.sel;bK.nl=S.lines.length;bK.anim=animSig;bK.cw=cw;bK.ch=ch;bK.dpr=dpr;bK.W=W;bK.H=H;bK.h=curHash;bK.S=S;bK.zo=openCount()+(S.sandbox?100:0);
   bV.z=view.z;bV.px=view.px;bV.py=view.py;
@@ -1806,6 +1807,7 @@ function ensureLb(){
 function labelOverlap(L,x,y,w,h,cnt){
   for(var j=0;j<cnt;j++)if(x<L.px[j]+L.pw[j]&&x+w>L.px[j]&&y<L.py[j]+L.ph[j]&&y+h>L.py[j])return true;
   for(var i=0;i<L.n;i++)if(x<L.ox[i]+L.ow[i]&&x+w>L.ox[i]&&y<L.oy[i]+L.oh[i]&&y+h>L.oy[i])return true;
+  for(var z=0;z<ZP.length;z++){var r=ZP[z];if(x<r[0]+r[2]&&x+w>r[0]&&y<r[1]+r[3]&&y+h>r[1])return true}
   return false;
 }
 function drawLabels(k,ns,dt){
@@ -1955,7 +1957,9 @@ function draw(){
   if(lV.z!==view.z||lV.px!==view.px||lV.py!==view.py){lV.z=view.z;lV.px=view.px;lV.py=view.py;tVC=nowS}
   baseDirtyFrame=false;
   var vMatch=bV.z===view.z&&bV.px===view.px&&bV.py===view.py;
-  if(!baseKeyOK()||(!vMatch&&nowS-tVC>0.14))renderBase();
+  // simple glissement resté dans la marge déjà dessinée (20 % autour de l'écran) : pas de redessin complet, seulement une copie décalée
+  var inMargin=bV.z===view.z&&bG.mx>0&&Math.abs(view.px-bV.px)<bG.mx*0.75&&Math.abs(view.py-bV.py)<bG.my*0.75;
+  if(!baseKeyOK()||(!vMatch&&!inMargin&&nowS-tVC>0.14))renderBase();
   pf('base');
   var r=k/bG.k,cvW=cv.width,cvH=cv.height;
   if(Math.abs(r-1)<1e-9&&bG.cdpr===dpr){
@@ -2071,7 +2075,7 @@ var SVG={
   filter:'<path d="M3.5 4.5h17l-6.5 8v6.5l-4 2v-8.5z"/>',
   checklist:'<path d="M3.5 6l1.7 1.7L8 4.5M3.5 12l1.7 1.7L8 10.5M3.5 18l1.7 1.7L8 16.5M11.5 6.5h9M11.5 12.5h9M11.5 18.5h9"/>',
   flask:'<path d="M9 3h6M10 3v6l-5.2 9.2A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.8L14 9V3M7.5 15h9"/>',
-  dollar:'<path d="M12 3v18M16.5 7.8C16 6.2 14.4 5.3 12 5.3S7.6 6.4 7.6 8.4c0 4.4 8.8 2.2 8.8 6.6 0 2-1.8 3.4-4.4 3.4s-4.2-.9-4.7-2.7"/>',
+  dollar:'<path d="M17.5 6.6A7 7 0 1 0 17.5 17.4M4.5 10.2h9M4.5 13.8h9"/>',
   bag:'<path d="M5 8h14l1 12H4zM8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/>',
   play:'<path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/>',
   ff:'<path d="M2.5 5v14l9-7zM12.5 5v14l9-7z" fill="currentColor"/>',
@@ -2152,7 +2156,8 @@ function toast(msg,kind){
   var now=Date.now();if(msg===UI.lastToast&&now-UI.lastToastT<1500)return;UI.lastToast=msg;UI.lastToastT=now;
   var box=$('#toasts'),t=el('div','toast '+(kind||''));t.appendChild(icEl(icn));t.appendChild(el('span','',msg));
   box.appendChild(t);
-  while(box.children.length>2)box.removeChild(box.firstChild);
+  // sur téléphone, une seule notification à la fois pour ne pas masquer la carte
+  while(box.children.length>(isSide()?2:1))box.removeChild(box.firstChild);
   setTimeout(function(){t.classList.add('out');setTimeout(function(){try{t.remove()}catch(e){}},320)},3400);
 }
 function clearToasts(){clear($('#toasts'))}
@@ -2276,7 +2281,7 @@ function homeCredits(b){
   b.appendChild(homeBack('main','Crédits'));
   var c=el('div','hcred');
   [['Urbanis','Jeu de gestion de transports en commun.'],['Conception et développement','Équipe Urbanis'],['Cartes','Fond de carte © contributeurs OpenStreetMap, licence ODbL (données Overture Maps). Quartiers et réseau simplifiés pour le jeu.'],['Sons et graphismes','Générés dans le jeu, aucune ressource externe.']].forEach(function(r){var d=el('div','cr');d.appendChild(el('b','',r[0]));d.appendChild(el('span','',r[1]));c.appendChild(d)});
-  b.appendChild(c);b.appendChild(el('div','hver','Urbanis · v1.5'));
+  b.appendChild(c);b.appendChild(el('div','hver','Urbanis · v1.6'));
 }
 function showHome(){
   var b=$('#homeBody');clear(b);var v=UI.hv||'main';
@@ -2339,7 +2344,7 @@ function showHome(){
   var r4=el('div','hrow4');
   [['Succès','medal',function(){UI.menuTab='scores';openMenu()}],['Scores','trophy',function(){UI.menuTab='scores';openMenu()}],['Paramètres','gear',function(){UI.menuTab='reglages';openMenu()}],['Crédits','users',function(){UI.hv='credits';showHome()}]].forEach(function(x){var q=el('button');q.type='button';q.appendChild(icEl(x[1]));q.appendChild(el('span','',x[0]));q.onclick=function(){unlockAudio();SFX.click();x[2]()};r4.appendChild(q)});
   b.appendChild(r4);
-  b.appendChild(el('div','hver','Urbanis · v1.5'));
+  b.appendChild(el('div','hver','Urbanis · v1.6'));
 }
 function showWelcome(){openHome()}
 
@@ -2516,7 +2521,7 @@ function linesPanel(box){
   });
 }
 function linePanel(box,l){
-  var back=mbtn('','back','ghost sm',function(){SFX.click();S.sel=null;UI.arm=null;refreshUI()},'Retour à la liste des lignes');back.style.padding='0 6px';
+  var back=mbtn('','back','ghost sm',function(){SFX.click();S.sel=null;UI.arm=null;refreshUI()},'Retour à la liste des lignes');back.style.padding='0 6px';back.style.minWidth='44px';
   box.appendChild(el('div','grab'));
   var h=el('div','sh');h.appendChild(back);h.appendChild(mtile(l.mode,36));
   var t=el('div');var tt=el('h2','',lineLabel(l));var dt=el('span','dot');dt.style.background=l.color;dt.style.marginLeft='8px';tt.appendChild(dt);t.appendChild(tt);
@@ -2570,7 +2575,7 @@ function linePanel(box,l){
 var ROLE={main:['Ligne principale','Transporte à elle seule une grande part des voyageurs du réseau.'],feeder:['Ligne de rabattement','Une grande partie de ses voyageurs changent de ligne : elle remplit les autres lignes.'],second:['Ligne secondaire','Complète le réseau sur son secteur.'],local:['Ligne de desserte locale','Dessert un secteur avec peu d\u2019échanges vers le reste du réseau.']};
 function analysisUI(box,l){
   var A=lineAnalysis(l),H=A.days,t=A.tot;
-  box.appendChild(el('div','sect',_t('Analyse · {n} dernier{n#|s} jour{n#|s}',{n:Math.max(1,H.length)})));
+  box.appendChild(el('div','sect',H.length?_t('Analyse · {n} dernier{n#|s} jour{n#|s}',{n:H.length}):tr('Analyse')));
   if(!H.length){box.appendChild(el('p','note','L\u2019historique de la ligne apparaîtra à la fin de sa première journée.'));return}
   // graphique du bénéfice quotidien
   var mx=1;H.forEach(function(h){mx=Math.max(mx,Math.abs(h.net))});
@@ -2617,7 +2622,7 @@ function simTable(box,l){
   row('Voyageurs nécessaires/jour','—',function(x){return String(x.needPax)});
   row('Seuil de rentabilité','—',function(x){return x.payback?_t('{d} j',{d:x.payback}):tr('jamais')});
   w.appendChild(tb);box.appendChild(w);
-  var f=el('div','note');f.style.marginTop='4px';f.textContent=_t('Actuel : remplissage moyen {f} %, {r} voyageur{r#|s} refusé{r#|s} faute de place hier. Recette moyenne : {m} par voyageur.',{f:Math.round(F.fill*100),r:F.ref,m:fmt2(T[0].fare)});box.appendChild(f);
+  var f=el('div','note');f.style.marginTop='4px';f.textContent=_t('Hier : remplissage moyen {f} %, {r} voyageur{r#|s} refusé{r#|s} faute de place. Recette moyenne : {m} par voyageur.',{f:Math.round(F.fill*100),r:F.ref,m:fmt2(T[0].fare)});box.appendChild(f);
   T.forEach(function(x){var R=REC[x.rec],c=el('div','simrec');c.appendChild(pill(_t('{v} : {r}',{v:tr(VT[x.type].lab),r:tr(R[0])}),R[1],R[2]));c.appendChild(el('div','note',x.why));
     c.appendChild(el('div','note',_t('Seuil : {n} voyageurs/jour pour payer le salaire, {k} pour amortir l’achat en {d} jours de vie. Usé après {d} jours : +{m}/jour d’entretien.',{n:x.needPax,k:x.needLife,d:x.life,m:fmt(x.maintLater)})));box.appendChild(c)});
 }
@@ -2785,12 +2790,13 @@ function menuBilan(m){
   kv(m,_t('Objectif ({p} %)',{p:Math.round(pc)}),fmt(S.money)+' / '+fmt(CITY.goal));
   var mt=el('div','meter');var mi=el('i');mi.style.width=pc+'%';mi.style.background='var(--good)';mt.appendChild(mi);m.appendChild(mt);
   m.appendChild(el('h3','','Finances'));
-  var wtot=S.lines.reduce(function(a,l){return a+wagesOf(l)},0)+S.taxis.length*taxiWage(),prof=S.lastRev-S.lastWage;
-  var tb=el('table','fin');var th=el('thead');var trh=el('tr');['','Recettes','Salaires','Bénéfice'].forEach(function(x,i){trh.appendChild(el('th',i?'n':'',x))});th.appendChild(trh);tb.appendChild(th);
+  var wtot=S.lines.reduce(function(a,l){return a+wagesOf(l)},0)+S.taxis.length*taxiWage(),hy=S.hist[S.hist.length-1];
+  var tb=el('table','fin');var th=el('thead');var trh=el('tr');['','Recettes','Dépenses','Bénéfice'].forEach(function(x,i){trh.appendChild(el('th',i?'n':'',x))});th.appendChild(trh);tb.appendChild(th);
   var bd=el('tbody');
   function frow(lab,a,b,c,cls){var r=el('tr',cls||'');r.appendChild(el('td','',lab));r.appendChild(el('td','n',a));r.appendChild(el('td','n',b));var cc=el('td','n '+(c.charAt(0)==='+'?'pos':c.charAt(0)==='−'?'neg':''),c);r.appendChild(cc);bd.appendChild(r)}
   frow('Aujourd\u2019hui',fmt(S.dayRev),'—','—');
-  frow('Hier',fmt(S.lastRev),S.lastWage?'−'+fmt(S.lastWage):'0 €',S.lastRev||S.lastWage?sgn(prof):'0 €','tot');
+  // hier : bilan complet (billets + subvention − salaires − entretien − intérêts), identique au journal des finances
+  if(hy)frow('Hier',fmt(hy.rev+(hy.sub|0)),sgn(-(hy.wage+(hy.maint|0)+(hy.interest|0))),sgn(hy.net),'tot');else frow('Hier',fmt(0),fmt(0),fmt(0),'tot');
   tb.appendChild(bd);m.appendChild(tb);
   kv(m,'Salaires prévus par jour','−'+fmt(wtot));
   kv(m,'Passagers transportés',nfmt(S.served));
@@ -2818,7 +2824,7 @@ var MPROG={
   m9:function(){return[Math.min(3,S.taxis.length),3]},
   m5:function(){return[Math.min(75,Math.round(S.sat*100)),75,'%',S.day<5?_t('dès le jour 5 (jour {d})',{d:S.day}):'']},
   m10:function(){return[S.lines.some(function(l){return l.mode==='tram'})?1:0,1]},
-  m6:function(){return[Math.max(0,Math.min(20000,S.money)),20000,'€']},
+  m6:function(){var m=MISSIONS.filter(function(x){return x.id==='m6'})[0],g=m&&m.goal||20000;return[Math.max(0,Math.min(g,S.money)),g,'€']},
   m11:function(){return[S.lines.some(function(l){return l.mode==='metro'})?1:0,1]},
   m7:function(){return[Math.min(2000,S.served),2000]},
   m12:function(){return[S.lines.some(function(l){return l.mode==='train'})?1:0,1]},
@@ -2984,9 +2990,9 @@ function evLabel(ev){
   switch(k){
     case 'pic':return _t('{e} à {n} : affluence ×3',{e:tid('evt.'+ev.type,tr(EVT[ev.type]||'Événement')),n:nm(ev.node)});
     case 'match':return ev.ph?_t('Fin du match à {n} : retour massif vers {d}',{n:nm(ev.node),d:nm(ev.dest)}):_t('Match au stade de {n} : afflux de supporters',{n:nm(ev.node)});
-    case 'greve':return _t('Grève : ligne {l} ({m}) à l\u2019arrêt',{l:ev.line,m:l?tr(MODES[l.mode].name):''});
+    case 'greve':return _t('Grève : {l} à l\u2019arrêt',{l:l?lineLabel(l):String(ev.line)});
     case 'travaux':return _t('Travaux entre {a} et {b} : vitesse /2',{a:nm(ev.a),b:nm(ev.b)});
-    case 'panne':{var b=l&&l.buses[ev.vi];return _t('Panne : {v} de la ligne {l} immobilisé',{v:b?tr(VT[b.type].lab).toLowerCase():tr('véhicule'),l:ev.line})}
+    case 'panne':{var b=l&&l.buses[ev.vi];return _t('Panne sur {l} : un véhicule immobilisé ({v})',{v:b?lcm(tr(VT[b.type].lab)):tr('véhicule'),l:l?lineLabel(l):String(ev.line)})}
     case 'meteo':return _t('Pluie : taxis très demandés, bus plus lents');
   }
   return tr(ev.label||'Événement');
@@ -3548,7 +3554,23 @@ function drawLinkGoal(k,t){
   });
   ctx.restore();
 }
+// cartouches de zones déjà posés (obstacles pour les noms de quartiers)
+var ZP=[],UIOB={t:-1e9,r:[]};
+// rectangles des boutons flottants et bulles posés sur la carte (coordonnées du canevas), relus au plus une fois par seconde
+function uiObst(){
+  var now=performance.now();if(now-UIOB.t<1000)return UIOB.r;UIOB.t=now;var R=[];
+  try{var c=cv.getBoundingClientRect();document.querySelectorAll('.fb .fbtn,.fb .zbtn,#topstack>*,#coach').forEach(function(e){if(e.hidden||e.offsetParent===null)return;var b=e.getBoundingClientRect();if(b.width&&b.height)R.push([b.left-c.left,b.top-c.top,b.width,b.height])})}catch(e){}
+  return UIOB.r=R;
+}
+function zoneFree(x,y,w,h){
+  var U=uiObst();for(var u=0;u<U.length;u++){var q=U[u];if(x<q[0]+q[2]+4&&x+w>q[0]-4&&y<q[1]+q[3]+4&&y+h>q[1]-4)return false}
+  for(var j=0;j<ZP.length;j++){var r=ZP[j];if(x<r[0]+r[2]&&x+w>r[0]&&y<r[1]+r[3]&&y+h>r[1])return false}
+  if(lb)for(var i=0;i<lb.n;i++){if(lb.ow[i]&&x<lb.ox[i]+lb.ow[i]+4&&x+w>lb.ox[i]-4&&y<lb.oy[i]+lb.oh[i]+4&&y+h>lb.oy[i]-4)return false;
+}
+  return true;
+}
 function drawZones(k){
+  ZP=[];
   // zones fermées : un voile discret (union des disques, sans hachures) + un seul cartouche « verrou + nom » au centre de la zone
   var Z=zoneInfo();if(!Z.list)return;
   ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -3565,11 +3587,16 @@ function drawZones(k){
     if(vis&&!GEO){ctx.fillStyle='rgba(28,36,40,.22)';ctx.fill('nonzero')}
     if(!cnt)return;
     // cartouche sur le quartier de la zone le plus éloigné des quartiers ouverts (évite de masquer leurs noms)
-    var bi=ids[0],bd=-1;ids.forEach(function(i){var m=1e9;nodes.forEach(function(q){if(nodeOpen(q.i))m=Math.min(m,dist(q,nodes[i]))});if(m>bd){bd=m;bi=i}});
-    var x=nodes[bi].x*k+vTX,y=nodes[bi].y*k+vTY+Math.max(16,R*0.45);if(x<-80||x>cw+80||y<-40||y>ch+40)return;
+    var cand=ids.map(function(i){var m=1e9;nodes.forEach(function(q){if(nodeOpen(q.i))m=Math.min(m,dist(q,nodes[i]))});return{i:i,m:m}}).sort(function(a,b){return b.m-a.m});
     var nm=zoneName(z),fs=Math.max(11,Math.min(14,12*Math.pow(k/0.8,0.3)));
     ctx.font='700 '+fs+'px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
-    var tw=ctx.measureText(nm).width,w=tw+fs*2.6,h=fs+12,x0=x-w/2,y0=y-h/2;
+    var tw=ctx.measureText(nm).width,w=tw+fs*2.6,h=fs+12,dy=Math.max(16,R*0.45),best=null;
+    // essaie plusieurs quartiers de la zone et plusieurs positions : la première place libre (sans marqueur ni nom ni autre cartouche) gagne
+    for(var ci=0;ci<cand.length&&ci<8&&!best;ci++){var nd=nodes[cand[ci].i],bx=nd.x*k+vTX,by=nd.y*k+vTY;
+      [[0,dy],[0,-dy],[0,dy*2.1],[0,-dy*2.1],[w*0.6,dy],[-w*0.6,dy],[w*0.6,-dy],[-w*0.6,-dy]].some(function(o2){var o=o2[1],px=Math.max(4,Math.min(cw-4-w,bx+o2[0]-w/2)),py=by+o-h/2;
+        if(py<4||py+h>ch-4||bx<-80||bx>cw+80)return false;if(!zoneFree(px,py,w,h))return false;best={x0:px,y0:py};return true})}
+    if(!best){var n0=nodes[cand[0].i],fx=n0.x*k+vTX,fy=n0.y*k+vTY+dy;if(fx<-80||fx>cw+80||fy<-40||fy>ch+40)return;best={x0:Math.max(4,Math.min(cw-4-w,fx-w/2)),y0:fy-h/2}}
+    var x0=best.x0,y0=best.y0,y=y0+h/2;ZP.push([x0,y0,w,h]);
     ctx.fillStyle='rgba(27,35,33,.9)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x0,y0,w,h,h/2);else ctx.rect(x0,y0,w,h);ctx.fill();
     drawLock(x0+fs*1.05,y,fs*0.95);
     ctx.fillStyle='#eef3f1';ctx.fillText(nm,x0+fs*1.9,y+0.5);
@@ -3760,7 +3787,8 @@ function startCity(id,sb,fresh){
   S=null;genCity(c);newGame();resetView();
   var resumed=load();S.sandbox=SB;UI.sbPick=SB;UI.hudC={};
   closeMenu();hideOverlay();closeHome();uiReset();refreshUI();updateSpeedUI();
-  if(resumed)toast(c.name+' · '+_t('partie reprise (jour {d})',{d:S.day})+(SB?' · '+tr('bac à sable'):''));
+  // pas de « partie reprise » pour une partie vide (ville lancée en arrière-plan à l'ouverture du jeu)
+  if(resumed&&(S.day>1||S.lines.length||S.taxis.length))toast(c.name+' · '+_t('partie reprise (jour {d})',{d:S.day})+(SB?' · '+tr('bac à sable'):''));
 }
 var last=0,saveT=0;
 function frame(ts){
@@ -3786,5 +3814,5 @@ function boot(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.__TM_HOOK=function(){return{setLang:setLang,openHome:openHome,closeHome:closeHome,toggleCard:toggleCard,renderObj:renderObj,centerOn:centerOn,X:X,refreshUI:refreshUI,nodeScreen:nodeScreen,tap:tap,UI:UI,openMenu:openMenu,openTab:openTab,startTutorial:startTutorial,endTutorial:endTutorial,startBuild:startBuild,showWin:showWin,showLose:showLose,dayCard:dayCard,toast:toast,hideOverlay:hideOverlay,draw:draw,fxPop:fxPop,fxPing:fxPing,get view(){return view},get gfx(){return window.GFX},get S(){return S},get nodes(){return nodes},get edges(){return edges},startCity:startCity,step:step,buildLegs:buildLegs,netChanged:netChanged,addVeh:addVeh,addTaxi:addTaxi,get CITY(){return CITY},MODES:MODES,VT:VT,
   TAXI:TAXI,CFG:CFG,MISSIONS:MISSIONS,CITIES:CITIES,plan:plan,planFrom:planFrom,arrive:arrive,dropLine:dropLine,dispatchTaxis:dispatchTaxis,moveTaxi:moveTaxi,save:save,load:load,layout:layout,genCity:genCity,blank:blank,newGame:newGame,lineById:lineById,wagesOf:wagesOf,taxiWage:taxiWage,endDay:endDay,segsOk:segsOk,fixPax:fixPax,checkMissions:checkMissions,sanity:sanity,
-  buildLine:buildLine,routeGeom:routeGeom,routeGraph:routeGraph,nearV:nearV,dijkstra:dijkstra,baseMs:function(){return baseT},linkTargets:linkTargets,renewLine:renewLine,wornN:wornN,upkeepOf:upkeepOf,VLIFE:VLIFE,lineCheck:lineCheck,GOAL:GOAL,goalOk:goalOk,canPay:canPay,devAll:devAll,coverage:coverage,milestones:milestones,checkMilestones:checkMilestones,subPct:subPct,loanMax:loanMax,depCap:depCap,vcost:vcost,modeOk:modeOk,unlocked:unlocked,vtOk:vtOk,MS:MS,NETU:NETU,CT:CT,DEP:DEP,LOAN:LOAN,SUB:SUB,netLv:netLv,openAll:openAll,openCount:openCount,nodeOpen:nodeOpen,syncZones:syncZones,contracts:contracts,contractDefs:contractDefs,checkContracts:checkContracts,zonesList:zonesList,condValue:condValue,networkList:networkList,buyNetwork:buyNetwork,depBuild:depBuild,depCost:depCost,loanTake:loanTake,loanRepay:loanRepay,loanState:loanState,subsidy:subsidy,vehCount:vehCount,initX:initX,upgFx:upgFx,capOf:capOf,UPG:UPG,TRAF:TRAF,updateTraffic:updateTraffic,startEvent:startEvent,evtOn:evtOn,edgeKey:edgeKey,checkAch:checkAch,unlockAch:unlockAch,setSandbox:setSandbox,ACH:ACH,EVK:EVK,loadEvents:loadEvents,buyVehicle:buyVehicle,buySim:buySim,advisor:advisor,lineAnalysis:lineAnalysis,linePartners:linePartners,feederValue:feederValue,sellGain:sellGain,fleetNow:fleetNow,lineProfit:lineProfit,lineWait:lineWait,waitAt:waitAt,lineEarly:lineEarly,lineFill:lineFill,lineSatV:lineSatV,alertsList:alertsList,sellVehicle:sellVehicle,removeLine:removeLine,buyTaxi:buyTaxi,sellTaxi:sellTaxi,lineCost:lineCost,lineStats:lineStats,topDest:topDest,cityStats:cityStats,peakMult:peakMult,dayPhase:dayPhase,pxKm:function(){return pxKm},get KEY(){return KEY},get PROG(){return PROG},loadProg:loadProg,win:win,lose:lose}};
+  buildLine:buildLine,routeGeom:routeGeom,routeGraph:routeGraph,nearV:nearV,dijkstra:dijkstra,baseMs:function(){return baseT},linkTargets:linkTargets,renewLine:renewLine,wornN:wornN,upkeepOf:upkeepOf,VLIFE:VLIFE,lineCheck:lineCheck,GOAL:GOAL,goalOk:goalOk,canPay:canPay,devAll:devAll,coverage:coverage,milestones:milestones,checkMilestones:checkMilestones,subPct:subPct,loanMax:loanMax,depCap:depCap,vcost:vcost,modeOk:modeOk,unlocked:unlocked,vtOk:vtOk,MS:MS,NETU:NETU,CT:CT,DEP:DEP,LOAN:LOAN,SUB:SUB,netLv:netLv,openAll:openAll,openCount:openCount,nodeOpen:nodeOpen,syncZones:syncZones,contracts:contracts,contractDefs:contractDefs,checkContracts:checkContracts,zonesList:zonesList,condValue:condValue,networkList:networkList,buyNetwork:buyNetwork,depBuild:depBuild,depCost:depCost,loanTake:loanTake,loanRepay:loanRepay,loanState:loanState,subsidy:subsidy,vehCount:vehCount,initX:initX,upgFx:upgFx,capOf:capOf,UPG:UPG,TRAF:TRAF,updateTraffic:updateTraffic,startEvent:startEvent,evtOn:evtOn,edgeKey:edgeKey,checkAch:checkAch,unlockAch:unlockAch,setSandbox:setSandbox,ACH:ACH,EVK:EVK,loadEvents:loadEvents,buyVehicle:buyVehicle,buySim:buySim,ZP:function(){return ZP},advisor:advisor,lineAnalysis:lineAnalysis,linePartners:linePartners,feederValue:feederValue,sellGain:sellGain,fleetNow:fleetNow,lineProfit:lineProfit,lineWait:lineWait,waitAt:waitAt,lineEarly:lineEarly,lineFill:lineFill,lineSatV:lineSatV,alertsList:alertsList,sellVehicle:sellVehicle,removeLine:removeLine,buyTaxi:buyTaxi,sellTaxi:sellTaxi,lineCost:lineCost,lineStats:lineStats,topDest:topDest,cityStats:cityStats,peakMult:peakMult,dayPhase:dayPhase,pxKm:function(){return pxKm},get KEY(){return KEY},get PROG(){return PROG},loadProg:loadProg,win:win,lose:lose}};
 })();

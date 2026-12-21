@@ -33,6 +33,9 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 #coach.mini .cc{padding:8px 12px}#coach.mini .cc h4{font-size:13px}#coach.mini .cc p{margin:0 0 4px;font-size:12px}#coach.mini .dots{display:none}#coach.mini .btn{min-height:36px}
 @media(max-width:640px){#app.sheet-open #daycard{display:none!important}}
 @media(max-width:560px){#mbody>.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:4px}#mbody>.seg button{min-width:0;padding:0 4px}}
+/* v1.6 : zones tactiles ≥ 44 px, messages visibles au-dessus du panneau ouvert sur téléphone */
+#speed button{min-width:44px;min-height:44px}
+#app.sheet-open #topstack{z-index:7}
 </style>
 <style>
 /* ===== HUD ===== */
