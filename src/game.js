@@ -197,7 +197,14 @@ function roadPath(from,to){
 function makeLeg(a,b,mode){
   var ids=(!mode||MODES[mode].road)?roadPath(a,b):[a,b],pts=ids.map(function(i){return{x:nodes[i].x,y:nodes[i].y}}),cum=[0];
   for(var k=1;k<pts.length;k++)cum.push(cum[k-1]+Math.hypot(pts[k].x-pts[k-1].x,pts[k].y-pts[k-1].y));
-  return{ids:ids,pts:pts,cum:cum,len:cum[cum.length-1]};
+  var leg={ids:ids,pts:pts,cum:cum,len:cum[cum.length-1]};
+  if(GEO&&mode&&mode!=='metro'){
+    var segs=[],any=false;
+    for(var j=1;j<ids.length;j++){var gm=routeGeom(ids[j-1],ids[j],mode);if(gm)any=true;else gm=[pts[j-1].x,pts[j-1].y,pts[j].x,pts[j].y];
+      var sc=[0];for(var q=2;q<gm.length;q+=2)sc.push(sc[sc.length-1]+Math.hypot(gm[q]-gm[q-2],gm[q+1]-gm[q-1]));segs.push({p:gm,c:sc,l:sc[sc.length-1]})}
+    if(any)leg.vis=segs;
+  }
+  return leg;
 }
 function sample(leg,t){
   if(leg.pts.length<2)return{x:leg.pts[0].x,y:leg.pts[0].y,seg:0,ang:0};
@@ -1144,6 +1151,8 @@ function sampleF(leg,t){
   if(pts.length<2){sx_=pts[0].x;sy_=pts[0].y;sseg=0;sang=0;return}
   var k=1;while(k<cum.length-1&&cum[k]<t)k++;
   var s=Math.max(0,Math.min(1,(t-cum[k-1])/Math.max(1e-6,cum[k]-cum[k-1]))),p=pts[k-1],q=pts[k];
+  if(leg.vis){var sg=leg.vis[k-1],P=sg.p,C=sg.c,d=s*sg.l,m=1;while(m<C.length-1&&C[m]<d)m++;var f=Math.max(0,Math.min(1,(d-C[m-1])/Math.max(1e-6,C[m]-C[m-1])));
+    var ax=P[2*m-2],ay=P[2*m-1],bx=P[2*m],by=P[2*m+1];sx_=ax+(bx-ax)*f;sy_=ay+(by-ay)*f;sseg=k;sang=Math.atan2(by-ay,bx-ax);return}
   sx_=p.x+(q.x-p.x)*s;sy_=p.y+(q.y-p.y)*s;sseg=k;sang=Math.atan2(q.y-p.y,q.x-p.x);
 }
 function angLerp(a,t,f){var d=t-a;d-=Math.floor((d+Math.PI)/6.283185307)*6.283185307;return a+d*f}
@@ -1179,7 +1188,52 @@ function paintBlock(c,n,b,bi,detail){
 }
 function polyPath(c,pts){c.beginPath();pts.forEach(function(p,i){i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y)})}
 // fond de carte réel (src/geo.js, généré par tools/geo_build.py) : couches décodées une fois par mise en page en Path2D
-var GEO=null,GEOA=null,GEOB=[],GEOBB=null;
+var GEO=null,GEOA=null,GEOB=[],GEOBB=null,GEOL={},RGRAPH={},RCACHE={};
+var ROUTE_KEYS=['r0','r1','r2','r3','rl'];
+// ---- tracés réalistes : les bus et trams suivent les vraies rues, les trains les vraies voies ; le métro reste souterrain (ligne directe).
+// Seul le dessin et la position affichée changent : la simulation garde ses distances (équilibrage inchangé).
+function routeGraph(kind){
+  if(RGRAPH[kind])return RGRAPH[kind];
+  var keys=kind==='rail'?[['rl',1]]:[['r1',0.8],['r2',0.88],['r3',1],['r0',1.7]],idx={},X=[],Y=[],A=[],CELL=24,grid={};
+  function v(x,y){var k=x.toFixed(2)+','+y.toFixed(2),i=idx[k];if(i===undefined){i=idx[k]=X.length;X.push(x);Y.push(y);A.push([]);var gk=Math.floor(x/CELL)+':'+Math.floor(y/CELL);(grid[gk]=grid[gk]||[]).push(i)}return i}
+  keys.forEach(function(kw){(GEOL[kw[0]]||[]).forEach(function(pl){var prev=v(pl[0],pl[1]);for(var q=2;q<pl.length;q+=2){var cur=v(pl[q],pl[q+1]);if(cur!==prev){var d=Math.hypot(X[cur]-X[prev],Y[cur]-Y[prev])*kw[1];A[prev].push(cur,d);A[cur].push(prev,d)}prev=cur}})});
+  var G={X:X,Y:Y,A:A,grid:grid,CELL:CELL};
+  // recoud les bouts de rue qui ne se touchent pas exactement (simplification, classes de routes différentes)
+  var ends=[];for(var e=0;e<X.length;e++)if(A[e].length===2)ends.push(e);
+  ends.forEach(function(e){var o=A[e][0],b=nearV(G,X[e],Y[e],5,function(w){return w!==e&&w!==o});if(b>=0){var d=Math.hypot(X[b]-X[e],Y[b]-Y[e])+0.01;A[e].push(b,d);A[b].push(e,d)}});
+  // composante principale : on ne s'accroche qu'au grand réseau connecté
+  var comp=new Int32Array(X.length).fill(-1),nc=0,best=0,bs=0;
+  for(var r=0;r<X.length;r++){if(comp[r]>=0||!A[r].length)continue;var st=[r],sz=0;comp[r]=nc;while(st.length){var u=st.pop();sz++;var a=A[u];for(var q=0;q<a.length;q+=2)if(comp[a[q]]<0){comp[a[q]]=nc;st.push(a[q])}}if(sz>bs){bs=sz;best=nc}nc++}
+  G.comp=comp;G.main=best;
+  return RGRAPH[kind]=G;
+}
+function nearV(G,x,y,maxD,ok){
+  var cx=Math.floor(x/G.CELL),cy=Math.floor(y/G.CELL),best=-1,bd=maxD*maxD,r=Math.ceil(maxD/G.CELL);
+  if(!ok&&G.comp)ok=function(v){return G.comp[v]===G.main};
+  for(var i=-r;i<=r;i++)for(var j=-r;j<=r;j++){var c=G.grid[(cx+i)+':'+(cy+j)];if(!c)continue;for(var q=0;q<c.length;q++){var v=c[q],d=(G.X[v]-x)*(G.X[v]-x)+(G.Y[v]-y)*(G.Y[v]-y);if(d<bd&&G.A[v].length&&(!ok||ok(v))){bd=d;best=v}}}
+  return best;
+}
+function dijkstra(G,s,t,limit){
+  var dist={},prev={},h=[[0,s]];dist[s]=0;
+  function push(e){h.push(e);var i=h.length-1;while(i>0){var p=(i-1)>>1;if(h[p][0]<=h[i][0])break;var tmp=h[p];h[p]=h[i];h[i]=tmp;i=p}}
+  function pop(){var top=h[0],last=h.pop();if(h.length){h[0]=last;var i=0;for(;;){var l=2*i+1,r=l+1,m=i;if(l<h.length&&h[l][0]<h[m][0])m=l;if(r<h.length&&h[r][0]<h[m][0])m=r;if(m===i)break;var tmp=h[m];h[m]=h[i];h[i]=tmp;i=m}}return top}
+  var n=0;
+  while(h.length){var e=pop(),u=e[1];if(e[0]>dist[u])continue;if(u===t)break;if(e[0]>limit||++n>60000)return null;
+    var a=G.A[u];for(var q=0;q<a.length;q+=2){var w=a[q],nd=e[0]+a[q+1];if(dist[w]===undefined||nd<dist[w]){dist[w]=nd;prev[w]=u;push([nd,w])}}}
+  if(dist[t]===undefined)return null;var path=[t];while(path[0]!==s)path.unshift(prev[path[0]]);return path;
+}
+function routeGeom(a,b,mode){
+  if(!GEO||!mode||mode==='metro')return null;
+  var key=mode+':'+a+':'+b;if(key in RCACHE)return RCACHE[key];
+  var rk=mode+':'+b+':'+a;if(rk in RCACHE){var r0=RCACHE[rk];if(!r0)return RCACHE[key]=null;var rv=[];for(var q=r0.length-2;q>=0;q-=2)rv.push(r0[q],r0[q+1]);return RCACHE[key]=rv}
+  var G=routeGraph(mode==='train'?'rail':'road'),A=nodes[a],B=nodes[b],st=Math.hypot(B.x-A.x,B.y-A.y),rail=mode==='train',snap=rail?Math.max(30,0.8*pxKm):Math.max(14,0.35*pxKm),res=null;
+  var s=nearV(G,A.x,A.y,snap),t=nearV(G,B.x,B.y,snap);
+  if(s>=0&&t>=0&&s!==t){var p=dijkstra(G,s,t,st*2.6);
+    if(p){var pts=[A.x,A.y],len=0,px=A.x,py=A.y;p.forEach(function(v){pts.push(G.X[v],G.Y[v])});pts.push(B.x,B.y);
+      for(var q=2;q<pts.length;q+=2)len+=Math.hypot(pts[q]-pts[q-2],pts[q+1]-pts[q-1]);
+      if(len<=st*(rail?2.4:2.1))res=pts}}
+  return RCACHE[key]=res;
+}
 function geoBuild(proj){
   GEO=null;GEOBB=null;var g=window.TM_GEO&&window.TM_GEO[CITY.id];if(!g||typeof Path2D==='undefined')return;
   if(!GEOA){GEOA={};var al='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';for(var a=0;a<64;a++)GEOA[al.charCodeAt(a)]=a}
@@ -1191,7 +1245,9 @@ function geoBuild(proj){
         var bd=1e9,bt='res',bz=-1;nodes.forEach(function(nd){var d=(nd.x-b.cx)*(nd.x-b.cx)+(nd.y-b.cy)*(nd.y-b.cy);if(d<bd){bd=d;bt=nd.type;bz=nd.i}});b.t=bt;b.n=bz;
         b.v=((bi*2654435761)>>>0)%1000/1000;b.e=Math.min(9,b.h*mpm*2.2)});
       GEOB.sort(function(a,b){return a.cy-b.cy});}
-    for(var key in g.L){if(key==='b')continue;var path=new Path2D();geoEach(g,key,function(la,lo,j){var p=proj(la,lo);if(j)path.lineTo(p.x,p.y);else path.moveTo(p.x,p.y)},function(){path.closePath()});P[key]=path}
+    GEOL={};RGRAPH={};RCACHE={};
+    for(var key in g.L){if(key==='b')continue;var path=new Path2D(),keep=ROUTE_KEYS.indexOf(key)>=0,arr=keep?(GEOL[key]=[]):null,cl=null;
+      geoEach(g,key,function(la,lo,j){var p=proj(la,lo);if(j)path.lineTo(p.x,p.y);else path.moveTo(p.x,p.y);if(keep){if(!j){cl=[];arr.push(cl)}cl.push(p.x,p.y)}},function(){path.closePath()});P[key]=path}
     GEO=P;
   }catch(e){GEO=null}
 }
@@ -1308,6 +1364,9 @@ function linePath(c,l,frac){
     g=l.legs[gi2];
     for(j=1;j<g.ids.length;j++){
       laneF(g.ids[j-1],g.ids[j],l.id);
+      if(g.vis){var V=g.vis[j-1],P=V.p;
+        if(!full){if(drawn+V.l>tot){var rem=tot-drawn;c.moveTo(P[0]+lx,P[1]+ly);for(var q=2;q<P.length;q+=2){if(V.c[q/2]>rem){var f2=(rem-V.c[q/2-1])/Math.max(1e-6,V.c[q/2]-V.c[q/2-1]);c.lineTo(P[q-2]+(P[q]-P[q-2])*f2+lx,P[q-1]+(P[q+1]-P[q-1])*f2+ly);return}c.lineTo(P[q]+lx,P[q+1]+ly)}return}drawn+=V.l}
+        c.moveTo(P[0]+lx,P[1]+ly);for(var q2=2;q2<P.length;q2+=2)c.lineTo(P[q2]+lx,P[q2+1]+ly);continue}
       var ax=g.pts[j-1].x+lx,ay=g.pts[j-1].y+ly,bx=g.pts[j].x+lx,by=g.pts[j].y+ly;
       if(!full){
         var sl=Math.hypot(bx-ax,by-ay);
@@ -3488,5 +3547,5 @@ function boot(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.__TM_HOOK=function(){return{setLang:setLang,openHome:openHome,closeHome:closeHome,toggleCard:toggleCard,renderObj:renderObj,centerOn:centerOn,X:X,refreshUI:refreshUI,nodeScreen:nodeScreen,tap:tap,UI:UI,openMenu:openMenu,openTab:openTab,startTutorial:startTutorial,endTutorial:endTutorial,startBuild:startBuild,showWin:showWin,showLose:showLose,dayCard:dayCard,toast:toast,hideOverlay:hideOverlay,draw:draw,fxPop:fxPop,fxPing:fxPing,get view(){return view},get gfx(){return window.GFX},get S(){return S},get nodes(){return nodes},get edges(){return edges},startCity:startCity,step:step,buildLegs:buildLegs,netChanged:netChanged,addVeh:addVeh,addTaxi:addTaxi,get CITY(){return CITY},MODES:MODES,VT:VT,
   TAXI:TAXI,CFG:CFG,MISSIONS:MISSIONS,CITIES:CITIES,plan:plan,planFrom:planFrom,arrive:arrive,dropLine:dropLine,dispatchTaxis:dispatchTaxis,moveTaxi:moveTaxi,save:save,load:load,layout:layout,genCity:genCity,blank:blank,newGame:newGame,lineById:lineById,wagesOf:wagesOf,taxiWage:taxiWage,endDay:endDay,segsOk:segsOk,fixPax:fixPax,checkMissions:checkMissions,sanity:sanity,
-  buildLine:buildLine,baseMs:function(){return baseT},linkTargets:linkTargets,renewLine:renewLine,wornN:wornN,upkeepOf:upkeepOf,VLIFE:VLIFE,lineCheck:lineCheck,GOAL:GOAL,goalOk:goalOk,canPay:canPay,devAll:devAll,coverage:coverage,milestones:milestones,checkMilestones:checkMilestones,subPct:subPct,loanMax:loanMax,depCap:depCap,vcost:vcost,modeOk:modeOk,unlocked:unlocked,vtOk:vtOk,MS:MS,NETU:NETU,CT:CT,DEP:DEP,LOAN:LOAN,SUB:SUB,netLv:netLv,openAll:openAll,openCount:openCount,nodeOpen:nodeOpen,syncZones:syncZones,contracts:contracts,contractDefs:contractDefs,checkContracts:checkContracts,zonesList:zonesList,condValue:condValue,networkList:networkList,buyNetwork:buyNetwork,depBuild:depBuild,depCost:depCost,loanTake:loanTake,loanRepay:loanRepay,loanState:loanState,subsidy:subsidy,vehCount:vehCount,initX:initX,upgFx:upgFx,capOf:capOf,UPG:UPG,TRAF:TRAF,updateTraffic:updateTraffic,startEvent:startEvent,evtOn:evtOn,edgeKey:edgeKey,checkAch:checkAch,unlockAch:unlockAch,setSandbox:setSandbox,ACH:ACH,EVK:EVK,loadEvents:loadEvents,buyVehicle:buyVehicle,sellVehicle:sellVehicle,removeLine:removeLine,buyTaxi:buyTaxi,sellTaxi:sellTaxi,lineCost:lineCost,lineStats:lineStats,topDest:topDest,cityStats:cityStats,peakMult:peakMult,dayPhase:dayPhase,pxKm:function(){return pxKm},get KEY(){return KEY},get PROG(){return PROG},loadProg:loadProg,win:win,lose:lose}};
+  buildLine:buildLine,routeGeom:routeGeom,routeGraph:routeGraph,nearV:nearV,dijkstra:dijkstra,baseMs:function(){return baseT},linkTargets:linkTargets,renewLine:renewLine,wornN:wornN,upkeepOf:upkeepOf,VLIFE:VLIFE,lineCheck:lineCheck,GOAL:GOAL,goalOk:goalOk,canPay:canPay,devAll:devAll,coverage:coverage,milestones:milestones,checkMilestones:checkMilestones,subPct:subPct,loanMax:loanMax,depCap:depCap,vcost:vcost,modeOk:modeOk,unlocked:unlocked,vtOk:vtOk,MS:MS,NETU:NETU,CT:CT,DEP:DEP,LOAN:LOAN,SUB:SUB,netLv:netLv,openAll:openAll,openCount:openCount,nodeOpen:nodeOpen,syncZones:syncZones,contracts:contracts,contractDefs:contractDefs,checkContracts:checkContracts,zonesList:zonesList,condValue:condValue,networkList:networkList,buyNetwork:buyNetwork,depBuild:depBuild,depCost:depCost,loanTake:loanTake,loanRepay:loanRepay,loanState:loanState,subsidy:subsidy,vehCount:vehCount,initX:initX,upgFx:upgFx,capOf:capOf,UPG:UPG,TRAF:TRAF,updateTraffic:updateTraffic,startEvent:startEvent,evtOn:evtOn,edgeKey:edgeKey,checkAch:checkAch,unlockAch:unlockAch,setSandbox:setSandbox,ACH:ACH,EVK:EVK,loadEvents:loadEvents,buyVehicle:buyVehicle,sellVehicle:sellVehicle,removeLine:removeLine,buyTaxi:buyTaxi,sellTaxi:sellTaxi,lineCost:lineCost,lineStats:lineStats,topDest:topDest,cityStats:cityStats,peakMult:peakMult,dayPhase:dayPhase,pxKm:function(){return pxKm},get KEY(){return KEY},get PROG(){return PROG},loadProg:loadProg,win:win,lose:lose}};
 })();
