@@ -390,5 +390,25 @@ test('correspondances : chaque ligne ne compte que ses voyageurs',()=>{
   ok(h.lineSatV(l1)>=h.lineSatV(l0)||h.lineWait(l1)>=h.lineWait(l0),'satisfaction par ligne');
 });
 
+test('simulateur d\u2019achat : chiffres issus du jeu',()=>{
+  const h=fresh('lille',{},44);run(h,75);h.S.money=50000;
+  const l=h.S.lines[0];
+  h.MODES[l.mode].veh.forEach(k=>{
+    const x=h.buySim(l,k),m0=h.S.money,w0=h.lineStats(l).wageNow;
+    ok(x.cost===Math.round(h.VT[k].cost*1)||x.cost>0,'prix '+k);
+    ok(x.cashAfter===Math.round(m0-x.cost),'trésorerie restante '+k);
+    ok(['yes','risk','no','wait'].indexOf(x.rec)>=0&&typeof x.why==='string'&&x.why.length>10,'recommandation argumentée '+k);
+    ok(x.needPax===Math.ceil(x.dWage/x.fare),'voyageurs nécessaires '+k);
+    ok(x.payback===null||x.payback===Math.ceil(x.cost/x.dNet),'seuil '+k);
+    ok(h.buyVehicle(l,k),'achat '+k);
+    ok(h.S.money===m0-x.cost,'prix réellement payé = estimation '+k);
+    ok(h.lineStats(l).wageNow-w0===x.dWage,'salaire supplémentaire réel = estimation '+k);
+    h.sellVehicle(l);
+  });
+  // trésorerie insuffisante → déconseillé
+  h.S.money=10;const y=h.buySim(l,h.MODES[l.mode].veh[0]);ok(y.rec==='no'&&y.cashAfter<0,'refus si trésorerie insuffisante');
+  const f=h.fleetNow(l);ok(f.veh===l.buses.length&&f.cap>0,'flotte actuelle');
+});
+
 console.log('\n'+passes+' vérifications réussies, '+fails+' échec(s)');
 process.exit(fails?1:0);
