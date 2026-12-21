@@ -188,6 +188,10 @@ canvas{display:block;touch-action:none}
 .lrow .lt small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lrow .rt{text-align:right;font-size:12px;color:var(--mut);white-space:nowrap}
 .lrow .rt b{display:block;font-size:14px;font-variant-numeric:tabular-nums}
+.adv{padding:10px 12px;border-radius:14px;background:var(--card2);margin:0 0 8px;border-left:3px solid var(--line)}
+.adv.s3{border-left-color:var(--bad)}.adv.s2{border-left-color:var(--warn)}.adv.s1{border-left-color:var(--acc)}
+.advh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.advc{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.advt{display:block;font-size:14px;margin:2px 0}.advf{display:flex;gap:6px;align-items:flex-start;font-size:13px;margin:6px 0 8px}.advf svg{flex:none;width:16px;height:16px;margin-top:1px;color:var(--good)}
 .simw{overflow-x:auto;margin:0 -2px 2px;-webkit-overflow-scrolling:touch}
 .simt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
 .simt th{font-size:11px;font-weight:700;color:var(--mut);text-align:right;padding:4px 6px;vertical-align:bottom}
@@ -732,7 +736,7 @@ table.fin tr.tot td{border-top-color:var(--ink)}
       <div class="fb tr"><button class="fbtn" id="bObj" data-i18n-aria="Objectifs" aria-label="Objectifs"></button></div>
       <div id="potCard" class="fcard" hidden></div>
       <div id="objCard" class="fcard" hidden></div>
-      <div class="fb rc"><button class="fbtn" id="bCon" data-tab="con" data-i18n-aria="Contrats" aria-label="Contrats"></button><button class="fbtn" id="bLines" data-tab="lines" data-i18n-aria="Lignes" aria-label="Lignes"></button><button class="fbtn" id="bVeh" data-tab="veh" data-i18n-aria="Véhicules" aria-label="Véhicules"></button><button class="fbtn" id="bFin" data-tab="fin" data-i18n-aria="Finances" aria-label="Finances"></button></div>
+      <div class="fb rc"><button class="fbtn" id="bAst" data-tab="ast" data-i18n-aria="Assistant" aria-label="Assistant"></button><button class="fbtn" id="bCon" data-tab="con" data-i18n-aria="Contrats" aria-label="Contrats"></button><button class="fbtn" id="bLines" data-tab="lines" data-i18n-aria="Lignes" aria-label="Lignes"></button><button class="fbtn" id="bVeh" data-tab="veh" data-i18n-aria="Véhicules" aria-label="Véhicules"></button><button class="fbtn" id="bFin" data-tab="fin" data-i18n-aria="Finances" aria-label="Finances"></button></div>
       <div class="fb bl"><button class="zbtn" id="zin" data-i18n-aria="Zoom avant" aria-label="Zoom avant"></button><button class="zbtn" id="zout" data-i18n-aria="Zoom arrière" aria-label="Zoom arrière"></button><button class="fbtn comp" id="rz" data-i18n-aria="Recentrer la carte" aria-label="Recentrer la carte"></button></div>
     </div>
     <div id="panel">

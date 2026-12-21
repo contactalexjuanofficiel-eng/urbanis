@@ -188,6 +188,10 @@ canvas{display:block;touch-action:none}
 .lrow .lt small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lrow .rt{text-align:right;font-size:12px;color:var(--mut);white-space:nowrap}
 .lrow .rt b{display:block;font-size:14px;font-variant-numeric:tabular-nums}
+.adv{padding:10px 12px;border-radius:14px;background:var(--card2);margin:0 0 8px;border-left:3px solid var(--line)}
+.adv.s3{border-left-color:var(--bad)}.adv.s2{border-left-color:var(--warn)}.adv.s1{border-left-color:var(--acc)}
+.advh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.advc{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.advt{display:block;font-size:14px;margin:2px 0}.advf{display:flex;gap:6px;align-items:flex-start;font-size:13px;margin:6px 0 8px}.advf svg{flex:none;width:16px;height:16px;margin-top:1px;color:var(--good)}
 .simw{overflow-x:auto;margin:0 -2px 2px;-webkit-overflow-scrolling:touch}
 .simt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
 .simt th{font-size:11px;font-weight:700;color:var(--mut);text-align:right;padding:4px 6px;vertical-align:bottom}
@@ -732,7 +736,7 @@ table.fin tr.tot td{border-top-color:var(--ink)}
       <div class="fb tr"><button class="fbtn" id="bObj" data-i18n-aria="Objectifs" aria-label="Objectifs"></button></div>
       <div id="potCard" class="fcard" hidden></div>
       <div id="objCard" class="fcard" hidden></div>
-      <div class="fb rc"><button class="fbtn" id="bCon" data-tab="con" data-i18n-aria="Contrats" aria-label="Contrats"></button><button class="fbtn" id="bLines" data-tab="lines" data-i18n-aria="Lignes" aria-label="Lignes"></button><button class="fbtn" id="bVeh" data-tab="veh" data-i18n-aria="Véhicules" aria-label="Véhicules"></button><button class="fbtn" id="bFin" data-tab="fin" data-i18n-aria="Finances" aria-label="Finances"></button></div>
+      <div class="fb rc"><button class="fbtn" id="bAst" data-tab="ast" data-i18n-aria="Assistant" aria-label="Assistant"></button><button class="fbtn" id="bCon" data-tab="con" data-i18n-aria="Contrats" aria-label="Contrats"></button><button class="fbtn" id="bLines" data-tab="lines" data-i18n-aria="Lignes" aria-label="Lignes"></button><button class="fbtn" id="bVeh" data-tab="veh" data-i18n-aria="Véhicules" aria-label="Véhicules"></button><button class="fbtn" id="bFin" data-tab="fin" data-i18n-aria="Finances" aria-label="Finances"></button></div>
       <div class="fb bl"><button class="zbtn" id="zin" data-i18n-aria="Zoom avant" aria-label="Zoom avant"></button><button class="zbtn" id="zout" data-i18n-aria="Zoom arrière" aria-label="Zoom arrière"></button><button class="fbtn comp" id="rz" data-i18n-aria="Recentrer la carte" aria-label="Recentrer la carte"></button></div>
     </div>
     <div id="panel">
@@ -3998,6 +4002,90 @@ function buySim(l,k){
 }
 // état actuel de la flotte de la ligne (référence du comparatif)
 function fleetNow(l){var h=lastLH(l);return{veh:l.buses.length,cap:lineCap(l),capDay:Math.round(lineCap(l)*paxPerSeat(l)),fill:h?h.fill:lineFill(l),ref:h?h.ref:0,net:lineEarly(l)?null:lineProfit(l),wage:wagesOf(l),pax:h?h.pax:l.paxPrev|0}}
+// ---------- assistant d'exploitation ----------
+// rôle d'une ligne dans le réseau : voyageurs échangés hier avec chaque autre ligne et recettes qu'ils ont apportées à ces lignes
+function linePartners(l){
+  var h=lastLH(l),P={};if(!h)return[];
+  [['xo',h.xo],['xi',h.xi]].forEach(function(a){var m=a[1]||{};Object.keys(m).forEach(function(id){var o=lineById(+id);if(!o)return;var e=P[id]||(P[id]={l:o,out:0,inn:0});if(a[0]==='xo')e.out+=m[id];else e.inn+=m[id]})});
+  return Object.keys(P).map(function(k){var e=P[k];e.n=e.out+e.inn;e.value=Math.round(e.n*avgFare(e.l));return e}).sort(function(a,b){return b.n-a.n});
+}
+// valeur apportée au reste du réseau (recettes des autres lignes générées par les correspondances)
+function feederValue(l){return linePartners(l).reduce(function(a,e){return a+e.value},0)}
+// salaire économisé en retirant le véhicule le moins chargé (celui que sellVehicle retire)
+function sellGain(l){
+  if(l.buses.length<2)return null;var bi=0;l.buses.forEach(function(b,i){if(b.load.length<l.buses[bi].load.length)bi=i});
+  var f=upgFx(l).wage*wageF(l),w=0;l.buses.forEach(function(b,i){if(i!==bi)w+=wageOf(b.type)});
+  return{type:l.buses[bi].type,wage:wagesOf(l)-Math.round(w*f),refund:VT[l.buses[bi].type].cost/2};
+}
+var ADV_CAT={deficit:'Ligne déficitaire',useful:'Déficitaire mais utile',over:'Ligne surchargée',big:'Véhicules surdimensionnés',xfer:'Correspondance manquante',stop:'Arrêt mal desservi',idle:'Véhicule inutile',improve:'Amélioration possible'};
+// advisor() : liste des constats {k,sev(0..3),cat,l,node,t,why,fix,act}
+function advisor(){
+  var A=[];if(!S||!S.lines.length)return A;
+  var go=function(l){return{lab:'Ouvrir la ligne',fn:function(){S.sel=l.id;UI.sheet='lines';refreshUI()}}};
+  S.lines.forEach(function(l){
+    var h=lastLH(l),early=lineEarly(l),p=lineProfit(l),fill=h?h.fill:lineFill(l),ref=h?h.ref:0,nm=lineLabel(l),sg=sellGain(l);
+    // 1. déficit (en tenant compte du rôle de rabattement)
+    if(!early&&p<0){
+      var fv=feederValue(l),pt=linePartners(l);
+      if(fv>=-p&&pt.length)A.push({k:'u'+l.id,sev:0,cat:'useful',l:l,t:_t('{l} perd {m}/jour mais alimente le réseau',{l:nm,m:fmt(-p)}),
+        why:_t('{n} voyageurs en correspondance hier ont rapporté environ {v} aux autres lignes (surtout {p}). Sans elle, ces recettes disparaîtraient.',{n:pt.reduce(function(a,e){return a+e.n},0),v:fmt(fv),p:lineLabel(pt[0].l)}),
+        fix:tr('À garder. Pour réduire la perte, retire un véhicule seulement si elle reste peu remplie.'),act:go(l)});
+      else A.push({k:'d'+l.id,sev:fill<0.4?3:2,cat:'deficit',l:l,t:_t('{l} perd {m} par jour',{l:nm,m:fmt(-p)}),
+        why:_t('Hier : recettes {r}, salaires {w}, entretien {e}. Remplissage moyen {f} %.',{r:fmt(h?h.rev:0),w:fmt(l.wPrev),e:fmt(l.mPrev),f:Math.round(fill*100)}),
+        fix:sg&&fill<0.6?_t('Retirer un véhicule économise {w}/jour et rapporte {r} : la perte passerait à environ {n}/jour.',{w:fmt(sg.wage),r:fmt(sg.refund),n:sgn(p+sg.wage)}):tr('Relie-la à une ligne plus fréquentée ou à un quartier commercial pour attirer des voyageurs.'),
+        act:sg&&fill<0.6?{lab:_t('Retirer un véhicule · +{m}',{m:fmt(sg.refund)}),fn:function(){if(sellVehicle(l)){SFX.click();toast(tr('Véhicule retiré'),'good');save()}refreshUI()}}:go(l)});
+    }
+    // 2. surcharge
+    var wq=lineWait(l),cap=lineCap(l);
+    if(ref>=10||fill>0.85||wq>Math.max(30,cap*1.3)){
+      var best=null;MODES[l.mode].veh.filter(vtOk).forEach(function(k){var x=buySim(l,k);if(!best||x.dNet>best.dNet)best=x});
+      A.push({k:'o'+l.id,sev:ref>=30||wq>cap*1.3?3:2,cat:'over',l:l,t:_t('{l} est surchargée',{l:nm}),
+        why:_t('{r} voyageur{r#|s} refusé{r#|s} faute de place hier, {w} en attente maintenant, remplissage moyen {f} %.',{r:ref,w:wq,f:Math.round(fill*100)}),
+        fix:best&&best.dNet>0?_t('Ajoute un {v} ({c}) : environ +{p} voyageurs et {n}/jour, amorti en {d} jours.',{v:lcm(tr(VT[best.type].lab)),c:fmt(best.cost),p:best.gain,n:sgn(best.dNet),d:best.payback}):tr('Ajoute un véhicule : consulte le comparatif dans la fiche de la ligne.'),act:go(l)});
+    }
+    var worst=-1,wv=0;l.stops.forEach(function(s2){var w=waitAt(l,s2);if(w>wv){wv=w;worst=s2}});
+    // 3. véhicules surdimensionnés (articulés peu remplis)
+    var nArt=l.buses.filter(function(b){return b.type==='art'}).length;
+    if(!early&&nArt&&fill<0.4&&ref===0&&wv<=10){var d=Math.round((wageOf('art')-wageOf('std'))*upgFx(l).wage*wageF(l));
+      A.push({k:'b'+l.id,sev:1,cat:'big',l:l,t:_t('{l} : {n} bus articulé{n#|s} trop grand{n#|s}',{l:nm,n:nArt}),
+        why:_t('Remplissage moyen {f} % et aucun voyageur refusé : des bus standards suffiraient.',{f:Math.round(fill*100)}),
+        fix:_t('Remplacer un articulé par un bus standard économise {w}/jour de salaire (achat {c}, revente de l’articulé {r}).',{w:fmt(d),c:fmt(vcost('std')),r:fmt(VT.art.cost/2)}),act:go(l)})}
+    // 6. véhicule inutile
+    else if(!early&&sg&&fill<0.3&&ref===0&&p>=0&&wv<=10)A.push({k:'i'+l.id,sev:1,cat:'idle',l:l,t:_t('{l} : un véhicule de trop',{l:nm}),
+      why:_t('Remplissage moyen {f} %, aucun voyageur refusé hier avec {n} véhicules.',{f:Math.round(fill*100),n:l.buses.length}),
+      fix:_t('Le retirer économise {w}/jour et rapporte {r}.',{w:fmt(sg.wage),r:fmt(sg.refund)}),
+      act:{lab:_t('Retirer un véhicule · +{m}',{m:fmt(sg.refund)}),fn:function(){if(sellVehicle(l)){SFX.click();toast(tr('Véhicule retiré'),'good');save()}refreshUI()}}});
+    // 5. arrêt mal desservi : longue file pour cette ligne
+    if(wv>18&&!(ref>=10||fill>0.85))A.push({k:'s'+l.id+'_'+worst,sev:2,cat:'stop',l:l,node:worst,t:_t('{q} : {n} voyageurs attendent {l}',{q:nodes[worst].name,n:wv,l:nm}),
+      why:_t('Les voyageurs partent au bout de {s} s d’attente : chacun perdu fait baisser la satisfaction.',{s:CFG.patience}),
+      fix:_t('Un véhicule de plus sur {l} réduit l’attente à cet arrêt (environ {m}/jour de salaire).',{l:nm,m:fmt(wagesWith(l,MODES[l.mode].first)-wagesOf(l))}),act:go(l)});
+    // 7. amélioration : véhicules usés
+    var wn=wornN(l);if(wn)A.push({k:'w'+l.id,sev:2,cat:'improve',l:l,t:_t('{l} : {n} véhicule{n#|s} usé{n#|s}',{l:nm,n:wn}),
+      why:_t('Un véhicule usé roule 12 % moins vite et coûte {m}/jour de réparations.',{m:fmt(Math.round(wageOf(l.buses[0].type)*0.5))}),
+      fix:_t('Renouveler coûte {c} et supprime {m}/jour d’entretien.',{c:fmt(renewCost(l)),m:fmt(upkeepOf(l)-Math.round(l.stops.length*MODES[l.mode].stop*0.03))}),
+      act:{lab:_t('Renouveler · {m}',{m:fmt(renewCost(l))}),fn:function(){if(renewLine(l)){SFX.build();toast(tr('Véhicules renouvelés'),'good');save()}else err(_t('Il manque {m}',{m:fmt(Math.max(0,renewCost(l)-S.money))}));refreshUI()}}});
+  });
+  // 4. correspondances manquantes : deux lignes qui passent tout près sans arrêt commun
+  var R0=0.7*pxKm,done={};
+  for(var a=0;a<S.lines.length;a++)for(var b=a+1;b<S.lines.length;b++){
+    var la=S.lines[a],lb=S.lines[b];if(la.stops.some(function(x){return lb.stops.indexOf(x)>=0}))continue;
+    var bd=1e9,pa=-1,pb=-1;la.stops.forEach(function(x){lb.stops.forEach(function(y){var d=dist(nodes[x],nodes[y]);if(d<bd){bd=d;pa=x;pb=y}})});
+    if(bd<R0&&!done[pa+'_'+pb]){done[pa+'_'+pb]=1;var m=geoKm(pa,pb)*1000;
+      A.push({k:'x'+la.id+'_'+lb.id,sev:1,cat:'xfer',l:la,t:_t('{a} et {b} ne se croisent pas',{a:lineLabel(la),b:lineLabel(lb)}),
+        why:_t('{p} ({a}) et {q} ({b}) sont à {m} m : les voyageurs ne peuvent pas passer d’une ligne à l’autre.',{p:nodes[pa].name,a:lineLabel(la),q:nodes[pb].name,b:lineLabel(lb),m:Math.round(m/10)*10}),
+        fix:_t('Une ligne de bus courte {p} ⇄ {q} coûte {c} et ouvre tous les trajets entre les deux lignes (chaque arrêt desservi multiplie aussi la demande).',{p:nodes[pa].name,q:nodes[pb].name,c:fmt(lineCost('bus',2))}),act:null})}
+  }
+  // 5 bis. quartier ouvert non desservi à forte demande
+  var un=null;nodes.forEach(function(n,i){if(!n.served&&nodeOpen(i)&&(!un||n.rate>un.rate))un=n});
+  if(un&&S.day>=2){var ui=un.i,near=-1,nd=1e9;nodes.forEach(function(n,i){if(n.served){var d=dist(n,un);if(d<nd){nd=d;near=i}}});
+    var pot=Math.round(un.rate*CFG.dayLen);
+    A.push({k:'n'+ui,sev:1,cat:'stop',node:ui,t:_t('{q} n’est pas desservi',{q:un.name}),
+      why:_t('Environ {n} voyageurs par jour pourraient partir de {q} (plus encore avec une correspondance).',{n:pot,q:un.name}),
+      fix:near>=0?_t('Une ligne de bus {q} ⇄ {p} coûte {c}, soit environ {r}/jour de recettes potentielles.',{q:un.name,p:nodes[near].name,c:fmt(lineCost('bus',2)),r:fmt(pot*segFare('bus',ui,near))}):tr('Crée une ligne qui le dessert.'),
+      act:{lab:'Voir le quartier',fn:function(){UI.q=ui;UI.sheet='quartier';S.sel=null;centerOn(ui);refreshUI()}}});
+  }
+  return A.sort(function(x,y){return y.sev-x.sev});
+}
 // ---------- données pour l'interface ----------
 // lineStats(l) : rentabilité de la veille (recettes, salaires, bénéfice, passagers, remplissage moyen)
 function lineStats(l){
@@ -5401,6 +5489,26 @@ function upgradeUI(box,l){
     box.appendChild(c);
   });
 }
+// panneau Assistant : constats triés par gravité, explication, solution chiffrée, action
+var advC={t:-1,n:0};
+function advCount(){var now=performance.now();if(now-advC.t>1500){advC.t=now;advC.n=advisor().filter(function(a){return a.sev>=2}).length}return advC.n}
+var SEVL=[['Info','','info'],['Conseil','','bulb'],['Important','warn','alert'],['Urgent','bad','alert']];
+function assistSheet(box){
+  var A=advisor();
+  sheetHead(box,'Assistant',A.length?_t('{n} point{n#|s} à examiner',{n:A.length}):tr('Rien à signaler'),'bulb');
+  if(!S.lines.length){box.appendChild(el('p','note','Crée une première ligne : l’assistant analysera ensuite ton réseau chaque jour.'));return}
+  if(!A.length){box.appendChild(el('p','note','Ton réseau tourne bien : aucune ligne déficitaire, surchargée ou sous-utilisée.'));return}
+  A.forEach(function(a){
+    var c=el('div','adv s'+a.sev),hd=el('div','advh');var L=SEVL[a.sev];
+    hd.appendChild(pill(tr(L[0]),L[1],L[2]));hd.appendChild(el('span','advc',ADV_CAT[a.cat]));
+    if(a.l){var d=el('span','dot');d.style.background=a.l.color;hd.appendChild(d)}
+    c.appendChild(hd);c.appendChild(el('b','advt',a.t));c.appendChild(el('p','note',a.why));
+    var f=el('p','advf');f.appendChild(icEl('chevr'));f.appendChild(el('span','',a.fix));c.appendChild(f);
+    if(a.act){var b=mbtn(a.act.lab,'','sm',function(){SFX.click();a.act.fn()});c.appendChild(b)}
+    box.appendChild(c);
+  });
+  box.appendChild(el('p','note','Les montants sont estimés à partir des résultats d’hier et des règles du jeu.'));
+}
 function taxisPanel(box){
   var nT=S.taxis.length;
   sheetHead(box,'Taxis',_t('{a}/{b} en service',{a:nT,b:TAXI.max}),'taxi');
@@ -5465,6 +5573,7 @@ function renderSheet(){
   else if(v==='lines'){var l=S.sel&&lineById(S.sel);if(l)linePanel(sh,l);else{S.sel=null;linesSheet(sh)}}
   else if(v==='veh')vehiclesSheet(sh);
   else if(v==='fin')financesSheet(sh);
+  else if(v==='ast')assistSheet(sh);
   else if(v==='con')contractsSheet(sh);
   else if(v==='filter')filterSheet(sh);
   else if(v==='taxis')taxisPanel(sh);
@@ -5480,6 +5589,7 @@ function sheetSig(){
     return v+l.id+l.buses.length+'w'+lineWait(l)+(l.lh?l.lh.length:0)+(UI.upg===l.id?'u'+upgList(l).map(function(u){return (u.owned||u.done||u.bought?1:0)+(S.money>=(u.cost!==undefined?u.cost:u.price)?'y':'n')}).join(''):'')+S.day+f(VT.std.cost)+f(VT.art.cost)+f(VT.tram.cost)+f(VT.metro.cost)+f(VT.train.cost)+Math.floor((l.rev||0)/20)+l.stops.map(function(s){return nodes[s].q.length>18?1:0}).join('')}
   if(v==='taxis')return v+S.taxis.length+f(TAXI.cost)+S.taxiTrips;
   if(v==='veh')return v+S.lines.length+S.taxis.length+S.lines.reduce(function(a,l){return a+l.buses.length},0)+(UI.vtab||'')+Math.floor(S.money/500);
+  if(v==='ast')return v+S.day+advisor().map(function(a){return a.k+a.t}).join('|');
   if(v==='fin')return v+S.day+S.hist.length+Math.floor(S.dayRev/200)+S.lines.length;
   if(v==='con'){var zl=zonesRaw();return v+(zl?zl.map(function(z){return (z.open?1:0)+':'+Math.round(pctOf(z.contract&&z.contract.pct))}).join(','):'')}
   if(v==='filter')return v;
@@ -5772,12 +5882,12 @@ function bindUI(){
   $('#zin').onclick=function(){userMoved();zoomAt(cw/2,ch/2,1.3);SFX.click()};
   $('#zout').onclick=function(){userMoved();zoomAt(cw/2,ch/2,0.77);SFX.click()};
   $('#rz').appendChild(icEl('compass'));$('#rz').onclick=function(){UI.vt=null;UI.fit=false;resetView();UI.moved=false;autoFit();SFX.click()};
-  [['#gear','gear'],['#mPlus','plus'],['#bPot','target'],['#bFil','filter'],['#bObj','checklist'],['#bCon','contract'],['#bLines','route'],['#bVeh','bus'],['#bFin','dollar'],['#zonesP','lock']].forEach(function(x){var e=$(x[0]);if(e)e.appendChild(icEl(x[1]))});
+  [['#gear','gear'],['#mPlus','plus'],['#bPot','target'],['#bFil','filter'],['#bObj','checklist'],['#bCon','contract'],['#bLines','route'],['#bVeh','bus'],['#bFin','dollar'],['#bAst','bulb'],['#zonesP','lock']].forEach(function(x){var e=$(x[0]);if(e)e.appendChild(icEl(x[1]))});
   $('#gear').onclick=function(){SFX.click();openMenu()};
   $('#mPlus').onclick=function(){SFX.click();openTab('fin')};$('#zonesP').onclick=function(){SFX.click();openTab('con')};
   $('#bPot').onclick=function(){toggleCard('pot')};$('#bObj').onclick=function(){toggleCard('obj')};
   $('#bFil').onclick=function(){SFX.click();openTab('filter')};
-  ['con','lines','veh','fin'].forEach(function(id){$('#b'+id.charAt(0).toUpperCase()+id.slice(1)).onclick=function(){SFX.click();openTab(id)}});
+  ['con','lines','veh','fin','ast'].forEach(function(id){$('#b'+id.charAt(0).toUpperCase()+id.slice(1)).onclick=function(){SFX.click();openTab(id)}});
   var sb=document.querySelectorAll('#speed button');
   if(!sb.length)return;
   sb[0].appendChild(icEl('pause'));sb[1].appendChild(icEl('play'));sb[2].appendChild(icEl('ff'));
@@ -5897,9 +6007,9 @@ function updateSpeedUI(){
 // ---------- boutons flottants & cartes ----------
 function updateFloat(){
   var cur=S.build?'lines':(UI.sheet==='quartier'?null:(UI.sheet==='build'?'lines':UI.sheet)),side=isSide();if(side&&!cur)cur='lines';
-  ['con','lines','veh','fin'].forEach(function(id){
+  ['con','lines','veh','fin','ast'].forEach(function(id){
     var b=$('#b'+id.charAt(0).toUpperCase()+id.slice(1));if(!b||!b.classList)return;b.classList.toggle('on',cur===id);b.setAttribute('aria-pressed',cur===id?'true':'false');
-    var n=id==='con'?((zonesRaw()||[]).filter(function(z){return !z.open}).length):id==='lines'?S.lines.length:id==='veh'?S.lines.reduce(function(a,l){return a+l.buses.length},0)+S.taxis.length:0,bd=b.querySelector('.bd');
+    var n=id==='con'?((zonesRaw()||[]).filter(function(z){return !z.open}).length):id==='lines'?S.lines.length:id==='veh'?S.lines.reduce(function(a,l){return a+l.buses.length},0)+S.taxis.length:id==='ast'?advCount():0,bd=b.querySelector('.bd');
     if(n){if(!bd){bd=el('span','bd');b.appendChild(bd)}bd.textContent=String(n)}else if(bd)bd.remove();
   });
   var f=$('#bFil');if(f&&f.classList){f.classList.toggle('on',cur==='filter');var hid=UI.flt&&Object.keys(UI.flt).some(function(k){return UI.flt[k]===false});f.classList.toggle('hot',!!hid)}

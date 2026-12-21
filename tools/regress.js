@@ -410,5 +410,24 @@ test('simulateur d\u2019achat : chiffres issus du jeu',()=>{
   const f=h.fleetNow(l);ok(f.veh===l.buses.length&&f.cap>0,'flotte actuelle');
 });
 
+test('assistant d\u2019exploitation',()=>{
+  const h=fresh('lyon',{},45);run(h,190);
+  const A=h.advisor();ok(Array.isArray(A)&&A.length>0,'constats produits ('+A.length+')');
+  A.forEach(a=>{ok(a.sev>=0&&a.sev<=3&&typeof a.t==='string'&&a.why&&a.fix,'constat complet '+a.k)});
+  for(let i=1;i<A.length;i++)ok(A[i-1].sev>=A[i].sev,'tri par gravité');
+  const ks={};A.forEach(a=>{ok(!ks[a.k],'clé unique '+a.k);ks[a.k]=1});
+  // pas de contradiction : une ligne n'est jamais à la fois surchargée et « véhicule de trop »
+  h.S.lines.forEach(l=>{const c=A.filter(a=>a.l===l).map(a=>a.cat);ok(!(c.indexOf('over')>=0&&c.indexOf('idle')>=0),'pas de contradiction '+l.id)});
+  // ligne déficitaire forcée : constat chiffré
+  const l=h.S.lines[0];l.revPrev=10;l.wPrev=900;l.mPrev=50;l.lh[l.lh.length-1].xo={};l.lh[l.lh.length-1].xi={};
+  const d=h.advisor().find(a=>a.k==='d'+l.id);ok(d&&d.t.indexOf('940')>=0,'déficit chiffré');
+  // même ligne mais grosse rabatteuse : « déficitaire mais utile »
+  const o=h.S.lines[1];l.lh[l.lh.length-1].xo={[o.id]:400};
+  const u=h.advisor().find(a=>a.k==='u'+l.id);ok(!!u,'ligne déficitaire utile au réseau reconnue');
+  ok(h.feederValue(l)>0&&h.linePartners(l)[0].l===o,'partenaire principal');
+  // vide
+  const e=fresh('lille',{empty:true},46);ok(e.advisor().length===0,'aucun constat sans ligne');
+});
+
 console.log('\n'+passes+' vérifications réussies, '+fails+' échec(s)');
 process.exit(fails?1:0);
