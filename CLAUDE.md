@@ -6,6 +6,7 @@ Jeu de gestion de transports en commun, navigateur, mobile d'abord, interface en
 - Réponds en français à Alex (le propriétaire). Tout reste original : ne copie ni le nom, ni les illustrations, ni les textes de « City Transport Manager » (référence d'inspiration seulement).
 - Monnaie unique : l'euro. Pas d'étoiles ni d'arbre de recherche. Progression par ZONES de ville débloquées par des CONTRATS municipaux.
 - Pas de réseau à l'exécution (le jeu est publié comme artefact avec CSP strict) : pas de fetch, pas d'alert/confirm/prompt, localStorage seulement dans try/catch.
+- Publication : Alex autorise à mettre en ligne SANS lui demander après chaque changement terminé et testé : push de `dev`, mise à jour de GitHub Pages (`node tools/pages.js /home/user/urbanis-pages`, commit + push de `gh-pages`) et de l'artefact claude.ai.
 - Si des données OpenStreetMap sont intégrées un jour (≤ ~450 ko par ville), ajouter la mention « © contributeurs OpenStreetMap (ODbL) » dans les Crédits.
 
 ## Structure
