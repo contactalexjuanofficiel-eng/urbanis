@@ -617,7 +617,7 @@ function arrive(b,l){
     if(window.FX_ON!==false)fxPop(nodes[n].x,nodes[n].y,f);
     p.si++;
     if(p.si>=p.segs.length){S.served++;S.dayPax++;if(p.segs.length>1)S.xfers++;satGood(fx.sat)}
-    else{p.t=0;if(fixPax(p,n))nodes[n].q.push(p)}
+    else{p.t=0;var nx=p.segs[p.si]&&p.segs[p.si].line,nl=nx&&nx!==l.id?lineById(nx):null;if(nl){lineInit(l);lineInit(nl);l.xo[nx]=(l.xo[nx]|0)+1;nl.xi[l.id]=(nl.xi[l.id]|0)+1}if(fixPax(p,n))nodes[n].q.push(p)}
   });
   b.load=keep;
   if(b.dir>0){if(b.k+1<l.legs.length)b.k++;else b.dir=-1}else{if(b.k-1>=0)b.k--;else b.dir=1}
@@ -626,7 +626,8 @@ function arrive(b,l){
   nodes[n].q.forEach(function(p){
     if(p.taxi||!p.segs){rest.push(p);return}
     var sg=p.segs[p.si];
-    if(sg&&b.load.length<capOf(l,b)&&sg.line===l.id&&sg.from===n&&ahead.indexOf(sg.to)>=0)b.load.push(p);else rest.push(p);
+    if(sg&&sg.line===l.id&&sg.from===n&&ahead.indexOf(sg.to)>=0){if(b.load.length<capOf(l,b)){b.load.push(p);return}if(p.rf!==p.si+1){p.rf=p.si+1;l.dRef=(l.dRef|0)+1}}
+    rest.push(p);
   });
   nodes[n].q=rest;
 }
@@ -739,8 +740,25 @@ function coverage(){
   });
   return{pct:tot?Math.round(1000*cov/tot)/10:0,byNode:by};
 }
+// clôture la journée d'une ligne : les montants réellement payés sont figés (un achat le lendemain ne change plus le bilan de la veille)
+var LH_MAX=7;
+function lineInit(l){if(!Array.isArray(l.lh))l.lh=[];if(!l.xo||typeof l.xo!=='object')l.xo={};if(!l.xi||typeof l.xi!=='object')l.xi={};if(!(l.dRef>=0))l.dRef=0;if(!(l.fS>=0))l.fS=0;if(!(l.fN>=0))l.fN=0;if(l.wPrev===undefined)l.wPrev=null;if(l.mPrev===undefined)l.mPrev=null;return l}
+function closeLineDay(l,lw,lm){
+  lineInit(l);
+  var rv=Math.round(l.rev||0);
+  l.lh.push({d:S.day,rev:rv,wage:lw,maint:lm,net:rv-lw-lm,pax:l.dayPax|0,fill:l.fN?Math.round(l.fS/l.fN*1000)/1000:0,ref:l.dRef|0,xo:l.xo,xi:l.xi,veh:l.buses.length});
+  if(l.lh.length>LH_MAX)l.lh.splice(0,l.lh.length-LH_MAX);
+  l.revPrev=l.rev;l.rev=0;l.paxPrev=l.dayPax|0;l.dayPax=0;l.wPrev=lw;l.mPrev=lm;l.dRef=0;l.xo={};l.xi={};l.fS=0;l.fN=0;
+}
+// échantillonne le remplissage des véhicules (moyenne de la journée)
+function sampleFill(){S.lines.forEach(function(l){var c=0,ld=0;l.buses.forEach(function(b){c+=capOf(l,b);ld+=b.load.length});if(c){l.fS=(l.fS||0)+ld/c;l.fN=(l.fN||0)+1}})}
+// voyageurs qui attendent réellement cette ligne (une correspondance n'est comptée que sur la ligne attendue)
+function waitAt(l,s){var q=nodes[s].q,c=0;for(var i=0;i<q.length;i++){var p=q[i];if(!p.taxi&&p.segs){var sg=p.segs[p.si];if(sg&&sg.line===l.id&&sg.from===s)c++}}return c}
+function lineWait(l){var w=0;l.stops.forEach(function(s){w+=waitAt(l,s)});return w}
+function lineCap(l){var c=0;l.buses.forEach(function(b){c+=capOf(l,b)});return c}
+function lineEarly(l){return l.wPrev===null||l.wPrev===undefined}
 function endDay(){
-  var w=0,by={},k,mt=0,newWorn=[];S.lines.forEach(function(l){w+=wagesOf(l);mt+=upkeepOf(l);var w0=wornN(l);l.buses.forEach(function(b){b.age=(b.age||0)+1});if(wornN(l)>w0)newWorn.push(l);l.revPrev=l.rev;l.rev=0;l.paxPrev=l.dayPax|0;l.dayPax=0});
+  var w=0,by={},k,mt=0,newWorn=[];S.lines.forEach(function(l){var lw=wagesOf(l),lm=upkeepOf(l);w+=lw;mt+=lm;closeLineDay(l,lw,lm);var w0=wornN(l);l.buses.forEach(function(b){b.age=(b.age||0)+1});if(wornN(l)>w0)newWorn.push(l)});
   w+=S.taxis.length*taxiWage();
   S.money-=w+mt;S.lastRev=S.dayRev;S.lastWage=w;S.lastMaint=mt;
   var sub=Math.round(S.dayRev*subPct()),intr=0,rep=0;S.money+=sub;
@@ -786,7 +804,7 @@ function stepOnce(dt){
   if(S.time>=S.nextEvent&&S.day>=3&&!window.__NE){if(S.evt)S.nextEvent=S.evt.until+1;else startEvent()}
   if(S.evt)tickEvent(dt);
   S.peak=peakMult();
-  if((S.ctick+=dt)>=TRAF.every){S.ctick=0;updateTraffic()}
+  if((S.ctick+=dt)>=TRAF.every){S.ctick=0;updateTraffic();sampleFill()}
   var pf=Math.pow(1/S.price,1.4)*S.peak*(0.8+0.4*S.sat),hasTaxi=S.taxis.length>0;
   nodes.forEach(function(n){
     if(!(n.acc>=0))n.acc=0;
@@ -994,7 +1012,7 @@ function setSandbox(on){if(!S)return;S.sandbox=!!on;if(on){openAll();S.over=fals
 // ---------- actions du joueur (API sans DOM : utilisable par l'UI, les bots et les tests) ----------
 function lineCost(mode,n){return n*MODES[mode].stop+vcost(MODES[mode].first)}
 function newLine(mode,stops,color){
-  return{id:++S.lineSeq,mode:mode,color:color||usedColor(),stops:stops.slice(),legs:[],buses:[],rev:0,revPrev:0,pax:0,dayPax:0,paxPrev:0,upg:{}};
+  return{id:++S.lineSeq,mode:mode,color:color||usedColor(),stops:stops.slice(),legs:[],buses:[],rev:0,revPrev:0,pax:0,dayPax:0,paxPrev:0,upg:{},wPrev:null,mPrev:null,lh:[],dRef:0,xo:{},xi:{},fS:0,fN:0};
 }
 // vérifie sans rien modifier : {ok:true,cost} ou {ok:false,err} (err : mode, locked, stops, zone, rail, max, depot, money)
 function lineCheck(mode,stops){
@@ -1055,9 +1073,9 @@ function sellTaxi(){
 // ---------- données pour l'interface ----------
 // lineStats(l) : rentabilité de la veille (recettes, salaires, bénéfice, passagers, remplissage moyen)
 function lineStats(l){
-  var w=wagesOf(l),cap=0,ld=0;
+  var cap=0,ld=0,e=lineEarly(l),w=e?0:l.wPrev,m=e?0:l.mPrev,r=Math.round(l.revPrev||0);
   l.buses.forEach(function(b){cap+=capOf(l,b);ld+=b.load.length});
-  return{rev:Math.round(l.revPrev),wage:w,net:Math.round(l.revPrev-w),pax:l.paxPrev|0,veh:l.buses.length,fill:cap?ld/cap:0,today:Math.round(l.rev)};
+  return{rev:r,wage:w,maint:m,net:e?0:r-w-m,early:e,wageNow:wagesOf(l),maintNow:upkeepOf(l),pax:l.paxPrev|0,veh:l.buses.length,fill:cap?ld/cap:0,today:Math.round(l.rev||0),wait:lineWait(l)};
 }
 // topDest(i,k) : les k destinations les plus demandées au départ du quartier i [{node,name,n}]
 function topDest(i,k){
@@ -1972,7 +1990,7 @@ function lineCode(l){return (MCODE[l.mode]||'')+lineNo(l)}
 function lineLabel(l){return tr(MODES[l.mode].name)+' '+lineNo(l)}
 var MODE_ORDER=['bus','tram','metro','train'];
 var NETN={bus:'Réseau de bus',tram:'Réseau de tram',metro:'Réseau de métro',train:'Réseau ferré'};
-function lineProfit(l){return (l.revPrev||0)-wagesOf(l)-upkeepOf(l)}
+function lineProfit(l){return lineEarly(l)?0:Math.round(l.revPrev||0)-l.wPrev-l.mPrev}
 function mbtn(label,icn,cls,fn,aria){
   var b=el('button','btn '+(cls||''));b.type='button';
   if(icn)b.appendChild(icEl(icn));
@@ -2218,10 +2236,10 @@ function alertsList(){
   var A=[];if(!S||S.over||S.won)return A;
   S.lines.forEach(function(l){
     var go=function(){S.sel=l.id;UI.sheet='lines';refreshUI()},q=0,cap=0;
-    l.stops.forEach(function(s){q+=nodes[s].q.length});l.buses.forEach(function(b){cap+=VT[b.type].cap});
+    q=lineWait(l);cap=lineCap(l);
     if(q>Math.max(30,cap*1.3))A.push({k:'s'+l.id,p:3,ic:'users',l:l,t:_t('{l} saturée : {n} voyageurs attendent',{l:lineLabel(l),n:q}),go:go});
     else if(wornN(l))A.push({k:'w'+l.id,p:2,ic:'gear',l:l,t:_t('{l} : {n} véhicule{n#|s} usé{n#|s} à renouveler',{l:lineLabel(l),n:wornN(l)}),go:go});
-    else if(S.day>2&&l.revPrev>0&&lineProfit(l)<0)A.push({k:'p'+l.id,p:1,ic:'alert',l:l,t:_t('{l} perd {m} par jour',{l:lineLabel(l),m:fmt(-lineProfit(l))}),go:go});
+    else if(S.day>2&&!lineEarly(l)&&l.revPrev>0&&lineProfit(l)<0)A.push({k:'p'+l.id,p:1,ic:'alert',l:l,t:_t('{l} perd {m} par jour',{l:lineLabel(l),m:fmt(-lineProfit(l))}),go:go});
   });
   if(!A.length&&S.day>=3&&S.lines.length){
     var best=null;nodes.forEach(function(n,i){if(!n.served&&nodeOpen(i)&&(!best||n.rate*(n.mult||1)>best.rate*(best.mult||1)))best=n});
@@ -2353,7 +2371,7 @@ function linesPanel(box){
     var r=el('button','lrow');r.type='button';r.style.setProperty('--lc',l.color);
     r.appendChild(mtile(l.mode,36));
     var t=el('div','lt');t.appendChild(el('b','',lineLabel(l)));t.appendChild(el('small','',nodes[l.stops[0]].name+' ⇄ '+nodes[l.stops[l.stops.length-1]].name+' · '+_t('{n} arrêts',{n:l.stops.length})));r.appendChild(t);
-    var p=lineProfit(l),early=!l.revPrev&&S.day<=1,rt=el('div','rt');rt.appendChild(el('b',early?'':p>=0?'pos':'neg',early?'— /j':sgn(p)+'/j'));rt.appendChild(document.createTextNode(_t('{n} véhicule{n#|s}',{n:l.buses.length})));r.appendChild(rt);
+    var p=lineProfit(l),early=lineEarly(l),rt=el('div','rt');rt.appendChild(el('b',early?'':p>=0?'pos':'neg',early?'— /j':sgn(p)+'/j'));rt.appendChild(document.createTextNode(_t('{n} véhicule{n#|s}',{n:l.buses.length})));r.appendChild(rt);
     r.onclick=function(){SFX.click();S.sel=l.id;refreshUI()};
     box.appendChild(r);
   });
@@ -2364,7 +2382,7 @@ function linePanel(box,l){
   var h=el('div','sh');h.appendChild(back);h.appendChild(mtile(l.mode,36));
   var t=el('div');var tt=el('h2','',lineLabel(l));var dt=el('span','dot');dt.style.background=l.color;dt.style.marginLeft='8px';tt.appendChild(dt);t.appendChild(tt);
   t.appendChild(el('div','sub',nodes[l.stops[0]].name+' ⇄ '+nodes[l.stops[l.stops.length-1]].name));h.appendChild(t);var cx=el('button','bigx');cx.type='button';cx.setAttribute('aria-label',tr('Fermer'));cx.style.marginLeft='auto';cx.appendChild(icEl('close'));cx.onclick=function(){SFX.click();closeSheet()};h.appendChild(cx);box.appendChild(h);
-  var p=lineProfit(l),wg=wagesOf(l),early=!l.revPrev&&S.day<=1;
+  var p=lineProfit(l),wg=wagesOf(l),early=lineEarly(l);
   var g=el('div','grid3');
   [['Véhicules',String(l.buses.length)],['Recettes hier',fmt(l.revPrev||0)],['Bénéfice/j',early?'—':sgn(p)]].forEach(function(r,i){var d=el('div');d.appendChild(el('small','',r[0]));d.appendChild(el('b',i===2&&!early?(p>=0?'pos':'neg'):'',r[1]));g.appendChild(d)});
   box.appendChild(g);
@@ -2372,7 +2390,7 @@ function linePanel(box,l){
   var row=el('div','row wrap');row.style.marginBottom='8px';row.appendChild(badge);row.appendChild(pill(_t('Salaires {m}/jour',{m:fmt(wg)})));row.appendChild(pill(_t('Entretien {m}/jour',{m:fmt(upkeepOf(l))})));row.appendChild(pill(_t('Aujourd\u2019hui {m}',{m:sgn(l.rev||0)})));row.appendChild(pill(_t('{n} passagers',{n:nfmt(l.pax)}),'',null));box.appendChild(row);
   box.appendChild(el('div','sect','Arrêts · passagers en attente'));
   var sg=el('div','stops'),hot=0;
-  l.stops.forEach(function(s,i){var n=nodes[s],sp=el('span','stp'+(n.q.length>18?' hot':''));if(n.q.length>18)hot++;sp.textContent=(i+1)+'. '+n.name+(n.q.length?' · '+n.q.length:'');sg.appendChild(sp)});
+  l.stops.forEach(function(s,i){var n=nodes[s],wq=waitAt(l,s),sp=el('span','stp'+(wq>18?' hot':''));if(wq>18)hot++;sp.textContent=(i+1)+'. '+n.name+(wq?' · '+wq:'');sg.appendChild(sp)});
   box.appendChild(sg);
   var adv=hot&&p>=0?'Files longues : ajoute un véhicule pour désengorger la ligne.':(!early&&p<0&&l.buses.length>1)?'La ligne perd de l\u2019argent : retire un véhicule ou relie-la à d\u2019autres lignes.':(!early&&p<0)?'Relie cette ligne à d\u2019autres pour attirer plus de voyageurs.':'';
   if(adv){var a=el('div','note',adv);a.style.marginTop='0';a.style.marginBottom='8px';box.appendChild(a)}
@@ -2506,7 +2524,7 @@ function sheetSig(){
   if(v==='buildp'){var b=S.build;return v+b.stops.length+f(buildCost())}
   if(v==='build')return v+MODE_ORDER.map(function(m){return f(MODES[m].stop*2+firstCost(m))}).join('')+S.lines.length;
   if(v==='lines'){var l=S.sel&&lineById(S.sel);if(!l)return v+(UI.lt||'')+S.day+S.lines.map(function(x){return x.buses.length+':'+Math.round(lineProfit(x)/10)+':'+Math.round(lineFill(x)*20)}).join(',')+(UI.lt==='stops'?nodes.map(function(n){return n.q.length>>1}).join(''):'');
-    return v+l.id+l.buses.length+(UI.upg===l.id?'u'+upgList(l).map(function(u){return (u.owned||u.done||u.bought?1:0)+(S.money>=(u.cost!==undefined?u.cost:u.price)?'y':'n')}).join(''):'')+S.day+f(VT.std.cost)+f(VT.art.cost)+f(VT.tram.cost)+f(VT.metro.cost)+f(VT.train.cost)+Math.floor((l.rev||0)/20)+l.stops.map(function(s){return nodes[s].q.length>18?1:0}).join('')}
+    return v+l.id+l.buses.length+'w'+lineWait(l)+(l.lh?l.lh.length:0)+(UI.upg===l.id?'u'+upgList(l).map(function(u){return (u.owned||u.done||u.bought?1:0)+(S.money>=(u.cost!==undefined?u.cost:u.price)?'y':'n')}).join(''):'')+S.day+f(VT.std.cost)+f(VT.art.cost)+f(VT.tram.cost)+f(VT.metro.cost)+f(VT.train.cost)+Math.floor((l.rev||0)/20)+l.stops.map(function(s){return nodes[s].q.length>18?1:0}).join('')}
   if(v==='taxis')return v+S.taxis.length+f(TAXI.cost)+S.taxiTrips;
   if(v==='veh')return v+S.lines.length+S.taxis.length+S.lines.reduce(function(a,l){return a+l.buses.length},0)+(UI.vtab||'')+Math.floor(S.money/500);
   if(v==='fin')return v+S.day+S.hist.length+Math.floor(S.dayRev/200)+S.lines.length;
@@ -2856,15 +2874,15 @@ function faceOf(v){return v>=65?['smile','']:v>=40?['meh','mid']:['sad','low']}
 function faceEl(v,cls){var f=faceOf(v),s=el('span',(cls||'fc')+(f[1]?' '+f[1]:''));s.appendChild(icEl(f[0]));return s}
 function gmClock(){var m=Math.floor(dayPhase()*1440)%1440;return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2)}
 function lblEl(l,cls){var s=el('span','lbl'+(cls?' '+cls:''),lineLabel(l));s.style.background=l.color;s.style.textShadow='0 1px 1px rgba(0,0,0,.35)';return s}
-function lineFill(l){var t=0,c=0;l.buses.forEach(function(b){t+=b.load.length;c+=VT[b.type].cap});return c?t/c:0}
+function lineFill(l){var t=0,c=0;l.buses.forEach(function(b){t+=b.load.length;c+=capOf(l,b)});return c?t/c:0}
 function stopSat(n){return Math.round(Math.max(0,Math.min(1,1-n.q.length/30))*100)}
-function lineSatV(l){var w=0;l.stops.forEach(function(s){w+=nodes[s].q.length});return Math.round(Math.max(0,Math.min(1,1-w/l.stops.length/30))*100)}
+function lineSatV(l){var w=lineWait(l);return Math.round(Math.max(0,Math.min(1,1-w/l.stops.length/30))*100)}
 function lineFreq(l){
   var len=0;l.legs.forEach(function(g){len+=g.len});var sp=MODES[l.mode].speed*pxKm||1;
   var T=2*len/sp+2*l.stops.length*MODES[l.mode].dwell,iv=T/Math.max(1,l.buses.length);
   return Math.max(1,Math.round(iv*1440/CFG.dayLen));
 }
-function lineBad(l){var early=!l.revPrev&&S.day<=1;return(!early&&lineProfit(l)<0)||lineFill(l)>0.92||lineSatV(l)<40}
+function lineBad(l){var early=lineEarly(l);return(!early&&lineProfit(l)<0)||lineFill(l)>0.92||lineSatV(l)<40}
 function servedNode(n){return S.lines.some(function(l){return l.stops.indexOf(n.i)>=0})}
 function stopLines(n){return S.lines.filter(function(l){return l.stops.indexOf(n.i)>=0})}
 function centerOn(i){
@@ -3024,7 +3042,7 @@ function renderObj(){
 function lineCard(l){
   var b=el('button','lc');b.type='button';
   var r1=el('div','r1');r1.appendChild(lblEl(l));r1.appendChild(faceEl(lineSatV(l)));
-  var early=!l.revPrev&&S.day<=1,p=lineProfit(l);r1.appendChild(el('span','amt '+(early?'':p>=0?'pos2':'neg2'),early?'—':sgn(p)));b.appendChild(r1);
+  var early=lineEarly(l),p=lineProfit(l);r1.appendChild(el('span','amt '+(early?'':p>=0?'pos2':'neg2'),early?'—':sgn(p)));b.appendChild(r1);
   var r2=el('div','r2'),v=el('span');v.appendChild(icEl(MODES[l.mode].veh.length&&l.mode==='bus'?'bus':l.mode));v.appendChild(document.createTextNode(String(l.buses.length)));r2.appendChild(v);
   var f=el('span');f.appendChild(icEl('clock'));f.appendChild(document.createTextNode(_t('toutes les {n} min',{n:lineFreq(l)})));r2.appendChild(f);
   r2.appendChild(el('span','',l.hours||'24 h / 24'));b.appendChild(r2);
@@ -3426,11 +3444,13 @@ function loadProg(){
 function save(){
   try{
     if(!S||S.over)return;
-    localStorage.setItem(KEY,JSON.stringify({v:5,m:S.money,t:S.time,d:S.day,s:S.sat,sv:S.served,ls:S.lost,pr:S.price,seq:S.lineSeq,done:S.done,ne:S.nextEvent,lr:S.lastRev,lw:S.lastWage,dr:S.dayRev,won:S.won,tx:S.taxis.length,tr:S.taxiRev,tt:S.taxiTrips,nr:S.noRoute,hist:S.hist.slice(-60),zo:Object.keys(S.zopen).filter(function(k){return S.zopen[k]}).map(Number),cd:S.cdone,cbs:S.cb,sk:S.streak,zn:S.zeroN,net:S.net,dp:S.depots,ln:Math.round(S.loan),msd:Object.keys(S.ms),km:S.km,sb:S.sandbox?1:0,sbi:S.sbInit?1:0,xf:S.xfers,en:S.evn,evt:S.evt,evts:S.evts.slice(-20),
+    localStorage.setItem(KEY,JSON.stringify({v:6,dpx:S.dayPax|0,dl:S.dayLost|0,drb:S.dayRevBy,lm:S.lastMaint|0,m:S.money,t:S.time,d:S.day,s:S.sat,sv:S.served,ls:S.lost,pr:S.price,seq:S.lineSeq,done:S.done,ne:S.nextEvent,lr:S.lastRev,lw:S.lastWage,dr:S.dayRev,won:S.won,tx:S.taxis.length,tr:S.taxiRev,tt:S.taxiTrips,nr:S.noRoute,hist:S.hist.slice(-60),zo:Object.keys(S.zopen).filter(function(k){return S.zopen[k]}).map(Number),cd:S.cdone,cbs:S.cb,sk:S.streak,zn:S.zeroN,net:S.net,dp:S.depots,ln:Math.round(S.loan),msd:Object.keys(S.ms),km:S.km,sb:S.sandbox?1:0,sbi:S.sbInit?1:0,xf:S.xfers,en:S.evn,evt:S.evt,evts:S.evts.slice(-20),
       rates:nodes.map(function(n){return n.rate}),
-      lines:S.lines.map(function(l){return{id:l.id,md:l.mode,c:l.color,st:l.stops,b:l.buses.map(function(b){return b.type}),a:l.buses.map(function(b){return b.age|0}),rp:l.revPrev,px:l.pax,pp:l.paxPrev|0,u:Object.keys(l.upg||{}).filter(function(k){return l.upg[k]})}})}));
+      lines:S.lines.map(function(l){return{id:l.id,md:l.mode,c:l.color,st:l.stops,b:l.buses.map(function(b){return b.type}),a:l.buses.map(function(b){return b.age|0}),rp:l.revPrev,px:l.pax,pp:l.paxPrev|0,r:Math.round((l.rev||0)*100)/100,dp:l.dayPax|0,wp:l.wPrev,mp:l.mPrev,lh:l.lh||[],fs:l.fS||0,fn:l.fN||0,rf:l.dRef|0,xo:l.xo||{},xi:l.xi||{},u:Object.keys(l.upg||{}).filter(function(k){return l.upg[k]})}})}));
   }catch(e){}
 }
+function loadXM(o){var r={};if(o&&typeof o==='object')Object.keys(o).slice(0,20).forEach(function(k){var id=Math.floor(+k);if(id>0)r[id]=Math.floor(num(o[k],0,0,1e9))});return r}
+function loadLH(a){var r=[];if(Array.isArray(a))a.slice(-LH_MAX).forEach(function(h){if(h&&typeof h==='object'&&isFinite(h.d)){var rv=Math.round(num(h.rev,0,0,1e9)),w=Math.round(num(h.wage,0,0,1e9)),m=Math.round(num(h.maint,0,0,1e9));r.push({d:Math.floor(num(h.d,1,1,9999)),rev:rv,wage:w,maint:m,net:rv-w-m,pax:Math.floor(num(h.pax,0,0,1e9)),fill:num(h.fill,0,0,1),ref:Math.floor(num(h.ref,0,0,1e9)),xo:loadXM(h.xo),xi:loadXM(h.xi),veh:Math.floor(num(h.veh,0,0,100))})}});return r}
 function num(x,def,lo,hi){x=+x;if(!isFinite(x))return def;if(lo!==undefined&&x<lo)return lo;if(hi!==undefined&&x>hi)return hi;return x}
 // load() lit les formats v4 et v5, valide tout (valeurs finies, lignes/arrêts/véhicules cohérents) et n'écrase l'état qu'une fois la lecture réussie.
 function load(){
@@ -3438,7 +3458,7 @@ function load(){
   try{
     var j=localStorage.getItem(KEY);if(!j)return false;
     var o=JSON.parse(j);
-    if(!o||typeof o!=='object'||(o.v!==4&&o.v!==5)||!Array.isArray(o.rates)||o.rates.length!==nodes.length||!Array.isArray(o.lines))return false;
+    if(!o||typeof o!=='object'||(o.v!==4&&o.v!==5&&o.v!==6)||!Array.isArray(o.rates)||o.rates.length!==nodes.length||!Array.isArray(o.lines))return false;
     var T=blank(),i,ids={},maxId=0;
     T.day=Math.floor(num(o.d,1,1,9999));
     T.time=(T.day-1)*CFG.dayLen+(((num(o.t,0,0,1e9)%CFG.dayLen)+CFG.dayLen)%CFG.dayLen);
@@ -3459,7 +3479,7 @@ function load(){
     T.loan=Math.floor(num(o.ln,0,0,loanMax()));
     if(Array.isArray(o.msd))o.msd.slice(0,100).forEach(function(k){if(MS.some(function(m){return m.id===k}))T.ms[k]=1});T.evn=Math.floor(num(o.en,0,0,1e9));T.sat=num(o.s,0.7,0,1);T.served=Math.floor(num(o.sv,0,0,1e9));T.lost=Math.floor(num(o.ls,0,0,1e9));
     T.price=num(o.pr,1,0.5,2);T.nextEvent=num(o.ne,T.time+100,0,1e9);T.lastRev=num(o.lr,0,0,1e9);T.lastWage=num(o.lw,0,0,1e9);T.dayRev=num(o.dr,0,0,1e9);
-    T.won=!!o.won;T.taxiRev=num(o.tr,0,0,1e9);T.taxiTrips=Math.floor(num(o.tt,0,0,1e9));T.noRoute=Math.floor(num(o.nr,0,0,1e9));
+    T.won=!!o.won;T.dayPax=Math.floor(num(o.dpx,0,0,1e9));T.dayLost=Math.floor(num(o.dl,0,0,1e9));T.lastMaint=Math.floor(num(o.lm,0,0,1e9));if(o.drb&&typeof o.drb==='object')for(var rk in T.dayRevBy)T.dayRevBy[rk]=num(o.drb[rk],0,0,1e9);T.taxiRev=num(o.tr,0,0,1e9);T.taxiTrips=Math.floor(num(o.tt,0,0,1e9));T.noRoute=Math.floor(num(o.nr,0,0,1e9));
     T.done={};if(o.done&&typeof o.done==='object')for(var k in o.done)if(o.done[k]&&MISSIONS.some(function(m){return m.id===k}))T.done[k]=1;
     if(Array.isArray(o.hist))T.hist=o.hist.filter(function(h){return h&&typeof h==='object'&&isFinite(h.d)&&isFinite(h.rev)}).slice(-60);
     o.lines.slice(0,CFG.maxLines).forEach(function(x){
@@ -3469,12 +3489,14 @@ function load(){
       var id=Math.floor(num(x.id,0,1,1e9));
       if(!ok||!id||ids[id])return;
       ids[id]=1;maxId=Math.max(maxId,id);
-      var l={id:id,mode:x.md,color:typeof x.c==='string'?x.c.slice(0,20):COLORS[0],stops:x.st.slice(),legs:[],buses:[],rev:0,revPrev:num(x.rp,0,0,1e9),pax:Math.floor(num(x.px,0,0,1e9)),dayPax:0,paxPrev:Math.floor(num(x.pp,0,0,1e9)),upg:{}};
+      var l={id:id,mode:x.md,color:typeof x.c==='string'?x.c.slice(0,20):COLORS[0],stops:x.st.slice(),legs:[],buses:[],revPrev:num(x.rp,0,0,1e9),pax:Math.floor(num(x.px,0,0,1e9)),dayPax:Math.floor(num(x.dp,0,0,1e9)),paxPrev:Math.floor(num(x.pp,0,0,1e9)),upg:{},rev:num(x.r,0,0,1e9),wPrev:x.wp==null?null:num(x.wp,0,0,1e9),mPrev:x.mp==null?null:num(x.mp,0,0,1e9),lh:loadLH(x.lh),dRef:Math.floor(num(x.rf,0,0,1e9)),xo:loadXM(x.xo),xi:loadXM(x.xi),fS:num(x.fs,0,0,1e9),fN:Math.floor(num(x.fn,0,0,1e9))};
       if(Array.isArray(x.u))x.u.forEach(function(k){if(typeof k==='string'&&UPG[x.md].some(function(d){return d[0]===k}))l.upg[k]=true});
       buildLegs(l);
       (Array.isArray(x.b)?x.b:[]).slice(0,40).forEach(function(t){addVeh(l,t)});
       if(Array.isArray(x.a))l.buses.forEach(function(b,i){b.age=Math.floor(num(x.a[i],0,0,999))});
       if(!l.buses.length)addVeh(l);
+      // anciennes sauvegardes : pas de bilan figé, on reconstitue celui de la veille avec la flotte chargée
+      if(l.wPrev===null&&(l.revPrev>0||T.day>1)){l.wPrev=wagesOf(l);l.mPrev=upkeepOf(l)}
       S.lines.push(l);
     });
     S.lineSeq=Math.max(Math.floor(num(o.seq,0,0,1e9)),maxId);
@@ -3547,5 +3569,5 @@ function boot(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.__TM_HOOK=function(){return{setLang:setLang,openHome:openHome,closeHome:closeHome,toggleCard:toggleCard,renderObj:renderObj,centerOn:centerOn,X:X,refreshUI:refreshUI,nodeScreen:nodeScreen,tap:tap,UI:UI,openMenu:openMenu,openTab:openTab,startTutorial:startTutorial,endTutorial:endTutorial,startBuild:startBuild,showWin:showWin,showLose:showLose,dayCard:dayCard,toast:toast,hideOverlay:hideOverlay,draw:draw,fxPop:fxPop,fxPing:fxPing,get view(){return view},get gfx(){return window.GFX},get S(){return S},get nodes(){return nodes},get edges(){return edges},startCity:startCity,step:step,buildLegs:buildLegs,netChanged:netChanged,addVeh:addVeh,addTaxi:addTaxi,get CITY(){return CITY},MODES:MODES,VT:VT,
   TAXI:TAXI,CFG:CFG,MISSIONS:MISSIONS,CITIES:CITIES,plan:plan,planFrom:planFrom,arrive:arrive,dropLine:dropLine,dispatchTaxis:dispatchTaxis,moveTaxi:moveTaxi,save:save,load:load,layout:layout,genCity:genCity,blank:blank,newGame:newGame,lineById:lineById,wagesOf:wagesOf,taxiWage:taxiWage,endDay:endDay,segsOk:segsOk,fixPax:fixPax,checkMissions:checkMissions,sanity:sanity,
-  buildLine:buildLine,routeGeom:routeGeom,routeGraph:routeGraph,nearV:nearV,dijkstra:dijkstra,baseMs:function(){return baseT},linkTargets:linkTargets,renewLine:renewLine,wornN:wornN,upkeepOf:upkeepOf,VLIFE:VLIFE,lineCheck:lineCheck,GOAL:GOAL,goalOk:goalOk,canPay:canPay,devAll:devAll,coverage:coverage,milestones:milestones,checkMilestones:checkMilestones,subPct:subPct,loanMax:loanMax,depCap:depCap,vcost:vcost,modeOk:modeOk,unlocked:unlocked,vtOk:vtOk,MS:MS,NETU:NETU,CT:CT,DEP:DEP,LOAN:LOAN,SUB:SUB,netLv:netLv,openAll:openAll,openCount:openCount,nodeOpen:nodeOpen,syncZones:syncZones,contracts:contracts,contractDefs:contractDefs,checkContracts:checkContracts,zonesList:zonesList,condValue:condValue,networkList:networkList,buyNetwork:buyNetwork,depBuild:depBuild,depCost:depCost,loanTake:loanTake,loanRepay:loanRepay,loanState:loanState,subsidy:subsidy,vehCount:vehCount,initX:initX,upgFx:upgFx,capOf:capOf,UPG:UPG,TRAF:TRAF,updateTraffic:updateTraffic,startEvent:startEvent,evtOn:evtOn,edgeKey:edgeKey,checkAch:checkAch,unlockAch:unlockAch,setSandbox:setSandbox,ACH:ACH,EVK:EVK,loadEvents:loadEvents,buyVehicle:buyVehicle,sellVehicle:sellVehicle,removeLine:removeLine,buyTaxi:buyTaxi,sellTaxi:sellTaxi,lineCost:lineCost,lineStats:lineStats,topDest:topDest,cityStats:cityStats,peakMult:peakMult,dayPhase:dayPhase,pxKm:function(){return pxKm},get KEY(){return KEY},get PROG(){return PROG},loadProg:loadProg,win:win,lose:lose}};
+  buildLine:buildLine,routeGeom:routeGeom,routeGraph:routeGraph,nearV:nearV,dijkstra:dijkstra,baseMs:function(){return baseT},linkTargets:linkTargets,renewLine:renewLine,wornN:wornN,upkeepOf:upkeepOf,VLIFE:VLIFE,lineCheck:lineCheck,GOAL:GOAL,goalOk:goalOk,canPay:canPay,devAll:devAll,coverage:coverage,milestones:milestones,checkMilestones:checkMilestones,subPct:subPct,loanMax:loanMax,depCap:depCap,vcost:vcost,modeOk:modeOk,unlocked:unlocked,vtOk:vtOk,MS:MS,NETU:NETU,CT:CT,DEP:DEP,LOAN:LOAN,SUB:SUB,netLv:netLv,openAll:openAll,openCount:openCount,nodeOpen:nodeOpen,syncZones:syncZones,contracts:contracts,contractDefs:contractDefs,checkContracts:checkContracts,zonesList:zonesList,condValue:condValue,networkList:networkList,buyNetwork:buyNetwork,depBuild:depBuild,depCost:depCost,loanTake:loanTake,loanRepay:loanRepay,loanState:loanState,subsidy:subsidy,vehCount:vehCount,initX:initX,upgFx:upgFx,capOf:capOf,UPG:UPG,TRAF:TRAF,updateTraffic:updateTraffic,startEvent:startEvent,evtOn:evtOn,edgeKey:edgeKey,checkAch:checkAch,unlockAch:unlockAch,setSandbox:setSandbox,ACH:ACH,EVK:EVK,loadEvents:loadEvents,buyVehicle:buyVehicle,lineProfit:lineProfit,lineWait:lineWait,waitAt:waitAt,lineEarly:lineEarly,lineFill:lineFill,lineSatV:lineSatV,alertsList:alertsList,sellVehicle:sellVehicle,removeLine:removeLine,buyTaxi:buyTaxi,sellTaxi:sellTaxi,lineCost:lineCost,lineStats:lineStats,topDest:topDest,cityStats:cityStats,peakMult:peakMult,dayPhase:dayPhase,pxKm:function(){return pxKm},get KEY(){return KEY},get PROG(){return PROG},loadProg:loadProg,win:win,lose:lose}};
 })();

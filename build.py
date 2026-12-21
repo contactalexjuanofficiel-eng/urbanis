@@ -12,4 +12,6 @@ i=game.index(MARK)
 final=game[:i]+'})();\n'
 open(os.path.join(out,'index.html'),'w',encoding='utf-8').write(head+'<script>\n'+i18n+data+geo+'</script>\n<script>\n'+final+'</script>'+tail)
 open(os.path.join(out,'test.html'),'w',encoding='utf-8').write(head+'<script>\n'+i18n+data+geo+'</script>\n<script>\n'+game+'\n'+scen+'</script>'+tail)
-print('ok',len(final),'octets de jeu')
+# dist/index.html est toujours la copie exacte de la dernière version construite (évite deux versions divergentes)
+import shutil;os.makedirs(os.path.join(d,'dist'),exist_ok=True);shutil.copyfile(os.path.join(out,'index.html'),os.path.join(d,'dist','index.html'))
+print('ok',len(final),'octets de jeu (copié dans dist/)')

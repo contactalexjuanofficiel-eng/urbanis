@@ -140,7 +140,7 @@ test('layout() pendant la partie (portrait/paysage)',()=>{
 test('save/load : aller-retour',()=>{
   const h=fresh('bordeaux',{},8);run(h,150);
   h.save();const raw=store[h.KEY];ok(!!raw,'sauvegarde écrite');
-  const o=JSON.parse(raw);ok(o.v===5,'format v5');
+  const o=JSON.parse(raw);ok(o.v===6,'format v6');
   const day=h.S.day,money=h.S.money,nl=h.S.lines.length,nt=h.S.taxis.length,veh=h.S.lines.map(l=>l.buses.length).join();
   h.startCity('bordeaux');
   ok(h.S.day===day&&Math.abs(h.S.money-money)<1&&h.S.lines.length===nl&&h.S.taxis.length===nt&&h.S.lines.map(l=>l.buses.length).join()===veh,'état restauré');
@@ -338,6 +338,56 @@ test('fuzz : 400 opérations aléatoires',()=>{
     }
     W_=400;H_=800;
   });
+});
+
+// 12. bilan de la veille figé, sauvegarde du jour en cours, files par ligne (v1.6)
+test('bilan de la veille inchangé après un achat',()=>{
+  const h=fresh('lille',{},41);run(h,70);
+  const l=h.S.lines[0];h.S.money=1e5;
+  const p0=h.lineProfit(l),st0=h.lineStats(l);
+  ok(!h.lineEarly(l),'bilan disponible après une journée');
+  ok(st0.net===st0.rev-st0.wage-st0.maint,'bénéfice = recettes - salaires - entretien');
+  const k=h.MODES[l.mode].veh[h.MODES[l.mode].veh.length-1];
+  ok(h.buyVehicle(l,k),'achat');
+  ok(h.lineProfit(l)===p0,'bénéfice de la veille identique après achat ('+p0+' / '+h.lineProfit(l)+')');
+  ok(h.lineStats(l).wage===st0.wage,'salaires de la veille identiques');
+  ok(h.lineStats(l).wageNow>st0.wageNow,'salaires à venir augmentés');
+  const last=l.lh[l.lh.length-1];ok(last&&last.net===p0,'historique de ligne cohérent');
+  // somme des lignes + taxis = journal de la ville
+  const H=h.S.hist[h.S.hist.length-1];let w=0,m=0;h.S.lines.forEach(x=>{const y=x.lh[x.lh.length-1];if(y&&y.d===H.d){w+=y.wage;m+=y.maint}});
+  ok(w+h.S.taxis.length*Math.round(h.TAXI.wage*h.CITY.wage)===H.wage&&m===H.maint,'lignes = bilan de la ville');
+  run(h,60*8);ok(l.lh.length===7,'historique limité à 7 jours ('+l.lh.length+')');
+});
+test('sauvegarde : journée en cours et historique des lignes conservés',()=>{
+  const h=fresh('bordeaux',{},42);run(h,95);
+  const a=h.S.lines.map(l=>[Math.round(l.rev),l.dayPax,l.wPrev,l.lh.length,l.dRef].join()).join('|'),dp=h.S.dayPax,dl=h.S.dayLost;
+  ok(h.S.lines.some(l=>l.rev>0&&l.dayPax>0),'recettes du jour non nulles');
+  h.save();h.startCity('bordeaux');
+  const b=h.S.lines.map(l=>[Math.round(l.rev),l.dayPax,l.wPrev,l.lh.length,l.dRef].join()).join('|');
+  ok(a===b,'lignes restaurées ('+a+' / '+b+')');ok(h.S.dayPax===dp&&h.S.dayLost===dl,'compteurs du jour restaurés');
+  // ancienne sauvegarde v5 (sans les nouveaux champs)
+  const o=JSON.parse(store[h.KEY]);o.v=5;o.lines.forEach(x=>{delete x.r;delete x.dp;delete x.wp;delete x.mp;delete x.lh;delete x.xo;delete x.xi});delete o.dpx;
+  store[h.KEY]=JSON.stringify(o);h.startCity('bordeaux');
+  ok(h.S.lines.length===o.lines.length,'v5 chargée');ok(h.S.lines.every(l=>l.wPrev!==null&&Array.isArray(l.lh)),'v5 : bilan reconstitué');
+  run(h,70);checkInv(h,'v5 après reprise');ok(h.S.lines.every(l=>l.lh.length>=1),'v5 : historique démarré');
+});
+test('correspondances : chaque ligne ne compte que ses voyageurs',()=>{
+  const h=fresh('lyon',{},43);run(h,40);
+  const S=h.S,N=h.nodes;
+  // arrêt partagé par au moins deux lignes
+  const sh=N.findIndex(n=>S.lines.filter(l=>l.stops.indexOf(n.i)>=0).length>=2);
+  ok(sh>=0,'arrêt partagé trouvé');
+  const L=S.lines.filter(l=>l.stops.indexOf(sh)>=0);
+  const tot=L.reduce((a,l)=>a+h.waitAt(l,sh),0);
+  const real=N[sh].q.filter(p=>!p.taxi&&p.segs&&p.segs[p.si]&&p.segs[p.si].from===sh&&L.some(l=>l.id===p.segs[p.si].line)).length;
+  ok(tot===real,'aucun voyageur compté deux fois ('+tot+' / '+real+')');
+  // file artificielle : 20 voyageurs pour la première ligne seulement
+  const l0=L[0],l1=L[1],k=l0.stops.indexOf(sh),to=l0.stops[k+1]!==undefined?l0.stops[k+1]:l0.stops[k-1];
+  const w1=h.waitAt(l1,sh);
+  for(let i=0;i<20;i++)N[sh].q.push({dest:to,origin:sh,t:0,segs:[{line:l0.id,from:sh,to:to}],si:0,ver:S.netVer});
+  ok(h.waitAt(l1,sh)===w1,'la file d\u2019une autre ligne ne change pas');
+  ok(h.waitAt(l0,sh)>=20,'la ligne attendue compte ses voyageurs');
+  ok(h.lineSatV(l1)>=h.lineSatV(l0)||h.lineWait(l1)>=h.lineWait(l0),'satisfaction par ligne');
 });
 
 console.log('\n'+passes+' vérifications réussies, '+fails+' échec(s)');
