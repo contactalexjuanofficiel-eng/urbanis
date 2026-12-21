@@ -1,5 +1,5 @@
-// Urbanis 1.6 (1ae98a27) : met le jeu en cache pour jouer hors connexion
-const C='urbanis-1ae98a27',F=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
+// Urbanis 1.7 (87061ea0) : met le jeu en cache pour jouer hors connexion
+const C='urbanis-87061ea0',F=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
