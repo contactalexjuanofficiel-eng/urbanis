@@ -2990,9 +2990,17 @@ function homeView(eb){
   var z=Math.max(0.8,Math.min(3,Math.min(aw/(bw*scale),ah/(bh*scale))));
   return{z:z,px:ml+aw/2-ox-(mnx+mxx)/2*scale*z,py:mt+ah/2-oy-(mny+mxy)/2*scale*z};
 }
+// la caméra reste dans l'emprise de la vraie carte : jamais de bord vide à l'écran
+function geoZMin(){if(!GEO||!GEOBB||!cw)return 0.8;return Math.max(cw/((GEOBB.x1-GEOBB.x0)*scale),ch/((GEOBB.y1-GEOBB.y0)*scale))*1.001}
+function clampView(){
+  if(!GEO||!GEOBB||!cw||!ch)return;
+  var zm=geoZMin();if(view.z<zm){var cx=cw/2,cy=ch/2,k0=scale*view.z,wx=(cx-ox-view.px)/k0,wy=(cy-oy-view.py)/k0;view.z=zm;view.px=cx-ox-wx*scale*zm;view.py=cy-oy-wy*scale*zm}
+  var k=scale*view.z,minPx=cw-ox-GEOBB.x1*k,maxPx=-ox-GEOBB.x0*k,minPy=ch-oy-GEOBB.y1*k,maxPy=-oy-GEOBB.y0*k;
+  view.px=Math.max(minPx,Math.min(maxPx,view.px));view.py=Math.max(minPy,Math.min(maxPy,view.py));
+}
 function resetView(){var v=homeView(0);view.z=v.z;view.px=v.px;view.py=v.py}
 function zoomAt(sx,sy,f){
-  var nz=Math.max(GEO?0.3:0.8,Math.min(GEO?8:4,view.z*f)),k=scale*view.z,wx=(sx-ox-view.px)/k,wy=(sy-oy-view.py)/k;
+  var nz=Math.max(GEO?Math.max(0.3,geoZMin()):0.8,Math.min(GEO?8:4,view.z*f)),k=scale*view.z,wx=(sx-ox-view.px)/k,wy=(sy-oy-view.py)/k;
   view.z=nz;view.px=sx-ox-wx*scale*nz;view.py=sy-oy-wy*scale*nz;
 }
 
@@ -4048,11 +4056,11 @@ function paintBlock(c,n,b,bi,detail){
 }
 function polyPath(c,pts){c.beginPath();pts.forEach(function(p,i){i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y)})}
 // fond de carte réel (src/geo.js, généré par tools/geo_build.py) : couches décodées une fois par mise en page en Path2D
-var GEO=null,GEOA=null,GEOB=[];
+var GEO=null,GEOA=null,GEOB=[],GEOBB=null;
 function geoBuild(proj){
-  GEO=null;var g=window.TM_GEO&&window.TM_GEO[CITY.id];if(!g||typeof Path2D==='undefined')return;
+  GEO=null;GEOBB=null;var g=window.TM_GEO&&window.TM_GEO[CITY.id];if(!g||typeof Path2D==='undefined')return;
   if(!GEOA){GEOA={};var al='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';for(var a=0;a<64;a++)GEOA[al.charCodeAt(a)]=a}
-  var P={};
+  var P={},c0=proj(g.bb[3],g.bb[0]),c1=proj(g.bb[1],g.bb[2]);GEOBB={x0:Math.min(c0.x,c1.x),y0:Math.min(c0.y,c1.y),x1:Math.max(c0.x,c1.x),y1:Math.max(c0.y,c1.y)};
   try{
     GEOB=[];
     if(g.L.b){var cur=null;geoEach(g,'b',function(la,lo,j){var p=proj(la,lo);if(!j){cur={p:[],h:10};GEOB.push(cur)}cur.p.push(p.x,p.y)},null,function(v){if(cur)cur.h=v});
@@ -4287,14 +4295,16 @@ function baseKeyOK(){
   return bK.ok&&bK.city===CITY.id&&bK.nv===netVersion&&bK.sel===S.sel&&bK.nl===S.lines.length&&bK.anim===animSig&&bK.cw===cw&&bK.ch===ch&&bK.dpr===dpr&&bK.W===W&&bK.H===H&&bK.h===curHash&&bK.S===S&&bK.zo===openCount()+(S.sandbox?100:0);
 }
 // hors des zones ouvertes : la carte reste visible mais floutée et voilée (aperçu de ce qu'il reste à débloquer)
-var bcb=null,bcb2=null,bcm=null;
+var bcb=null,bcm=null;
 function blurLocked(k,pw,ph,cd){
-  if(!bcb){bcb=document.createElement('canvas');bcb2=document.createElement('canvas')}
-  var w1=Math.max(8,Math.ceil(pw/3)),h1=Math.max(8,Math.ceil(ph/3)),w2=Math.max(4,Math.ceil(pw/7)),h2=Math.max(4,Math.ceil(ph/7));
-  bcb.width=w1;bcb.height=h1;bcb2.width=w2;bcb2.height=h2;
-  var a=bcb.getContext('2d'),b=bcb2.getContext('2d');if(!a||!b)return;
-  a.imageSmoothingEnabled=true;b.imageSmoothingEnabled=true;
-  a.drawImage(bc,0,0,w1,h1);b.drawImage(bcb,0,0,w2,h2);
+  // flou doux et sans gros pixels : réduction par paliers (÷2, ÷4, ÷8, ÷16) puis agrandissement par paliers
+  if(!bcb){bcb=[];for(var q=0;q<5;q++)bcb.push(document.createElement('canvas'))}
+  var lv=[],w=pw,h=ph,src=bc;
+  for(var q=0;q<4;q++){w=Math.max(4,Math.ceil(w/2));h=Math.max(4,Math.ceil(h/2));var cvq=bcb[q];cvq.width=w;cvq.height=h;var x=cvq.getContext('2d');if(!x)return;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);lv.push(cvq);src=cvq}
+  function up(from,toIdx){for(var q=from;q>toIdx;q--){var d=lv[q-1],x=d.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.clearRect(0,0,d.width,d.height);x.drawImage(lv[q],0,0,d.width,d.height)}return lv[toIdx]}
+  var strong=up(3,1);           // flou franc (niveau ÷4 lissé depuis ÷16)
+  var soft=lv[0];               // flou léger (÷2)
+  var bcb2=strong,bcbS=soft;
   var c=bctx,Ro=Math.max(80,1.5*pxKm),open=nodes.filter(function(n,i){return nodeOpen(i)});
   // deux anneaux : flou léger en bordure de la zone ouverte, flou franc + voile au-delà ; les cercles des quartiers ouverts sont « gommés » du calque
   if(!bcm)bcm=document.createElement('canvas');if(bcm.width!==pw||bcm.height!==ph){bcm.width=pw;bcm.height=ph}
@@ -4307,7 +4317,7 @@ function blurLocked(k,pw,ph,cd){
     m.globalCompositeOperation='source-over';m.setTransform(1,0,0,1,0,0);
     c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(bcm,0,0);c.restore();
   }
-  pass(Ro,bcb,'rgba(230,232,232,.12)');
+  pass(Ro,bcbS,'rgba(230,232,232,.12)');
   pass(Ro*1.25,bcb2,'rgba(226,229,230,.22)');
 }
 function renderBase(){
@@ -4592,6 +4602,7 @@ function drawFx(k,dt){
 }
 function draw(){
   if(cw<1||ch<1)return;
+  clampView();
   var tStart=performance.now(),i,j,k=scale*view.z;
   PR=GFX.prof||null;prT=tStart;nowS=tStart/1000;var dt=fxLast?Math.min(0.1,nowS-fxLast):0.016;fxLast=nowS;fxDt=dt;
   // nouvelles lignes : animation d'ouverture (sauf à la reprise d'une partie)
