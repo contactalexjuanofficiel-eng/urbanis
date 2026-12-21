@@ -24,9 +24,12 @@ Jeu de gestion de transports en commun, navigateur, mobile d'abord, interface en
 3. Équilibrage avec de vrais joueurs ; tutoriel ; accessibilité ; perfs sur vrai téléphone.
 4. Publication (GitHub Pages ou autre) ; icône/PWA.
 
-## État (dev, v1.3)
+## État (dev, v1.4)
 - `lot2-wip` est fusionnée dans `dev`. Progression : contrats municipaux par zone (une zone ouverte par contrat, prime en euros), puis contrat final « Plan de mobilité » (couverture ≥ 60 %, satisfaction ≥ 65 %, caisse ≥ objectif de la ville) = victoire. Plus d'étoiles : mentions bien / très bien / excellence selon le nombre de jours (`CITY.par`).
 - Guide interactif (`TUT` dans game.js) : chaque étape attend l'action du joueur (`w`).
-- Carte : parcs, lacs, canaux et périphérique réels dans `data.js` (`parks`, `lakes`, `ring`, `water`), trame de rues procédurale. Les données OpenStreetMap brutes ne sont pas intégrées (Overpass injoignable depuis l'environnement de développement).
+- Carte réelle : `src/geo.js` (routes, eau, parcs, rail) généré depuis Overture Maps (dérivé d'OpenStreetMap, ODbL) : `pip install pyarrow shapely`, `python3 tools/geo_fetch.py <cache>` puis `python3 tools/geo_build.py <cache>`. Crédit « © OpenStreetMap » affiché sur la carte et dans les crédits (obligatoire). Sans `geo.js`, l'ancien rendu procédural (`data.js` : `parks`, `lakes`, `ring`, `water`) reste utilisé.
+- Économie : entretien quotidien par arrêt + usure des véhicules (`VLIFE`, `b.age`, « Renouveler » dans la fiche de ligne). Alertes cliquables en haut de la carte (`alertsList`). Contrat propre à chaque ville (`CITY.ct` : relier deux lieux, condition `link`).
+- Bots : `REAL=1` joue avec les vraies règles (zones fermées, contrats) ; sans `REAL`, toutes les zones sont ouvertes.
+- GitHub Pages installable : `node tools/pages.js <dossier>` (manifeste, icônes PNG, service worker hors connexion) puis copier dans la branche `gh-pages`.
 - Équilibrage vérifié avec `MAXDAY=80 node tools/bots.js <villes> passif,casuel,bus,expert,malin 2` : le joueur passif ne gagne aucune ville, l'occasionnel gagne Lille, les joueurs actifs gagnent tout en 17 à 42 jours.
 - Traductions : `python3 tools/i18n_extra.py` puis `python3 tools/i18n_check.py` (doit afficher 0).

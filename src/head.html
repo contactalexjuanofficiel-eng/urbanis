@@ -88,6 +88,7 @@ canvas{display:block;touch-action:none}
 .qring{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid var(--ink);box-shadow:0 0 0 3px rgba(255,255,255,.8);animation:qr 1.4s ease-in-out infinite;will-change:transform}
 @keyframes qr{50%{opacity:.45}}
 #topstack{position:absolute;left:8px;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;align-items:stretch;pointer-events:none;z-index:3}
+#osm{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font-size:9.5px;line-height:1;padding:3px 6px;border-radius:6px;background:rgba(255,255,255,.7);color:#4a4a44;pointer-events:none;z-index:2;white-space:nowrap}
 #alert{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px 6px 6px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.97);box-shadow:0 4px 14px rgba(31,41,51,.12);font:inherit;font-size:13px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer;align-self:center;max-width:min(520px,100%);animation:alin .25s ease-out}
 #alert[hidden]{display:none}
 #alert .aic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;background:#eef1f4;color:#45515c}
@@ -683,6 +684,7 @@ table.fin tr.tot td{border-top-color:var(--ink)}
     <div id="stage">
       <canvas id="cv" data-i18n-aria="Carte de la ville" aria-label="Carte de la ville" role="img"></canvas>
       <div id="marks" aria-hidden="true"></div>
+      <div id="osm">© OpenStreetMap</div>
       <div id="topstack">
         <div class="pausepill" id="pausepill"></div>
         <div id="hint" role="status"></div>

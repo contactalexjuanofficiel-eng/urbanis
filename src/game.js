@@ -168,6 +168,7 @@ function layout(){
   var pk=s/111;function geoBlob(a){var p=proj(a[1],a[2]);return{name:a[0],x:p.x,y:p.y,r:Math.max(10,a[3]*pk)}}
   geoParks=(CITY.parks||[]).map(geoBlob);geoLakes=(CITY.lakes||[]).map(geoBlob);
   geoRing=(CITY.ring||[]).map(function(q){return proj(q[0],q[1])});
+  geoBuild(proj);
   adj=nodes.map(function(){return[]});
   edges.forEach(function(e){var d=dist(nodes[e.a],nodes[e.b]);adj[e.a].push({to:e.b,w:d});adj[e.b].push({to:e.a,w:d})});
   pxKm=s/111;
@@ -1170,9 +1171,42 @@ function paintBlock(c,n,b,bi,detail){
   else{c.strokeStyle=T.dark;c.lineWidth=0.8;c.beginPath();for(i=1;i<4;i++){c.moveTo(rx+w*i/4,ry+1);c.lineTo(rx+w*i/4,ry+h-1)}c.stroke();if(R()<0.4){c.fillStyle=T.dark;c.beginPath();c.arc(rx+w-2.5,ry+2.5,1.6,0,6.2832);c.fill()}}
 }
 function polyPath(c,pts){c.beginPath();pts.forEach(function(p,i){i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y)})}
-function paintWater(c,k){
+// fond de carte réel (src/geo.js, généré par tools/geo_build.py) : couches décodées une fois par mise en page en Path2D
+var GEO=null,GEOA=null;
+function geoBuild(proj){
+  GEO=null;var g=window.TM_GEO&&window.TM_GEO[CITY.id];if(!g||typeof Path2D==='undefined')return;
+  if(!GEOA){GEOA={};var al='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';for(var a=0;a<64;a++)GEOA[al.charCodeAt(a)]=a}
+  var bb=g.bb,Q=g.q,sx=(bb[2]-bb[0])/Q,sy=(bb[3]-bb[1])/Q,P={},POLY={w:1,g:1,c:1,i:1},px,py,str,i;
+  function u(){var v=0,sh=0,c;do{c=GEOA[str.charCodeAt(i++)];v+=(c&31)*Math.pow(2,sh);sh+=5}while(c&32);return v}
+  function zz(v){return v%2?-(v+1)/2:v/2}
+  function ring(path,close){var n=u();for(var j=0;j<n;j++){px+=zz(u());py+=zz(u());var p=proj(bb[3]-py*sy,bb[0]+px*sx);if(j)path.lineTo(p.x,p.y);else path.moveTo(p.x,p.y)}if(close)path.closePath()}
+  try{
+    for(var key in g.L){str=g.L[key];i=0;px=0;py=0;var path=new Path2D();
+      while(i<str.length){if(POLY[key]){var nr=u();for(var r=0;r<nr;r++)ring(path,true)}else ring(path,false)}
+      P[key]=path}
+    GEO=P;
+  }catch(e){GEO=null}
+}
+function paintGeo(c,k){
+  var P=GEO,pk=pxKm,mn=function(px,mapW){return Math.max(px/k,mapW)};
+  c.fillStyle='#efebe2';c.fillRect(-4000,-4000,W+8000,H+8000);
+  c.fillStyle='#e7e3e8';c.fill(P.i);
+  c.fillStyle='#d3e6bd';c.fill(P.g);
+  c.fillStyle='#d9e3cf';c.fill(P.c);
+  c.lineJoin='round';c.lineCap='round';
+  c.fillStyle='#aad3ea';c.fill(P.w);
+  c.strokeStyle='#aad3ea';c.lineWidth=mn(2,0.03*pk);c.stroke(P.wl);
+  // routes : bordure puis chaussée, des petites rues aux autoroutes
+  var R=[['r3',0.55,0.012,'#ded8cb','#ffffff'],['r2',0.9,0.018,'#d8cfb6','#fffdf4'],['r1',1.3,0.024,'#d2b56c','#fbe7a4'],['r0',1.7,0.03,'#d0904a','#f5bd74']];
+  R.forEach(function(r){c.strokeStyle=r[3];c.lineWidth=mn(r[1]+0.9,r[2]*pk+0.9/k);c.stroke(P[r[0]])});
+  R.forEach(function(r){c.strokeStyle=r[4];c.lineWidth=mn(r[1],r[2]*pk);c.stroke(P[r[0]])});
+  // voies ferrées
+  c.strokeStyle='#a19c94';c.lineWidth=mn(1.6,0.012*pk);c.stroke(P.rl);
+  c.strokeStyle='#f6f3ec';c.lineWidth=mn(0.8,0.006*pk);c.setLineDash([4/k,4/k]);c.stroke(P.rl);c.setLineDash([]);
+}
+function paintWater(c,k,labelsOnly){
   var wi,names=WATER_NAMES[CITY.id]||[];
-  water.forEach(function(w){
+  if(!labelsOnly)water.forEach(function(w){
     if(w.fill){
       var ep=w.pts.slice(),nE=ep.length;
       if(nE>3){ep[nE-2]={x:ep[nE-2].x-4000,y:ep[nE-2].y-4000};ep[nE-1]={x:ep[nE-1].x-4000,y:ep[nE-1].y+4000}}
@@ -1263,6 +1297,7 @@ function paintLinesBase(c,skip){
 }
 function paintBase(k){
   var c=ctx,i,j,R,n,e;
+  if(GEO){paintGeo(c,k);paintBaseTop(c,k,true);return}
   c.fillStyle='#ece7da';c.fillRect(-4000,-4000,W+8000,H+8000);
   var x0=(-bG.mx-bG.tx)/k,y0=(-bG.my-bG.ty)/k,x1=x0+bG.cssW/k,y1=y0+bG.cssH/k;
   // quadrillage léger
@@ -1293,16 +1328,27 @@ function paintBase(k){
   geoLakes.forEach(function(p){c.beginPath();c.ellipse(p.x,p.y,p.r*1.15,p.r*0.8,0.3,0,6.2832);c.fillStyle='#bcd7e6';c.fill();c.lineWidth=2;c.strokeStyle='#d6e8f1';c.stroke()});
   // périphérique / rocade
   if(geoRing.length>2){c.lineJoin='round';polyPath(c,geoRing);c.strokeStyle='#c9bfa6';c.lineWidth=13;c.stroke();polyPath(c,geoRing);c.strokeStyle='#f3d98f';c.lineWidth=9;c.stroke()}
+  paintBaseTop(c,k,false);
+}
+function paintBaseTop(c,k,geo){
+  if(geo)paintWater(c,k,true);
   // noms des parcs
   if(k>0.45){c.textAlign='center';c.textBaseline='middle';c.font='italic 600 10px '+FONT;c.fillStyle='rgba(74,110,52,.85)';geoParks.forEach(function(p){if(p.r>14)c.fillText(p.name,p.x,p.y+p.r*0.55)});c.textBaseline='alphabetic'}
   // routes : contours, chaussée, marquage
   c.lineJoin='round';
+  if(geo){
+    // couloirs possibles entre quartiers : discrets, la vraie voirie est dessous
+    c.strokeStyle='rgba(120,110,90,.16)';c.lineWidth=Math.max(5,3/k);c.beginPath();edges.forEach(function(e){var a=nodes[e.a],b=nodes[e.b];c.moveTo(a.x,a.y);c.lineTo(b.x,b.y)});c.stroke();
+  }else{
   c.strokeStyle='#cdc7b8';c.lineWidth=15;c.beginPath();edges.forEach(function(e){var a=nodes[e.a],b=nodes[e.b];c.moveTo(a.x,a.y);c.lineTo(b.x,b.y)});c.stroke();
   c.strokeStyle='#fdfcf8';c.lineWidth=11;c.beginPath();edges.forEach(function(e){var a=nodes[e.a],b=nodes[e.b];c.moveTo(a.x,a.y);c.lineTo(b.x,b.y)});c.stroke();
   c.strokeStyle='#e8dfbd';c.lineWidth=0.9;c.setLineDash([6,8]);c.beginPath();edges.forEach(function(e){var a=nodes[e.a],b=nodes[e.b];c.moveTo(a.x,a.y);c.lineTo(b.x,b.y)});c.stroke();c.setLineDash([]);
+  }
   // bâtiments
   var detail=k>0.55;
+  if(geo)c.globalAlpha=0.62;
   nodes.forEach(function(nd){nd.blocks.forEach(function(b,bi){paintBlock(c,nd,b,bi,detail)})});
+  c.globalAlpha=1;
   paintLinesBase(c,null);
 }
 var bc=null,bctx=null,bG={k:0,tx:0,ty:0,mx:0,my:0,cssW:0,cssH:0,cdpr:1},bK={city:'',nv:-1,sel:-2,nl:-1,anim:-1,cw:0,ch:0,dpr:0,W:0,H:0,h:0,ok:false},bV={z:0,px:0,py:0},lV={z:-1,px:0,py:0},tVC=0,baseT=0,baseDirtyFrame=false;
@@ -1956,8 +2002,8 @@ function homeLoad(b){
 function homeCredits(b){
   b.appendChild(homeBack('main','Crédits'));
   var c=el('div','hcred');
-  [['Urbanis','Jeu de gestion de transports en commun.'],['Conception et développement','Équipe Urbanis'],['Cartes','Plans simplifiés d\u2019après la géographie réelle des villes (quartiers, fleuves, parcs).'],['Sons et graphismes','Générés dans le jeu, aucune ressource externe.']].forEach(function(r){var d=el('div','cr');d.appendChild(el('b','',r[0]));d.appendChild(el('span','',r[1]));c.appendChild(d)});
-  b.appendChild(c);b.appendChild(el('div','hver','Urbanis · v1.3'));
+  [['Urbanis','Jeu de gestion de transports en commun.'],['Conception et développement','Équipe Urbanis'],['Cartes','Fond de carte © contributeurs OpenStreetMap, licence ODbL (données Overture Maps). Quartiers et réseau simplifiés pour le jeu.'],['Sons et graphismes','Générés dans le jeu, aucune ressource externe.']].forEach(function(r){var d=el('div','cr');d.appendChild(el('b','',r[0]));d.appendChild(el('span','',r[1]));c.appendChild(d)});
+  b.appendChild(c);b.appendChild(el('div','hver','Urbanis · v1.4'));
 }
 function showHome(){
   var b=$('#homeBody');clear(b);var v=UI.hv||'main';
@@ -1981,7 +2027,7 @@ function showHome(){
   [['Nouvelle partie',function(){UI.hsb=false;UI.hv='cities';showHome()}],['Charger une partie',function(){UI.hv='load';showHome()}]].forEach(function(x){var q=el('button','hbtn',x[0]);q.type='button';q.onclick=function(){unlockAudio();SFX.click();x[1]()};r.appendChild(q)});b.appendChild(r);
   var r4=el('div','hrow4');
   [['Succès','medal',function(){UI.menuTab='scores';openMenu()}],['Scores','trophy',function(){UI.menuTab='scores';openMenu()}],['Paramètres','gear',function(){UI.menuTab='reglages';openMenu()}],['Crédits','users',function(){UI.hv='credits';showHome()}]].forEach(function(x){var q=el('button');q.type='button';q.appendChild(icEl(x[1]));q.appendChild(el('span','',x[0]));q.onclick=function(){SFX.click();x[2]()};r4.appendChild(q)});b.appendChild(r4);
-  b.appendChild(el('div','hver','Urbanis · v1.3'));
+  b.appendChild(el('div','hver','Urbanis · v1.4'));
 }
 function showWelcome(){openHome()}
 
@@ -3318,5 +3364,5 @@ function boot(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.__TM_HOOK=function(){return{setLang:setLang,openHome:openHome,closeHome:closeHome,toggleCard:toggleCard,renderObj:renderObj,centerOn:centerOn,X:X,refreshUI:refreshUI,nodeScreen:nodeScreen,tap:tap,UI:UI,openMenu:openMenu,openTab:openTab,startTutorial:startTutorial,endTutorial:endTutorial,startBuild:startBuild,showWin:showWin,showLose:showLose,dayCard:dayCard,toast:toast,hideOverlay:hideOverlay,draw:draw,fxPop:fxPop,fxPing:fxPing,get view(){return view},get gfx(){return window.GFX},get S(){return S},get nodes(){return nodes},get edges(){return edges},startCity:startCity,step:step,buildLegs:buildLegs,netChanged:netChanged,addVeh:addVeh,addTaxi:addTaxi,get CITY(){return CITY},MODES:MODES,VT:VT,
   TAXI:TAXI,CFG:CFG,MISSIONS:MISSIONS,CITIES:CITIES,plan:plan,planFrom:planFrom,arrive:arrive,dropLine:dropLine,dispatchTaxis:dispatchTaxis,moveTaxi:moveTaxi,save:save,load:load,layout:layout,genCity:genCity,blank:blank,newGame:newGame,lineById:lineById,wagesOf:wagesOf,taxiWage:taxiWage,endDay:endDay,segsOk:segsOk,fixPax:fixPax,checkMissions:checkMissions,sanity:sanity,
-  buildLine:buildLine,linkTargets:linkTargets,renewLine:renewLine,wornN:wornN,upkeepOf:upkeepOf,VLIFE:VLIFE,lineCheck:lineCheck,GOAL:GOAL,goalOk:goalOk,canPay:canPay,devAll:devAll,coverage:coverage,milestones:milestones,checkMilestones:checkMilestones,subPct:subPct,loanMax:loanMax,depCap:depCap,vcost:vcost,modeOk:modeOk,unlocked:unlocked,vtOk:vtOk,MS:MS,NETU:NETU,CT:CT,DEP:DEP,LOAN:LOAN,SUB:SUB,netLv:netLv,openAll:openAll,openCount:openCount,nodeOpen:nodeOpen,syncZones:syncZones,contracts:contracts,contractDefs:contractDefs,checkContracts:checkContracts,zonesList:zonesList,condValue:condValue,networkList:networkList,buyNetwork:buyNetwork,depBuild:depBuild,depCost:depCost,loanTake:loanTake,loanRepay:loanRepay,loanState:loanState,subsidy:subsidy,vehCount:vehCount,initX:initX,upgFx:upgFx,capOf:capOf,UPG:UPG,TRAF:TRAF,updateTraffic:updateTraffic,startEvent:startEvent,evtOn:evtOn,edgeKey:edgeKey,checkAch:checkAch,unlockAch:unlockAch,setSandbox:setSandbox,ACH:ACH,EVK:EVK,loadEvents:loadEvents,buyVehicle:buyVehicle,sellVehicle:sellVehicle,removeLine:removeLine,buyTaxi:buyTaxi,sellTaxi:sellTaxi,lineCost:lineCost,lineStats:lineStats,topDest:topDest,cityStats:cityStats,peakMult:peakMult,dayPhase:dayPhase,pxKm:function(){return pxKm},get KEY(){return KEY},get PROG(){return PROG},loadProg:loadProg,win:win,lose:lose}};
+  buildLine:buildLine,baseMs:function(){return baseT},linkTargets:linkTargets,renewLine:renewLine,wornN:wornN,upkeepOf:upkeepOf,VLIFE:VLIFE,lineCheck:lineCheck,GOAL:GOAL,goalOk:goalOk,canPay:canPay,devAll:devAll,coverage:coverage,milestones:milestones,checkMilestones:checkMilestones,subPct:subPct,loanMax:loanMax,depCap:depCap,vcost:vcost,modeOk:modeOk,unlocked:unlocked,vtOk:vtOk,MS:MS,NETU:NETU,CT:CT,DEP:DEP,LOAN:LOAN,SUB:SUB,netLv:netLv,openAll:openAll,openCount:openCount,nodeOpen:nodeOpen,syncZones:syncZones,contracts:contracts,contractDefs:contractDefs,checkContracts:checkContracts,zonesList:zonesList,condValue:condValue,networkList:networkList,buyNetwork:buyNetwork,depBuild:depBuild,depCost:depCost,loanTake:loanTake,loanRepay:loanRepay,loanState:loanState,subsidy:subsidy,vehCount:vehCount,initX:initX,upgFx:upgFx,capOf:capOf,UPG:UPG,TRAF:TRAF,updateTraffic:updateTraffic,startEvent:startEvent,evtOn:evtOn,edgeKey:edgeKey,checkAch:checkAch,unlockAch:unlockAch,setSandbox:setSandbox,ACH:ACH,EVK:EVK,loadEvents:loadEvents,buyVehicle:buyVehicle,sellVehicle:sellVehicle,removeLine:removeLine,buyTaxi:buyTaxi,sellTaxi:sellTaxi,lineCost:lineCost,lineStats:lineStats,topDest:topDest,cityStats:cityStats,peakMult:peakMult,dayPhase:dayPhase,pxKm:function(){return pxKm},get KEY(){return KEY},get PROG(){return PROG},loadProg:loadProg,win:win,lose:lose}};
 })();

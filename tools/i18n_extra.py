@@ -172,6 +172,7 @@ X={
 "L\u2019axe Part-Dieu – Bellecour":["The Part-Dieu – Bellecour axis","El eje Part-Dieu – Bellecour","Die Achse Part-Dieu – Bellecour"],
 "Soir de match au Vélodrome":["Match night at the Vélodrome","Noche de partido en el Vélodrome","Spielabend im Vélodrome"],
 "Cap sur la tour Eiffel":["Heading for the Eiffel Tower","Rumbo a la torre Eiffel","Kurs auf den Eiffelturm"],
+"Fond de carte © contributeurs OpenStreetMap, licence ODbL (données Overture Maps). Quartiers et réseau simplifiés pour le jeu.":["Base map © OpenStreetMap contributors, ODbL licence (Overture Maps data). Districts and network simplified for the game.","Mapa base © colaboradores de OpenStreetMap, licencia ODbL (datos de Overture Maps). Barrios y red simplificados para el juego.","Kartengrundlage © OpenStreetMap-Mitwirkende, Lizenz ODbL (Daten von Overture Maps). Viertel und Netz für das Spiel vereinfacht."],
 }
 js=open(d+'/src/i18n.js',encoding='utf-8').read()
 a=js.index('window.TM_I18N=')+15;b=js.rindex(';')

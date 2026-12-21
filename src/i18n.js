@@ -676,7 +676,8 @@ window.TM_I18N={
 "Les deux rives": "Both banks",
 "L’axe Part-Dieu – Bellecour": "The Part-Dieu – Bellecour axis",
 "Soir de match au Vélodrome": "Match night at the Vélodrome",
-"Cap sur la tour Eiffel": "Heading for the Eiffel Tower"
+"Cap sur la tour Eiffel": "Heading for the Eiffel Tower",
+"Fond de carte © contributeurs OpenStreetMap, licence ODbL (données Overture Maps). Quartiers et réseau simplifiés pour le jeu.": "Base map © OpenStreetMap contributors, ODbL licence (Overture Maps data). Districts and network simplified for the game."
 },
 "es": {
 "Bus": "Autobús",
@@ -1351,7 +1352,8 @@ window.TM_I18N={
 "Les deux rives": "Las dos orillas",
 "L’axe Part-Dieu – Bellecour": "El eje Part-Dieu – Bellecour",
 "Soir de match au Vélodrome": "Noche de partido en el Vélodrome",
-"Cap sur la tour Eiffel": "Rumbo a la torre Eiffel"
+"Cap sur la tour Eiffel": "Rumbo a la torre Eiffel",
+"Fond de carte © contributeurs OpenStreetMap, licence ODbL (données Overture Maps). Quartiers et réseau simplifiés pour le jeu.": "Mapa base © colaboradores de OpenStreetMap, licencia ODbL (datos de Overture Maps). Barrios y red simplificados para el juego."
 },
 "de": {
 "Bus": "Bus",
@@ -2026,6 +2028,7 @@ window.TM_I18N={
 "Les deux rives": "Beide Ufer",
 "L’axe Part-Dieu – Bellecour": "Die Achse Part-Dieu – Bellecour",
 "Soir de match au Vélodrome": "Spielabend im Vélodrome",
-"Cap sur la tour Eiffel": "Kurs auf den Eiffelturm"
+"Cap sur la tour Eiffel": "Kurs auf den Eiffelturm",
+"Fond de carte © contributeurs OpenStreetMap, licence ODbL (données Overture Maps). Quartiers et réseau simplifiés pour le jeu.": "Kartengrundlage © OpenStreetMap-Mitwirkende, Lizenz ODbL (Daten von Overture Maps). Viertel und Netz für das Spiel vereinfacht."
 }
 };
