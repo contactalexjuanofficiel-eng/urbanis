@@ -24,7 +24,7 @@ Jeu de gestion de transports en commun, navigateur, mobile d'abord, interface en
 3. Équilibrage avec de vrais joueurs ; tutoriel ; accessibilité ; perfs sur vrai téléphone.
 4. Publication (GitHub Pages ou autre) ; icône/PWA.
 
-## État (dev, v1.6)
+## État (dev, v1.7)
 - `lot2-wip` est fusionnée dans `dev`. Progression : contrats municipaux par zone (une zone ouverte par contrat, prime en euros), puis contrat final « Plan de mobilité » (couverture ≥ 60 %, satisfaction ≥ 65 %, caisse ≥ objectif de la ville) = victoire. Plus d'étoiles : mentions bien / très bien / excellence selon le nombre de jours (`CITY.par`).
 - Guide interactif (`TUT` dans game.js) : chaque étape attend l'action du joueur (`w`).
 - Carte réelle : `src/geo.js` (routes, eau, parcs, rail) généré depuis Overture Maps (dérivé d'OpenStreetMap, ODbL) : `pip install pyarrow shapely`, `python3 tools/geo_fetch.py <cache>` puis `python3 tools/geo_build.py <cache>`. Crédit « © OpenStreetMap » affiché sur la carte et dans les crédits (obligatoire). Sans `geo.js`, l'ancien rendu procédural (`data.js` : `parks`, `lakes`, `ring`, `water`) reste utilisé.
@@ -41,4 +41,5 @@ Jeu de gestion de transports en commun, navigateur, mobile d'abord, interface en
 - Simulateur d'achat (`buySim`, `simTable` dans la fiche de ligne), assistant d'exploitation (`advisor`, bouton ampoule `#bAst`, panneau `assistSheet`), analyse 7 jours (`lineAnalysis`, `analysisUI` : rôle dans le réseau, lignes partenaires, recettes apportées aux autres lignes).
 - Lignes tracées sur les vraies rues (bus, tram) et voies ferrées (train) : `routeGeom` (graphe recousu, composante principale), `leg.vis` pour l'affichage seulement ; la simulation garde ses longueurs.
 - `build.py` copie automatiquement `out/index.html` dans `dist/`.
+- v1.7 — Modèles de véhicules : 10 modèles (`VT` : mini, std, elec, art, tram, tramL, metro, metroA, train, train2), chacun avec `desc`, `unl` (zones ouvertes nécessaires, plafonné au nombre de zones de la ville) et `sd` (dessin de profil). `sideSVG`/`vehSide` dessinent l'illustration de profil (SVG généré, aucune image externe) dans le catalogue Véhicules › Acheter, les cartes de modèles de la fiche de ligne et le comparatif d'achat.
 

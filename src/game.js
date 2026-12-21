@@ -16,17 +16,23 @@ function sgn(n){return (n>=0?'+':'−')+fmt(Math.abs(n))}
 var COLORS=['#e4572e','#2e86ab','#17a398','#e09f1f','#8e5ea2','#5f9e3d','#d6537a','#3f6fd1'];
 var MODE_ORDER=['bus','tram','metro','train'];
 var MODES={
-  bus:{name:'Bus',ico:'🚌',letter:'B',stop:300,speed:0.8,dwell:0.9,road:true,base:3.0,km:1.5,first:'std',veh:['std','art']},
-  tram:{name:'Tram',ico:'🚋',letter:'T',stop:700,speed:0.95,dwell:1.1,road:true,base:3.7,km:1.9,first:'tram',veh:['tram']},
-  metro:{name:'Métro',ico:'🚇',letter:'M',stop:1800,speed:1.5,dwell:1.3,road:false,base:4.8,km:2.4,first:'metro',veh:['metro']},
-  train:{name:'Train',ico:'🚆',letter:'R',stop:2500,speed:2.2,dwell:1.8,road:false,base:7.5,km:3.3,first:'train',veh:['train'],rail:true}
+  bus:{name:'Bus',ico:'🚌',letter:'B',stop:300,speed:0.8,dwell:0.9,road:true,base:3.0,km:1.5,first:'std',veh:['mini','std','elec','art']},
+  tram:{name:'Tram',ico:'🚋',letter:'T',stop:700,speed:0.95,dwell:1.1,road:true,base:3.7,km:1.9,first:'tram',veh:['tram','tramL']},
+  metro:{name:'Métro',ico:'🚇',letter:'M',stop:1800,speed:1.5,dwell:1.3,road:false,base:4.8,km:2.4,first:'metro',veh:['metro','metroA']},
+  train:{name:'Train',ico:'🚆',letter:'R',stop:2500,speed:2.2,dwell:1.8,road:false,base:7.5,km:3.3,first:'train',veh:['train','train2'],rail:true}
 };
 var VT={
-  std:{mode:'bus',lab:'Bus',cap:16,cost:2500,wage:180,len:24,w:10,cars:1},
-  art:{mode:'bus',lab:'Bus articulé',cap:28,cost:4500,wage:300,len:38,w:10,cars:2},
-  tram:{mode:'tram',lab:'Rame de tram',cap:45,cost:6500,wage:280,len:46,w:10,cars:2},
-  metro:{mode:'metro',lab:'Rame de métro',cap:110,cost:16000,wage:520,len:62,w:10,cars:4},
-  train:{mode:'train',lab:'Train',cap:200,cost:24000,wage:750,len:80,w:11,cars:5}
+  // modèles de véhicules : unl = zones ouvertes nécessaires ; desc = présentation ; sd = dessin de profil (h hauteur, dk niveaux, roof toit, nose avant)
+  mini:{mode:'bus',lab:'Minibus',cap:9,cost:1500,wage:120,len:16,w:9,cars:1,unl:1,desc:'Petit et économique : idéal pour une ligne de quartier peu fréquentée.',sd:{h:22,roof:'',nose:'van'}},
+  std:{mode:'bus',lab:'Bus',cap:16,cost:2500,wage:180,len:24,w:10,cars:1,desc:'Le bus polyvalent : bon équilibre entre places et salaire.',sd:{h:28,roof:'',nose:'bus'}},
+  elec:{mode:'bus',lab:'Bus électrique',cap:16,cost:3800,wage:140,len:24,w:10,cars:1,unl:2,elec:true,desc:'Plus cher à l\u2019achat, mais moins coûteux à faire rouler et plus durable.',sd:{h:29,roof:'batt',nose:'bus'}},
+  art:{mode:'bus',lab:'Bus articulé',cap:28,cost:4500,wage:300,len:38,w:10,cars:2,desc:'Deux caisses articulées : beaucoup de places pour les lignes chargées.',sd:{h:28,roof:'',nose:'bus'}},
+  tram:{mode:'tram',lab:'Rame de tram',cap:45,cost:6500,wage:280,len:46,w:10,cars:2,desc:'Rame standard à deux caisses, sur voie réservée.',sd:{h:30,roof:'pant',nose:'round'}},
+  tramL:{mode:'tram',lab:'Tram long',cap:70,cost:9500,wage:360,len:62,w:10,cars:3,unl:3,desc:'Trois caisses : plus de places par conducteur sur les axes très fréquentés.',sd:{h:30,roof:'pant',nose:'round'}},
+  metro:{mode:'metro',lab:'Rame de métro',cap:110,cost:16000,wage:520,len:62,w:10,cars:4,desc:'Rame de quatre voitures avec conducteur.',sd:{h:30,roof:'',nose:'flat'}},
+  metroA:{mode:'metro',lab:'Métro automatique',cap:110,cost:23000,wage:160,len:62,w:10,cars:4,unl:4,elec:true,desc:'Sans conducteur : très cher à l\u2019achat, salaire réduit à la seule surveillance.',sd:{h:30,roof:'',nose:'pano'}},
+  train:{mode:'train',lab:'Train',cap:200,cost:24000,wage:750,len:80,w:11,cars:5,desc:'Train régional à un niveau.',sd:{h:32,roof:'pant',nose:'train'}},
+  train2:{mode:'train',lab:'Train à deux niveaux',cap:320,cost:36000,wage:950,len:84,w:12,cars:5,unl:5,desc:'Deux étages de voyageurs : la plus grande capacité du jeu.',sd:{h:42,dk:2,roof:'pant',nose:'train'}}
 };
 var TAXI={cost:1800,wage:110,max:12,speed:1.0,base:5,km:3.0,poach:12,radius:6,demand:0.25,patience:30};
 var CFG={dayLen:60,maxLines:8,patience:50,demand:17};
@@ -262,7 +268,7 @@ function usedColor(){
   return COLORS[0];
 }
 // usure : un véhicule est « usé » après VLIFE jours ; il roule moins vite et coûte des réparations jusqu'à son renouvellement
-var VLIFE={std:18,art:20,tram:30,metro:40,train:40};
+var VLIFE={mini:14,std:18,elec:28,art:20,tram:30,tramL:32,metro:40,metroA:44,train:40,train2:42};
 function worn(b){return (b.age||0)>=VLIFE[b.type]}
 function wornN(l){return l.buses.filter(worn).length}
 function upkeepOf(l){var u=Math.round(l.stops.length*MODES[l.mode].stop*0.03);l.buses.forEach(function(b){if(worn(b))u+=Math.round(wageOf(b.type)*0.5)});return u}
@@ -288,12 +294,14 @@ function openAll(){for(var k=0;k<nZones();k++)S.zopen[k]=1;S.cdone=Math.max(S.cd
 // véhicules et modes débloqués par le nombre de zones ouvertes (accepte un mode ou un type de véhicule : 'bus','art','tram','metro','train')
 function unlockNeed(m){
   if(m==='bus'||m==='std'||m==='taxi')return 1;
+  // modèle avec seuil propre : jamais avant son mode, jamais au-delà du nombre de zones de la ville
+  if(VT[m]&&VT[m].unl!==undefined&&VT[m].mode!==m)return Math.max(unlockNeed(VT[m].mode),Math.min(nZones(),VT[m].unl));
   var v=CITY.unl&&CITY.unl[m]!==undefined?CITY.unl[m]:UNL_DEF[m];
   return v===undefined?99:v;
 }
 function unlocked(m){return !!S&&unlockNeed(m)<=openCount()}
 function modeOk(m){return !!MODES[m]&&unlocked(m)}
-function vtOk(t){return !!VT[t]&&modeOk(VT[t].mode)&&(t!=='art'||unlocked('art'))}
+function vtOk(t){return !!VT[t]&&modeOk(VT[t].mode)&&unlocked(t)}
 function netLv(id){return (S&&S.net&&S.net[id])|0}
 function priceF(){return 1-0.08*netLv('fleet')}
 function vcost(t){return Math.round(VT[t].cost*priceF())}
@@ -1683,28 +1691,28 @@ function renderBase(){
 var TIERS=[1,1.5,2,3,4,6,8,12],spriteC={},spriteN=0,shC={};
 function tierOf(sr){for(var i=0;i<TIERS.length;i++)if(TIERS[i]>=sr)return i;return TIERS.length-1}
 function paintVeh(c,type,color,lit,night){
-  var v=VT[type],L=v.len,Wd=v.w,cars=v.cars,gap=2.2,carL=(L-(cars-1)*gap)/cars,i,ci,rad=type==='train'?2.5:3.2;
+  var v=VT[type],L=v.len,Wd=v.w,cars=v.cars,gap=2.2,carL=(L-(cars-1)*gap)/cars,i,ci,rad=v.mode==='train'?2.5:3.2;
   for(ci=0;ci<cars;ci++){
     var cx=L/2-(ci+1)*carL-ci*gap;
-    if(ci>0){c.fillStyle='#232d38';c.fillRect(cx+carL-0.3,-Wd/2+1.8,gap+0.6,Wd-3.6);if(type==='art'||type==='tram'){c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=0.4;c.beginPath();c.moveTo(cx+carL+0.7,-Wd/2+2);c.lineTo(cx+carL+0.7,Wd/2-2);c.moveTo(cx+carL+1.5,-Wd/2+2);c.lineTo(cx+carL+1.5,Wd/2-2);c.stroke()}}
+    if(ci>0){c.fillStyle='#232d38';c.fillRect(cx+carL-0.3,-Wd/2+1.8,gap+0.6,Wd-3.6);if(v.mode==='bus'||v.mode==='tram'){c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=0.4;c.beginPath();c.moveTo(cx+carL+0.7,-Wd/2+2);c.lineTo(cx+carL+0.7,Wd/2-2);c.moveTo(cx+carL+1.5,-Wd/2+2);c.lineTo(cx+carL+1.5,Wd/2-2);c.stroke()}}
     c.fillStyle=color;rrc(c,cx,-Wd/2,carL,Wd,rad);c.fill();
-    if(type==='train'&&ci===0){c.fillStyle='rgba(0,0,0,.28)';rrc(c,cx,-Wd/2,carL,Wd,rad);c.fill()}
+    if(v.mode==='train'&&ci===0){c.fillStyle='rgba(0,0,0,.28)';rrc(c,cx,-Wd/2,carL,Wd,rad);c.fill()}
     c.fillStyle='rgba(255,255,255,.16)';rrc(c,cx+0.5,-Wd/2+0.5,carL-1,Wd*0.42,rad);c.fill();
     c.fillStyle='rgba(0,0,0,.14)';rrc(c,cx+0.5,Wd*0.12,carL-1,Wd*0.36,rad);c.fill();
     c.lineWidth=0.8;c.strokeStyle='rgba(255,255,255,.88)';rrc(c,cx,-Wd/2,carL,Wd,rad);c.stroke();
     c.fillStyle='rgba(255,255,255,.32)';rrc(c,cx+2,-Wd/2+2.4,carL-4,Wd-4.8,1.6);c.fill();
-    if(type==='std'||type==='art'){c.fillStyle='rgba(255,255,255,.55)';rrc(c,cx+carL*0.32,-Wd/2+3.2,carL*0.28,Wd-6.4,1);c.fill()}
-    if(type==='metro'||type==='train'){c.fillStyle='rgba(255,255,255,.5)';c.fillRect(cx+1.5,-0.7,carL-3,1.4);c.fillStyle='rgba(31,41,51,.38)';c.fillRect(cx+carL*0.33,-Wd/2+2.4,0.9,Wd-4.8);c.fillRect(cx+carL*0.67,-Wd/2+2.4,0.9,Wd-4.8)}
+    if(v.mode==='bus'){c.fillStyle='rgba(255,255,255,.55)';rrc(c,cx+carL*0.32,-Wd/2+3.2,carL*0.28,Wd-6.4,1);c.fill();if(v.elec){c.fillStyle='#8fd3b0';rrc(c,cx+carL*0.66,-Wd/2+2.6,carL*0.22,Wd-5.2,1);c.fill()}}
+    if(v.mode==='metro'||v.mode==='train'){c.fillStyle='rgba(255,255,255,.5)';c.fillRect(cx+1.5,-0.7,carL-3,1.4);c.fillStyle='rgba(31,41,51,.38)';c.fillRect(cx+carL*0.33,-Wd/2+2.4,0.9,Wd-4.8);c.fillRect(cx+carL*0.67,-Wd/2+2.4,0.9,Wd-4.8)}
     var nw=Math.max(2,Math.floor((carL-4)/5)),ww=(carL-4)/nw,lt=Math.min(lit,nw);
     for(i=0;i<nw;i++){
       c.fillStyle=i<lt?'#ffe08a':(night?'#d9b85a':'#33414f');
       c.fillRect(cx+2+i*ww+0.4,-Wd/2+0.5,ww-0.8,1.5);c.fillRect(cx+2+i*ww+0.4,Wd/2-2,ww-0.8,1.5);
     }
-    if(type==='tram'&&ci===0){c.strokeStyle='#1f2933';c.lineWidth=0.9;c.beginPath();c.moveTo(cx+carL/2-3,-2.5);c.lineTo(cx+carL/2,0);c.lineTo(cx+carL/2-3,2.5);c.lineTo(cx+carL/2-6,0);c.closePath();c.stroke()}
-    if(type==='train'&&ci===0){c.strokeStyle='#1f2933';c.lineWidth=0.9;c.beginPath();c.moveTo(cx+carL/2-3,-2.5);c.lineTo(cx+carL/2,0);c.lineTo(cx+carL/2-3,2.5);c.lineTo(cx+carL/2-6,0);c.closePath();c.stroke()}
+    if(v.mode==='tram'&&ci===0){c.strokeStyle='#1f2933';c.lineWidth=0.9;c.beginPath();c.moveTo(cx+carL/2-3,-2.5);c.lineTo(cx+carL/2,0);c.lineTo(cx+carL/2-3,2.5);c.lineTo(cx+carL/2-6,0);c.closePath();c.stroke()}
+    if(v.mode==='train'&&ci===0){c.strokeStyle='#1f2933';c.lineWidth=0.9;c.beginPath();c.moveTo(cx+carL/2-3,-2.5);c.lineTo(cx+carL/2,0);c.lineTo(cx+carL/2-3,2.5);c.lineTo(cx+carL/2-6,0);c.closePath();c.stroke()}
     if(ci===cars-1){c.fillStyle='#ff5a5a';c.fillRect(cx-0.2,-Wd/2+1,1,1.6);c.fillRect(cx-0.2,Wd/2-2.6,1,1.6)}
   }
-  c.fillStyle='#1d2733';rrc(c,L/2-4.4,-Wd/2+1.3,3.2,Wd-2.6,1.2);c.fill();
+  c.fillStyle=type==='metroA'?'#9cc6e4':'#1d2733';rrc(c,L/2-4.4,-Wd/2+1.3,3.2,Wd-2.6,1.2);c.fill();
   c.fillStyle='rgba(160,200,230,.5)';c.fillRect(L/2-3.9,-Wd/2+2,1,Wd-4);
   c.fillStyle='#fff3b0';c.fillRect(L/2-1.4,-Wd/2+1.1,1.5,1.9);c.fillRect(L/2-1.4,Wd/2-3,1.5,1.9);
 }
@@ -2281,7 +2289,7 @@ function homeCredits(b){
   b.appendChild(homeBack('main','Crédits'));
   var c=el('div','hcred');
   [['Urbanis','Jeu de gestion de transports en commun.'],['Conception et développement','Équipe Urbanis'],['Cartes','Fond de carte © contributeurs OpenStreetMap, licence ODbL (données Overture Maps). Quartiers et réseau simplifiés pour le jeu.'],['Sons et graphismes','Générés dans le jeu, aucune ressource externe.']].forEach(function(r){var d=el('div','cr');d.appendChild(el('b','',r[0]));d.appendChild(el('span','',r[1]));c.appendChild(d)});
-  b.appendChild(c);b.appendChild(el('div','hver','Urbanis · v1.6'));
+  b.appendChild(c);b.appendChild(el('div','hver','Urbanis · v1.7'));
 }
 function showHome(){
   var b=$('#homeBody');clear(b);var v=UI.hv||'main';
@@ -2344,7 +2352,7 @@ function showHome(){
   var r4=el('div','hrow4');
   [['Succès','medal',function(){UI.menuTab='scores';openMenu()}],['Scores','trophy',function(){UI.menuTab='scores';openMenu()}],['Paramètres','gear',function(){UI.menuTab='reglages';openMenu()}],['Crédits','users',function(){UI.hv='credits';showHome()}]].forEach(function(x){var q=el('button');q.type='button';q.appendChild(icEl(x[1]));q.appendChild(el('span','',x[0]));q.onclick=function(){unlockAudio();SFX.click();x[2]()};r4.appendChild(q)});
   b.appendChild(r4);
-  b.appendChild(el('div','hver','Urbanis · v1.6'));
+  b.appendChild(el('div','hver','Urbanis · v1.7'));
 }
 function showWelcome(){openHome()}
 
@@ -2541,13 +2549,17 @@ function linePanel(box,l){
   analysisUI(box,l);
   box.appendChild(el('div','sect','Véhicules'));
   simTable(box,l);
+  var SM={},SMB=null;MODES[l.mode].veh.filter(vtOk).forEach(function(k){SM[k]=buySim(l,k);if(SM[k].rec==='yes'&&(!SMB||SM[k].dNet>SMB.dNet))SMB=SM[k]});
   MODES[l.mode].veh.forEach(function(k){
-    var vt=VT[k],short=vcost(k)-S.money,rw=el('div');rw.style.marginBottom='6px';
+    var vt=VT[k],short=vcost(k)-S.money,rw=el('div','vcard'+(vtOk(k)?'':' locked')),hd=el('div','vch');
+    hd.appendChild(vehSide(k,l.color,112,44));var ti=el('div','vct');ti.appendChild(el('b','',vt.lab));ti.appendChild(el('small','',_t('{n} places · salaire {m}/jour',{n:vt.cap,m:fmt(wageOf(k))})));
+    if(SM[k]){var Rk=REC[SM[k].rec],isB=SM[k]===SMB;ti.appendChild(isB?pill(tr('Meilleur choix'),'good','check'):pill(tr(Rk[0]),Rk[1],Rk[2]));if(isB)rw.classList.add('best')}hd.appendChild(ti);rw.appendChild(hd);
+    if(!vtOk(k)){rw.appendChild(el('div','why lk',modelLock(k)));box.appendChild(rw);return}
     var b=mbtn(_t('Acheter : {v} · {m}',{v:tr(vt.lab),m:fmt(vcost(k))}),'plus','pri block',function(){
       if(!buyVehicle(l,k)){var e=vehErr(l,k);err(e==='money'?_t('Il manque {m}',{m:fmt(Math.max(0,vcost(k)-S.money))}):xerrText(e));return}
       SFX.build();refreshUI();save();
     });setDisabled(b,short>0||!vtOk(k));rw.appendChild(b);
-    if(!vtOk(k))rw.appendChild(el('div','why lk',xerrText('locked')));else if(!depFree(1))rw.appendChild(el('div','why',xerrText('depot')));else if(short>0)rw.appendChild(el('div','why',_t('Il manque {m}',{m:fmt(short)})));
+    if(!depFree(1))rw.appendChild(el('div','why',xerrText('depot')));else if(short>0)rw.appendChild(el('div','why',_t('Il manque {m}',{m:fmt(short)})));
     box.appendChild(rw);
   });
   var wn=wornN(l);
@@ -2604,11 +2616,12 @@ function sgnN(n){return (n>=0?'+':'−')+nfmt(Math.abs(Math.round(n)))}
 function sgnK(n){var a=Math.abs(n);return (n>=0?'+':'−')+(a>=1000?nfmt(Math.round(a/100)/10,{maximumFractionDigits:1})+'k':String(Math.round(a)))}
 // comparatif avant achat : flotte actuelle et +1 véhicule de chaque type (buySim)
 var REC={yes:['Recommandé','good','check'],risk:['Risqué','warn','alert'],no:['Déconseillé','bad','alert'],wait:['À évaluer','','clock']};
+function modelLock(k){var n=unlockNeed(k);return _t('Se débloque avec {n} zones ouvertes',{n:n})}
 function simTable(box,l){
   var F=fleetNow(l),T=MODES[l.mode].veh.filter(vtOk).map(function(k){return buySim(l,k)});if(!T.length)return;
   var best=null;T.forEach(function(x){if(x.rec==='yes'&&(!best||x.dNet>best.dNet))best=x});
   var w=el('div','simw'),tb=el('table','simt'),hd=el('tr');hd.appendChild(el('th',''));hd.appendChild(el('th','','Actuel'));
-  T.forEach(function(x){var th=el('th',x===best?'best':'','+1 '+tr(VT[x.type].lab));hd.appendChild(th)});tb.appendChild(hd);
+  T.forEach(function(x){var th=el('th',x===best?'best':'');th.appendChild(vehSide(x.type,l.color,58,24));th.appendChild(el('div','',tr(VT[x.type].lab)));hd.appendChild(th)});tb.appendChild(hd);
   function row(lab,cur,f,cls){var r=el('tr');r.appendChild(el('td','lb',lab));r.appendChild(el('td','',cur));T.forEach(function(x){var v=f(x),c=cls?cls(x):'';r.appendChild(el('td',(x===best?'best ':'')+c,v))});tb.appendChild(r)}
   var pos=function(v){return v>0?'pos':v<0?'neg':''};
   row('Véhicules',String(F.veh),function(){return String(F.veh+1)});
@@ -3142,6 +3155,56 @@ function vehCanvas(type,color,w,h){
   return c;
 }
 
+// illustration de profil d'un modèle (SVG dessiné par le jeu, aucune image externe)
+function safeCol(c){return typeof c==='string'&&/^#[0-9a-fA-F]{3,8}$/.test(c)?c:'#3b82c4'}
+function sideSVG(type,color){
+  var col=safeCol(color),o=[];
+  if(type==='taxi'){
+    return '<svg viewBox="0 0 120 56" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="50" rx="50" ry="3.5" fill="rgba(0,0,0,.18)"/>'+
+      '<path d="M10 40 L12 28 Q14 24 22 24 L36 24 L46 12 Q48 10 54 10 L76 10 Q82 10 86 14 L96 24 L104 25 Q110 26 110 32 L110 40 Z" fill="#f7c325"/>'+
+      '<path d="M50 14 L74 14 Q78 14 80 17 L86 24 L42 24 Z" fill="#cfe6f5" stroke="#1f2933" stroke-width="1"/><path d="M63 14 L63 24" stroke="#1f2933" stroke-width="1.6"/>'+
+      '<rect x="52" y="5" width="14" height="5" rx="1.5" fill="#1f2933"/><rect x="12" y="32" width="98" height="3" fill="rgba(0,0,0,.15)"/>'+
+      '<circle cx="32" cy="42" r="7" fill="#1d2329"/><circle cx="32" cy="42" r="3" fill="#9aa3ab"/><circle cx="90" cy="42" r="7" fill="#1d2329"/><circle cx="90" cy="42" r="3" fill="#9aa3ab"/>'+
+      '<rect x="105" y="29" width="5" height="3" rx="1" fill="#fff3b0"/></svg>';
+  }
+  var v=VT[type],d=v.sd||{h:28},rail=v.mode!=='bus',n=v.cars,Lp=Math.round(v.len*4),H=d.h,wr=rail?4.2:Math.min(6.2,H*0.23),top=8+(d.roof?6:0),gy=top+H+wr+1,gap=4,carL=(Lp-(n-1)*gap)/n,X0=8,W=Lp+16,VH=gy+wr+5;
+  o.push('<svg viewBox="0 0 '+W+' '+VH+'" xmlns="http://www.w3.org/2000/svg">');
+  o.push('<ellipse cx="'+(W/2)+'" cy="'+(gy+wr+1)+'" rx="'+(Lp/2+4)+'" ry="3.2" fill="rgba(0,0,0,.18)"/>');
+  var rx=d.nose==='round'||d.nose==='pano'?9:d.nose==='van'?6:d.nose==='train'?6:4;
+  for(var i=n-1;i>=0;i--){
+    var x0=X0+(n-1-i)*(carL+gap),x1=x0+carL,front=i===0,y0=top,y1=top+H;
+    if(i<n-1)o.push('<rect x="'+(x0-gap-0.5)+'" y="'+(y0+4)+'" width="'+(gap+1)+'" height="'+(H-7)+'" fill="#2a333c"/>');
+    // caisse
+    if(front&&d.nose==='train')o.push('<path d="M'+x0+' '+(y0+rx)+' Q'+x0+' '+y0+' '+(x0+rx)+' '+y0+' L'+(x1-22)+' '+y0+' Q'+(x1-6)+' '+y0+' '+x1+' '+(y0+H*0.55)+' L'+x1+' '+y1+' L'+x0+' '+y1+' Z" fill="'+col+'"/>');
+    else if(front&&d.nose==='van')o.push('<path d="M'+x0+' '+(y0+rx)+' Q'+x0+' '+y0+' '+(x0+rx)+' '+y0+' L'+(x1-14)+' '+y0+' L'+x1+' '+(y0+H*0.42)+' L'+x1+' '+y1+' L'+x0+' '+y1+' Z" fill="'+col+'"/>');
+    else o.push('<rect x="'+x0+'" y="'+y0+'" width="'+carL+'" height="'+H+'" rx="'+(front||i===n-1?rx:3)+'" fill="'+col+'"/>');
+    o.push('<rect x="'+(x0+1)+'" y="'+(y0+1)+'" width="'+(carL-2)+'" height="'+(H*0.12)+'" rx="2" fill="rgba(255,255,255,.28)"/>');
+    o.push('<rect x="'+x0+'" y="'+(y1-H*0.2)+'" width="'+carL+'" height="'+(H*0.2)+'" fill="rgba(0,0,0,.2)"/>');
+    // vitres (1 ou 2 niveaux) et portes
+    var fw=front?(d.nose==='pano'?22:14):4,rows=d.dk===2?[[0.12,0.27],[0.5,0.27]]:[[0.17,0.36]],wx0=x0+5,wx1=x1-fw-2,nw=Math.max(2,Math.floor((wx1-wx0)/12)),ww=(wx1-wx0)/nw;
+    rows.forEach(function(r){for(var q=0;q<nw;q++)o.push('<rect x="'+(wx0+q*ww+1).toFixed(1)+'" y="'+(y0+H*r[0]).toFixed(1)+'" width="'+(ww-2).toFixed(1)+'" height="'+(H*r[1]).toFixed(1)+'" rx="1.6" fill="#cfe6f5" stroke="rgba(0,0,0,.35)" stroke-width=".6"/>')});
+    var doors=carL>70?[0.3,0.66]:[0.42];if(v.mode==='bus'&&front)doors=carL>70?[0.25,0.62]:[0.18,0.62];
+    doors.forEach(function(f){var dx=x0+carL*f;o.push('<rect x="'+dx.toFixed(1)+'" y="'+(y0+H*0.15).toFixed(1)+'" width="9" height="'+(H*0.82).toFixed(1)+'" rx="1.2" fill="rgba(20,28,36,.55)"/><rect x="'+(dx+1.2).toFixed(1)+'" y="'+(y0+H*0.19).toFixed(1)+'" width="6.6" height="'+(H*0.36).toFixed(1)+'" fill="#b7d6ec"/><path d="M'+(dx+4.5).toFixed(1)+' '+(y0+H*0.15).toFixed(1)+'V'+(y0+H*0.97).toFixed(1)+'" stroke="rgba(0,0,0,.4)" stroke-width=".7"/>')});
+    if(front){
+      if(d.nose==='pano')o.push('<rect x="'+(x1-21)+'" y="'+(y0+H*0.12)+'" width="19" height="'+(H*0.5)+'" rx="7" fill="#9cc6e4" stroke="rgba(0,0,0,.35)" stroke-width=".6"/>');
+      else if(d.nose==='train')o.push('<path d="M'+(x1-20)+' '+(y0+H*0.14)+' L'+(x1-10)+' '+(y0+H*0.14)+' Q'+(x1-4)+' '+(y0+H*0.2)+' '+(x1-2)+' '+(y0+H*0.48)+' L'+(x1-20)+' '+(y0+H*0.48)+' Z" fill="#1f2a35"/>');
+      else if(d.nose==='van')o.push('<path d="M'+(x1-13)+' '+(y0+H*0.12)+' L'+(x1-3)+' '+(y0+H*0.46)+' L'+(x1-13)+' '+(y0+H*0.46)+' Z" fill="#1f2a35"/>');
+      else o.push('<rect x="'+(x1-12)+'" y="'+(y0+H*0.1)+'" width="10" height="'+(H*(d.nose==='bus'?0.62:0.5))+'" rx="2.5" fill="#1f2a35"/>');
+      o.push('<rect x="'+(x1-4)+'" y="'+(y1-H*0.3)+'" width="3.5" height="3" rx="1" fill="#fff3b0"/>');
+      if(v.mode==='bus')o.push('<rect x="'+(x1-16)+'" y="'+(y0+2)+'" width="13" height="4" rx="1" fill="#1f2933"/><rect x="'+(x1-15)+'" y="'+(y0+3)+'" width="11" height="2" fill="#ffb347"/>');
+    }
+    if(i===n-1)o.push('<rect x="'+(x0+0.5)+'" y="'+(y1-H*0.3)+'" width="3" height="3" rx="1" fill="#ff5a5a"/>');
+    // roues ou bogies
+    if(rail){[0.17,0.83].forEach(function(f){var bx=x0+carL*f;o.push('<rect x="'+(bx-9)+'" y="'+(y1-1)+'" width="18" height="4" rx="1.5" fill="#2a333c"/><circle cx="'+(bx-5)+'" cy="'+gy+'" r="'+wr+'" fill="#1d2329"/><circle cx="'+(bx+5)+'" cy="'+gy+'" r="'+wr+'" fill="#1d2329"/><circle cx="'+(bx-5)+'" cy="'+gy+'" r="1.5" fill="#9aa3ab"/><circle cx="'+(bx+5)+'" cy="'+gy+'" r="1.5" fill="#9aa3ab"/>')})}
+    else{var wf=n>1&&i===n-1?[0.78]:n>1?[0.2,0.8]:[0.2,0.78];wf.forEach(function(f){var bx=x0+carL*f;o.push('<circle cx="'+bx.toFixed(1)+'" cy="'+gy+'" r="'+(wr+1.2)+'" fill="'+col+'"/><circle cx="'+bx.toFixed(1)+'" cy="'+gy+'" r="'+wr+'" fill="#1d2329"/><circle cx="'+bx.toFixed(1)+'" cy="'+gy+'" r="2.4" fill="#9aa3ab"/>')})}
+    // toit
+    if(d.roof==='batt')o.push('<rect x="'+(x0+carL*0.2)+'" y="'+(y0-5)+'" width="'+(carL*0.5)+'" height="5" rx="2" fill="#d7dde2" stroke="rgba(0,0,0,.25)" stroke-width=".6"/><path d="M'+(x0+carL*0.47)+' '+(y0-4.4)+' l-2 2.4 h2 l-1.2 2.2 3.2-3.1 h-2 l1.2-1.5z" fill="#2fa36b"/>');
+    if(d.roof==='pant'&&i===(n>2?1:0)){var px=x0+carL*0.5;o.push('<rect x="'+(px-8)+'" y="'+(y0-2)+'" width="16" height="2" fill="#7d8792"/><path d="M'+(px-6)+' '+(y0-2)+' L'+(px+2)+' '+(y0-7)+' L'+(px-3)+' '+(y0-11)+' M'+(px-8)+' '+(y0-11)+' H'+(px+4)+'" stroke="#9aa4ae" stroke-width="1.4" fill="none"/>')}
+  }
+  if(rail)o.push('<rect x="2" y="'+(gy+wr)+'" width="'+(W-4)+'" height="1.6" fill="#8a8f96"/>');
+  o.push('</svg>');return o.join('');
+}
+function vehSide(type,color,w,h){var e=el('span','vimg');e.style.width=w+'px';e.style.height=h+'px';e.innerHTML=sideSVG(type,color);var sv=e.firstChild;if(sv){sv.setAttribute('width','100%');sv.setAttribute('height','100%');sv.setAttribute('role','img');sv.setAttribute('aria-label',type==='taxi'?tr('Taxi'):tr(VT[type].lab))}return e}
 // ---------- HUD ----------
 function hudNew(){
   var c=UI.hudC,t,sb=!!S.sandbox;
@@ -3344,10 +3407,10 @@ function linesSheet(box){
 }
 
 // ---------- feuille « Véhicules » ----------
-var CATALOG=['std','art','tram','metro','train','taxi'];
+var CATALOG=['mini','std','elec','art','tram','tramL','metro','metroA','train','train2','taxi'];
 function catInfo(k){
   if(k==='taxi')return{name:'Taxi',cap:3,cost:TAXI.cost,wage:taxiWage(),speed:TAXI.speed,mode:null,elec:false};
-  var v=VT[k];return{name:v.lab,cap:v.cap,cost:vcost(k),wage:wageOf(k),speed:MODES[v.mode].speed,mode:v.mode,elec:v.mode!=='bus'};
+  var v=VT[k];return{name:v.lab,cap:v.cap,cost:vcost(k),wage:wageOf(k),speed:MODES[v.mode].speed,mode:v.mode,elec:v.elec!==undefined?!!v.elec:v.mode!=='bus',desc:v.desc,life:VLIFE[k]};
 }
 function depotState(){var cap=xcall('depots.cap',null),used=xcall('depots.used',null);return typeof cap==='number'&&typeof used==='number'?{cap:cap,used:used,full:used>=cap}:null}
 function vehiclesSheet(box){
@@ -3389,22 +3452,23 @@ function vehBuy(box,D){
   c.appendChild(el('h4','',I.name));
   var sp=el('div','sp1'),a=el('span');a.appendChild(icEl('seat'));a.appendChild(document.createTextNode(_t('{n} places',{n:I.cap})));sp.appendChild(a);
   var f=el('span');f.appendChild(icEl(I.elec?'bolt':'fuel'));f.appendChild(document.createTextNode(I.elec?'Électrique':'Diesel'));sp.appendChild(f);c.appendChild(sp);
-  var r2=el('div','sp1');r2.style.marginTop='6px';r2.appendChild(el('span','',_t('{m} / heure de service',{m:fmt(I.wage/24)})));
+  var r2=el('div','sp1');r2.style.marginTop='6px';r2.appendChild(el('span','',_t('Salaire {m}/jour',{m:fmt(I.wage)})));
   var vb=el('span','spb'),nb=Math.max(1,Math.round(I.speed/2.2*5));for(var i=0;i<5;i++)vb.appendChild(el('i',i<nb?'f':''));var vs=el('span');vs.style.marginLeft='auto';vs.appendChild(document.createTextNode(tr('Vitesse ')));vs.appendChild(vb);r2.appendChild(vs);c.appendChild(r2);
   var lines=I.mode?S.lines.filter(function(l){return l.mode===I.mode}):[];
   if(UI.catLine==null||!lines.some(function(l){return l.id===UI.catLine}))UI.catLine=lines.length?lines[0].id:null;
   var selL=lines.filter(function(l){return l.id===UI.catLine})[0];
   var car=el('div','car'),pv=el('button','nv');pv.type='button';pv.setAttribute('aria-label',tr('Modèle précédent'));pv.appendChild(icEl('chevl'));pv.onclick=function(){UI.cat=(ci+M.length-1)%M.length;renderSheet()};car.appendChild(pv);
-  var vp=el('div','vp');vp.appendChild(vehCanvas(k,selL?selL.color:(k==='taxi'?'#f7c325':MODE_COL[I.mode]||'#888'),190,92));car.appendChild(vp);
+  var vp=el('div','vp');vp.appendChild(vehSide(k,selL?selL.color:(k==='taxi'?'#f7c325':MODE_COL[I.mode]||'#888'),210,96));car.appendChild(vp);
   var nx=el('button','nv');nx.type='button';nx.setAttribute('aria-label',tr('Modèle suivant'));nx.appendChild(icEl('chevr'));nx.onclick=function(){UI.cat=(ci+1)%M.length;renderSheet()};car.appendChild(nx);c.appendChild(car);
   c.appendChild(el('div','nm',I.name));c.appendChild(el('div','ix',(ci+1)+' / '+M.length));
+  if(I.desc)c.appendChild(el('p','note cdesc',I.desc));if(I.life)c.appendChild(el('div','note',_t('Durée de vie : {d} jours avant usure',{d:I.life})));
   var sw=el('div','sw2');
   if(I.mode){
     if(!lines.length)sw.appendChild(el('span','none',_t('Aucune ligne de {t}',{t:lcm(modeLabel(I.mode))})));
     lines.forEach(function(l){var b=el('button',l.id===UI.catLine?'on':'');b.type='button';b.style.setProperty('--c',l.color);b.setAttribute('aria-label',_t('Équiper {l}',{l:lineLabel(l)}));b.textContent=String(S.lines.indexOf(l)+1);b.onclick=function(){SFX.click();UI.catLine=l.id;renderSheet()};sw.appendChild(b)});
   }else sw.appendChild(el('span','none','Sans ligne : prend les passagers oubliés'));
   c.appendChild(sw);
-  var vlk=modeLock(I.mode),short=I.cost-S.money,full=D&&D.full,maxT=k==='taxi'&&S.taxis.length>=TAXI.max,noLine=I.mode&&!selL;
+  var vlk=modeLock(I.mode)||(k!=='taxi'&&!vtOk(k)?modelLock(k):null),short=I.cost-S.money,full=D&&D.full,maxT=k==='taxi'&&S.taxis.length>=TAXI.max,noLine=I.mode&&!selL;
   var lab=vlk?'Verrouillé':full?'Dépôt plein':maxT?_t('{n} taxis maximum',{n:TAXI.max}):noLine?'Trace d\u2019abord une ligne':_t('Acheter · {m}',{m:fmt(I.cost)})+(selL?' · '+lineLabel(selL):'');
   var bt=mbtn(lab,'','pri big block',function(){
     if(vlk||full||maxT||noLine)return;
@@ -3412,7 +3476,7 @@ function vehBuy(box,D){
     if(!okb){var e=k==='taxi'?(canPay(TAXI.cost)?'max':'money'):vehErr(selL,k);err(e==='money'||e==='max'?(e==='max'?_t('{n} taxis maximum',{n:TAXI.max}):_t('Il manque {m}',{m:fmt(Math.max(0,I.cost-S.money))})):xerrText(e));return}
     if(k==='taxi')SFX.honk();else SFX.build();
     refreshUI();save();toast(_t('{v} acheté',{v:tr(I.name)})+(selL?' · '+lineLabel(selL):''),'good');
-  });setDisabled(bt,!!(vlk||full||maxT||noLine||short>0));c.appendChild(bt);if(vlk){c.classList.add('locked');c.appendChild(el('div','why lk',lockText(vlk)))}
+  });setDisabled(bt,!!(vlk||full||maxT||noLine||short>0));c.appendChild(bt);if(vlk){c.classList.add('locked');c.appendChild(el('div','why lk',typeof vlk==='string'?vlk:lockText(vlk)))}
   if(short>0&&!vlk&&!full&&!maxT&&!noLine)c.appendChild(el('div','why',_t('Il manque {m}',{m:fmt(short)})));
   box.appendChild(c);
 }
@@ -3814,5 +3878,5 @@ function boot(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.__TM_HOOK=function(){return{setLang:setLang,openHome:openHome,closeHome:closeHome,toggleCard:toggleCard,renderObj:renderObj,centerOn:centerOn,X:X,refreshUI:refreshUI,nodeScreen:nodeScreen,tap:tap,UI:UI,openMenu:openMenu,openTab:openTab,startTutorial:startTutorial,endTutorial:endTutorial,startBuild:startBuild,showWin:showWin,showLose:showLose,dayCard:dayCard,toast:toast,hideOverlay:hideOverlay,draw:draw,fxPop:fxPop,fxPing:fxPing,get view(){return view},get gfx(){return window.GFX},get S(){return S},get nodes(){return nodes},get edges(){return edges},startCity:startCity,step:step,buildLegs:buildLegs,netChanged:netChanged,addVeh:addVeh,addTaxi:addTaxi,get CITY(){return CITY},MODES:MODES,VT:VT,
   TAXI:TAXI,CFG:CFG,MISSIONS:MISSIONS,CITIES:CITIES,plan:plan,planFrom:planFrom,arrive:arrive,dropLine:dropLine,dispatchTaxis:dispatchTaxis,moveTaxi:moveTaxi,save:save,load:load,layout:layout,genCity:genCity,blank:blank,newGame:newGame,lineById:lineById,wagesOf:wagesOf,taxiWage:taxiWage,endDay:endDay,segsOk:segsOk,fixPax:fixPax,checkMissions:checkMissions,sanity:sanity,
-  buildLine:buildLine,routeGeom:routeGeom,routeGraph:routeGraph,nearV:nearV,dijkstra:dijkstra,baseMs:function(){return baseT},linkTargets:linkTargets,renewLine:renewLine,wornN:wornN,upkeepOf:upkeepOf,VLIFE:VLIFE,lineCheck:lineCheck,GOAL:GOAL,goalOk:goalOk,canPay:canPay,devAll:devAll,coverage:coverage,milestones:milestones,checkMilestones:checkMilestones,subPct:subPct,loanMax:loanMax,depCap:depCap,vcost:vcost,modeOk:modeOk,unlocked:unlocked,vtOk:vtOk,MS:MS,NETU:NETU,CT:CT,DEP:DEP,LOAN:LOAN,SUB:SUB,netLv:netLv,openAll:openAll,openCount:openCount,nodeOpen:nodeOpen,syncZones:syncZones,contracts:contracts,contractDefs:contractDefs,checkContracts:checkContracts,zonesList:zonesList,condValue:condValue,networkList:networkList,buyNetwork:buyNetwork,depBuild:depBuild,depCost:depCost,loanTake:loanTake,loanRepay:loanRepay,loanState:loanState,subsidy:subsidy,vehCount:vehCount,initX:initX,upgFx:upgFx,capOf:capOf,UPG:UPG,TRAF:TRAF,updateTraffic:updateTraffic,startEvent:startEvent,evtOn:evtOn,edgeKey:edgeKey,checkAch:checkAch,unlockAch:unlockAch,setSandbox:setSandbox,ACH:ACH,EVK:EVK,loadEvents:loadEvents,buyVehicle:buyVehicle,buySim:buySim,ZP:function(){return ZP},advisor:advisor,lineAnalysis:lineAnalysis,linePartners:linePartners,feederValue:feederValue,sellGain:sellGain,fleetNow:fleetNow,lineProfit:lineProfit,lineWait:lineWait,waitAt:waitAt,lineEarly:lineEarly,lineFill:lineFill,lineSatV:lineSatV,alertsList:alertsList,sellVehicle:sellVehicle,removeLine:removeLine,buyTaxi:buyTaxi,sellTaxi:sellTaxi,lineCost:lineCost,lineStats:lineStats,topDest:topDest,cityStats:cityStats,peakMult:peakMult,dayPhase:dayPhase,pxKm:function(){return pxKm},get KEY(){return KEY},get PROG(){return PROG},loadProg:loadProg,win:win,lose:lose}};
+  buildLine:buildLine,routeGeom:routeGeom,routeGraph:routeGraph,nearV:nearV,dijkstra:dijkstra,baseMs:function(){return baseT},linkTargets:linkTargets,renewLine:renewLine,wornN:wornN,upkeepOf:upkeepOf,VLIFE:VLIFE,lineCheck:lineCheck,GOAL:GOAL,goalOk:goalOk,canPay:canPay,devAll:devAll,coverage:coverage,milestones:milestones,checkMilestones:checkMilestones,subPct:subPct,loanMax:loanMax,depCap:depCap,vcost:vcost,modeOk:modeOk,unlocked:unlocked,vtOk:vtOk,MS:MS,NETU:NETU,CT:CT,DEP:DEP,LOAN:LOAN,SUB:SUB,netLv:netLv,openAll:openAll,openCount:openCount,nodeOpen:nodeOpen,syncZones:syncZones,contracts:contracts,contractDefs:contractDefs,checkContracts:checkContracts,zonesList:zonesList,condValue:condValue,networkList:networkList,buyNetwork:buyNetwork,depBuild:depBuild,depCost:depCost,loanTake:loanTake,loanRepay:loanRepay,loanState:loanState,subsidy:subsidy,vehCount:vehCount,initX:initX,upgFx:upgFx,capOf:capOf,UPG:UPG,TRAF:TRAF,updateTraffic:updateTraffic,startEvent:startEvent,evtOn:evtOn,edgeKey:edgeKey,checkAch:checkAch,unlockAch:unlockAch,setSandbox:setSandbox,ACH:ACH,EVK:EVK,loadEvents:loadEvents,buyVehicle:buyVehicle,buySim:buySim,ZP:function(){return ZP},vtOk:vtOk,sideSVG:sideSVG,unlockNeed:unlockNeed,advisor:advisor,lineAnalysis:lineAnalysis,linePartners:linePartners,feederValue:feederValue,sellGain:sellGain,fleetNow:fleetNow,lineProfit:lineProfit,lineWait:lineWait,waitAt:waitAt,lineEarly:lineEarly,lineFill:lineFill,lineSatV:lineSatV,alertsList:alertsList,sellVehicle:sellVehicle,removeLine:removeLine,buyTaxi:buyTaxi,sellTaxi:sellTaxi,lineCost:lineCost,lineStats:lineStats,topDest:topDest,cityStats:cityStats,peakMult:peakMult,dayPhase:dayPhase,pxKm:function(){return pxKm},get KEY(){return KEY},get PROG(){return PROG},loadProg:loadProg,win:win,lose:lose}};
 })();

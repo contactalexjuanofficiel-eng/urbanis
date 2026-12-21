@@ -347,7 +347,7 @@ test('bilan de la veille inchangé après un achat',()=>{
   const p0=h.lineProfit(l),st0=h.lineStats(l);
   ok(!h.lineEarly(l),'bilan disponible après une journée');
   ok(st0.net===st0.rev-st0.wage-st0.maint,'bénéfice = recettes - salaires - entretien');
-  const k=h.MODES[l.mode].veh[h.MODES[l.mode].veh.length-1];
+  const vv=h.MODES[l.mode].veh.filter(h.vtOk),k=vv[vv.length-1];
   ok(h.buyVehicle(l,k),'achat');
   ok(h.lineProfit(l)===p0,'bénéfice de la veille identique après achat ('+p0+' / '+h.lineProfit(l)+')');
   ok(h.lineStats(l).wage===st0.wage,'salaires de la veille identiques');
@@ -393,7 +393,7 @@ test('correspondances : chaque ligne ne compte que ses voyageurs',()=>{
 test('simulateur d\u2019achat : chiffres issus du jeu',()=>{
   const h=fresh('lille',{},44);run(h,75);h.S.money=50000;
   const l=h.S.lines[0];
-  h.MODES[l.mode].veh.forEach(k=>{
+  h.MODES[l.mode].veh.filter(h.vtOk).forEach(k=>{
     const x=h.buySim(l,k),m0=h.S.money,w0=h.lineStats(l).wageNow;
     ok(x.cost===Math.round(h.VT[k].cost*1)||x.cost>0,'prix '+k);
     ok(x.cashAfter===Math.round(m0-x.cost),'trésorerie restante '+k);
@@ -443,6 +443,26 @@ test('analyse de ligne sur 7 jours',()=>{
   const sh=h.S.lines.reduce((a,l)=>a+h.lineAnalysis(l).share,0);ok(Math.abs(sh-1)<0.01,'parts du réseau = 100 % ('+sh.toFixed(3)+')');
   // correspondances : entrantes d'une ligne = sortantes des autres vers elle
   let xin=0,xout=0;h.S.lines.forEach(l=>{const t=h.lineAnalysis(l).tot;xin+=t.xin;xout+=t.xout});ok(xin===xout&&xin>0,'correspondances équilibrées ('+xin+'/'+xout+')');
+});
+
+test('modèles de véhicules et illustrations',()=>{
+  const h=fresh('paris',{},48);const VT=h.VT;
+  Object.keys(VT).forEach(k=>{const v=VT[k];
+    ok(h.MODES[v.mode].veh.indexOf(k)>=0,'modèle rattaché à son mode '+k);
+    ok(v.cap>0&&v.cost>0&&v.wage>0&&v.len>0&&v.cars>=1&&typeof v.desc==='string','caractéristiques '+k);
+    const svg=h.sideSVG(k,'#e5484d');ok(/^<svg[\s\S]*<\/svg>$/.test(svg)&&svg.indexOf('NaN')<0&&svg.indexOf('undefined')<0,'illustration valide '+k);
+    ok(h.unlockNeed(k)>=h.unlockNeed(v.mode)&&h.unlockNeed(k)<=Math.max(h.unlockNeed(v.mode),h.S&&1+99),'seuil de déblocage '+k);
+  });
+  ok(h.sideSVG('std','"><script>').indexOf('<script>')<0,'couleur assainie');
+  ok(h.sideSVG('taxi').indexOf('<svg')===0,'taxi');
+  // déblocage progressif : au départ, minibus et bus seulement
+  {const r=fresh('paris',{empty:true,real:true},49);ok(r.vtOk('mini')&&r.vtOk('std')&&!r.vtOk('elec')&&!r.vtOk('metroA')&&!r.vtOk('train2'),'modèles verrouillés au départ (vraie partie)')}
+  fresh('paris',{},48);
+  // achat d'un modèle débloqué, sauvegarde et rechargement
+  h.S.money=1e6;ok(h.vtOk('elec')&&h.vtOk('train2'),'tout débloqué quand toutes les zones sont ouvertes');const l=h.S.lines.find(x=>x.mode==='bus');
+  if(l){ok(h.buyVehicle(l,'mini'),'achat minibus');h.save();h.startCity('paris');const l2=h.S.lines.find(x=>x.id===l.id);ok(l2&&l2.buses.some(b=>b.type==='mini'),'minibus sauvegardé');run(h,20);checkInv(h,'après minibus')}
+  // toutes les zones ouvertes (bac à sable) : tout est débloqué
+  h.X().openAll&&h.X().openAll();
 });
 
 console.log('\n'+passes+' vérifications réussies, '+fails+' échec(s)');
