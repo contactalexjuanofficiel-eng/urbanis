@@ -115,7 +115,7 @@ function homeView(eb){
 }
 function resetView(){var v=homeView(0);view.z=v.z;view.px=v.px;view.py=v.py}
 function zoomAt(sx,sy,f){
-  var nz=Math.max(0.8,Math.min(4,view.z*f)),k=scale*view.z,wx=(sx-ox-view.px)/k,wy=(sy-oy-view.py)/k;
+  var nz=Math.max(GEO?0.3:0.8,Math.min(GEO?8:4,view.z*f)),k=scale*view.z,wx=(sx-ox-view.px)/k,wy=(sy-oy-view.py)/k;
   view.z=nz;view.px=sx-ox-wx*scale*nz;view.py=sy-oy-wy*scale*nz;
 }
 
@@ -1171,13 +1171,19 @@ function paintBlock(c,n,b,bi,detail){
 }
 function polyPath(c,pts){c.beginPath();pts.forEach(function(p,i){i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y)})}
 // fond de carte réel (src/geo.js, généré par tools/geo_build.py) : couches décodées une fois par mise en page en Path2D
-var GEO=null,GEOA=null;
+var GEO=null,GEOA=null,GEOB=[];
 function geoBuild(proj){
   GEO=null;var g=window.TM_GEO&&window.TM_GEO[CITY.id];if(!g||typeof Path2D==='undefined')return;
   if(!GEOA){GEOA={};var al='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';for(var a=0;a<64;a++)GEOA[al.charCodeAt(a)]=a}
   var P={};
   try{
-    for(var key in g.L){var path=new Path2D();geoEach(g,key,function(la,lo,j){var p=proj(la,lo);if(j)path.lineTo(p.x,p.y);else path.moveTo(p.x,p.y)},function(){path.closePath()});P[key]=path}
+    GEOB=[];
+    if(g.L.b){var cur=null;geoEach(g,'b',function(la,lo,j){var p=proj(la,lo);if(!j){cur={p:[],h:10};GEOB.push(cur)}cur.p.push(p.x,p.y)},null,function(v){if(cur)cur.h=v});
+      var mpm=pxKm/1000;GEOB.forEach(function(b,bi){var sx=0,sy=0,n=b.p.length/2;for(var q=0;q<n;q++){sx+=b.p[2*q];sy+=b.p[2*q+1]}b.cx=sx/n;b.cy=sy/n;
+        var bd=1e9,bt='res',bz=-1;nodes.forEach(function(nd){var d=(nd.x-b.cx)*(nd.x-b.cx)+(nd.y-b.cy)*(nd.y-b.cy);if(d<bd){bd=d;bt=nd.type;bz=nd.i}});b.t=bt;b.n=bz;
+        b.v=((bi*2654435761)>>>0)%1000/1000;b.e=Math.min(9,b.h*mpm*2.2)});
+      GEOB.sort(function(a,b){return a.cy-b.cy});}
+    for(var key in g.L){if(key==='b')continue;var path=new Path2D();geoEach(g,key,function(la,lo,j){var p=proj(la,lo);if(j)path.lineTo(p.x,p.y);else path.moveTo(p.x,p.y)},function(){path.closePath()});P[key]=path}
     GEO=P;
   }catch(e){GEO=null}
 }
@@ -1225,6 +1231,28 @@ function paintGeo(c,k){
   // voies ferrées
   c.strokeStyle='#a19c94';c.lineWidth=mn(1.6,0.012*pk);c.stroke(P.rl);
   c.strokeStyle='#f6f3ec';c.lineWidth=mn(0.8,0.006*pk);c.setLineDash([4/k,4/k]);c.stroke(P.rl);c.setLineDash([]);
+}
+// bâtiments réels en relief : ombre portée, façades (côté sud-est éclairé) puis toit, teinte selon le type de quartier
+var BCOL={res:['#dce6ef','#a9bccd','#8ea4b8'],com:['#f4dcb8','#d9b07a','#c3955f'],off:['#e0d6ee','#b3a1cc','#9a87b8'],ind:['#dfe0e2','#b3b6bb','#9da1a7']};
+function shadeHex(h,f){var r=parseInt(h.substr(1,2),16),g=parseInt(h.substr(3,2),16),b=parseInt(h.substr(5,2),16);r=Math.round(Math.min(255,r*f));g=Math.round(Math.min(255,g*f));b=Math.round(Math.min(255,b*f));return 'rgb('+r+','+g+','+b+')'}
+function paintBuildings(c,k){
+  var B=GEOB,i,q,ox=-0.38,oy=-0.62,detail=k>0.7;
+  // ombres
+  c.fillStyle='rgba(60,50,35,.16)';c.beginPath();
+  for(i=0;i<B.length;i++){var b=B[i],p=b.p,e=b.e*0.9;c.moveTo(p[0]+e*0.6,p[1]+e*0.25);for(q=2;q<p.length;q+=2)c.lineTo(p[q]+e*0.6,p[q+1]+e*0.25);c.closePath()}
+  c.fill();
+  c.lineJoin='round';
+  for(i=0;i<B.length;i++){
+    var b=B[i],p=b.p,n=p.length,e=b.e,dx=ox*e,dy=oy*e,col=BCOL[b.t]||BCOL.res,f=0.94+b.v*0.12;
+    if(e>0.25){
+      // façades : un quadrilatère par arête, plus sombre si l'arête regarde vers la gauche
+      for(q=0;q<n;q+=2){var x1=p[q],y1=p[q+1],x2=p[(q+2)%n],y2=p[(q+3)%n],nx=y2-y1;
+        c.fillStyle=shadeHex(nx>0?col[2]:col[1],f);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.lineTo(x2+dx,y2+dy);c.lineTo(x1+dx,y1+dy);c.closePath();c.fill()}
+    }
+    c.beginPath();c.moveTo(p[0]+dx,p[1]+dy);for(q=2;q<n;q+=2)c.lineTo(p[q]+dx,p[q+1]+dy);c.closePath();
+    c.fillStyle=shadeHex(col[0],f);c.fill();
+    if(detail){c.lineWidth=0.35;c.strokeStyle=shadeHex(col[1],f);c.stroke()}
+  }
 }
 function paintWater(c,k,labelsOnly){
   var wi,names=WATER_NAMES[CITY.id]||[];
@@ -1360,7 +1388,7 @@ function paintBaseTop(c,k,geo){
   c.lineJoin='round';
   if(geo){
     // couloirs possibles entre quartiers : discrets, la vraie voirie est dessous
-    c.strokeStyle='rgba(120,110,90,.16)';c.lineWidth=Math.max(5,3/k);c.beginPath();edges.forEach(function(e){var a=nodes[e.a],b=nodes[e.b];c.moveTo(a.x,a.y);c.lineTo(b.x,b.y)});c.stroke();
+    c.strokeStyle='rgba(90,85,75,.32)';c.lineWidth=Math.max(1.2,1.4/k);c.setLineDash([5/k,5/k]);c.beginPath();edges.forEach(function(e){var a=nodes[e.a],b=nodes[e.b];c.moveTo(a.x,a.y);c.lineTo(b.x,b.y)});c.stroke();c.setLineDash([]);
   }else{
   c.strokeStyle='#cdc7b8';c.lineWidth=15;c.beginPath();edges.forEach(function(e){var a=nodes[e.a],b=nodes[e.b];c.moveTo(a.x,a.y);c.lineTo(b.x,b.y)});c.stroke();
   c.strokeStyle='#fdfcf8';c.lineWidth=11;c.beginPath();edges.forEach(function(e){var a=nodes[e.a],b=nodes[e.b];c.moveTo(a.x,a.y);c.lineTo(b.x,b.y)});c.stroke();
@@ -1368,9 +1396,8 @@ function paintBaseTop(c,k,geo){
   }
   // bâtiments
   var detail=k>0.55;
-  if(geo)c.globalAlpha=0.62;
-  nodes.forEach(function(nd){nd.blocks.forEach(function(b,bi){paintBlock(c,nd,b,bi,detail)})});
-  c.globalAlpha=1;
+  if(geo&&GEOB.length)paintBuildings(c,k);
+  else nodes.forEach(function(nd){nd.blocks.forEach(function(b,bi){paintBlock(c,nd,b,bi,detail)})});
   paintLinesBase(c,null);
 }
 var bc=null,bctx=null,bG={k:0,tx:0,ty:0,mx:0,my:0,cssW:0,cssH:0,cdpr:1},bK={city:'',nv:-1,sel:-2,nl:-1,anim:-1,cw:0,ch:0,dpr:0,W:0,H:0,h:0,ok:false},bV={z:0,px:0,py:0},lV={z:-1,px:0,py:0},tVC=0,baseT=0,baseDirtyFrame=false;
@@ -1379,7 +1406,31 @@ function isAnimating(l){return l._born>0&&nowS-l._born<1.25}
 var nowS=0,seenS=null;
 function nodeHash(){var m=nodes[0],q=nodes[nodes.length-1];return m.x*7+m.y*13+q.x*3+q.y}
 function baseKeyOK(){
-  return bK.ok&&bK.city===CITY.id&&bK.nv===netVersion&&bK.sel===S.sel&&bK.nl===S.lines.length&&bK.anim===animSig&&bK.cw===cw&&bK.ch===ch&&bK.dpr===dpr&&bK.W===W&&bK.H===H&&bK.h===curHash&&bK.S===S;
+  return bK.ok&&bK.city===CITY.id&&bK.nv===netVersion&&bK.sel===S.sel&&bK.nl===S.lines.length&&bK.anim===animSig&&bK.cw===cw&&bK.ch===ch&&bK.dpr===dpr&&bK.W===W&&bK.H===H&&bK.h===curHash&&bK.S===S&&bK.zo===openCount()+(S.sandbox?100:0);
+}
+// hors des zones ouvertes : la carte reste visible mais floutée et voilée (aperçu de ce qu'il reste à débloquer)
+var bcb=null,bcb2=null,bcm=null;
+function blurLocked(k,pw,ph,cd){
+  if(!bcb){bcb=document.createElement('canvas');bcb2=document.createElement('canvas')}
+  var w1=Math.max(8,Math.ceil(pw/3)),h1=Math.max(8,Math.ceil(ph/3)),w2=Math.max(4,Math.ceil(pw/7)),h2=Math.max(4,Math.ceil(ph/7));
+  bcb.width=w1;bcb.height=h1;bcb2.width=w2;bcb2.height=h2;
+  var a=bcb.getContext('2d'),b=bcb2.getContext('2d');if(!a||!b)return;
+  a.imageSmoothingEnabled=true;b.imageSmoothingEnabled=true;
+  a.drawImage(bc,0,0,w1,h1);b.drawImage(bcb,0,0,w2,h2);
+  var c=bctx,Ro=Math.max(80,1.5*pxKm),open=nodes.filter(function(n,i){return nodeOpen(i)});
+  // deux anneaux : flou léger en bordure de la zone ouverte, flou franc + voile au-delà ; les cercles des quartiers ouverts sont « gommés » du calque
+  if(!bcm)bcm=document.createElement('canvas');if(bcm.width!==pw||bcm.height!==ph){bcm.width=pw;bcm.height=ph}
+  var m=bcm.getContext('2d');if(!m)return;
+  function pass(R,img,veil){
+    m.setTransform(1,0,0,1,0,0);m.globalCompositeOperation='source-over';m.clearRect(0,0,pw,ph);m.imageSmoothingEnabled=true;m.drawImage(img,0,0,pw,ph);
+    if(veil){m.fillStyle=veil;m.fillRect(0,0,pw,ph)}
+    m.globalCompositeOperation='destination-out';m.setTransform(c.getTransform());m.fillStyle='#000';m.beginPath();
+    open.forEach(function(n){m.moveTo(n.x+R,n.y);m.arc(n.x,n.y,R,0,6.2832)});m.fill();
+    m.globalCompositeOperation='source-over';m.setTransform(1,0,0,1,0,0);
+    c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(bcm,0,0);c.restore();
+  }
+  pass(Ro,bcb,'rgba(230,232,232,.12)');
+  pass(Ro*1.25,bcb2,'rgba(226,229,230,.22)');
 }
 function renderBase(){
   var k=scale*view.z,t0=performance.now(),mx=cw*0.2,my=ch*0.2,cssW=cw+2*mx,cssH=ch+2*my;
@@ -1393,8 +1444,9 @@ function renderBase(){
   ctx.setTransform(cd*k,0,0,cd*k,cd*(bG.tx+mx),cd*(bG.ty+my));
   ctx.lineCap='round';ctx.lineJoin='round';
   paintBase(k);
+  if(GEO)blurLocked(k,pw,ph,cd);
   ctx=main;
-  bK.ok=true;bK.city=CITY.id;bK.nv=netVersion;bK.sel=S.sel;bK.nl=S.lines.length;bK.anim=animSig;bK.cw=cw;bK.ch=ch;bK.dpr=dpr;bK.W=W;bK.H=H;bK.h=curHash;bK.S=S;
+  bK.ok=true;bK.city=CITY.id;bK.nv=netVersion;bK.sel=S.sel;bK.nl=S.lines.length;bK.anim=animSig;bK.cw=cw;bK.ch=ch;bK.dpr=dpr;bK.W=W;bK.H=H;bK.h=curHash;bK.S=S;bK.zo=openCount()+(S.sandbox?100:0);
   bV.z=view.z;bV.px=view.px;bV.py=view.py;
   baseT=performance.now()-t0;baseDirtyFrame=true;
 }
@@ -3170,7 +3222,7 @@ function drawZones(k){
       if(x<-R||x>cw+R||y<-R||y>ch+R)return;vis++;
       ctx.moveTo(x+R,y);ctx.arc(x,y,R,0,6.2832);
     });
-    if(vis){ctx.fillStyle='rgba(28,36,40,.22)';ctx.fill('nonzero')}
+    if(vis&&!GEO){ctx.fillStyle='rgba(28,36,40,.22)';ctx.fill('nonzero')}
     if(!cnt)return;
     // cartouche sur le quartier de la zone le plus éloigné des quartiers ouverts (évite de masquer leurs noms)
     var bi=ids[0],bd=-1;ids.forEach(function(i){var m=1e9;nodes.forEach(function(q){if(nodeOpen(q.i))m=Math.min(m,dist(q,nodes[i]))});if(m>bd){bd=m;bi=i}});

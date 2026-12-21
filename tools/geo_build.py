@@ -25,11 +25,11 @@ def enc_u(v, out):
         if not v: break
 
 class Enc:
-    def __init__(s, bb):
-        s.bb = bb; s.out = []; s.px = 0; s.py = 0; s.n = 0
+    def __init__(s, bb, q=None):
+        s.bb = bb; s.out = []; s.px = 0; s.py = 0; s.n = 0; s.Q = q or Q
     def q(s, x, y):
         x1, y1, x2, y2 = s.bb
-        return round((x - x1) / (x2 - x1) * Q), round((y2 - y) / (y2 - y1) * Q)
+        return round((x - x1) / (x2 - x1) * s.Q), round((y2 - y) / (y2 - y1) * s.Q)
     def pts(s, coords):
         qs = []
         for x, y in coords:
@@ -74,9 +74,19 @@ GREEN = {'park', 'garden', 'grass', 'recreation_ground', 'golf', 'allotments', '
 WATER_POLY = {'ocean', 'sea', 'river', 'lake', 'water', 'reservoir', 'pond', 'canal', 'basin', 'bay', 'lagoon', 'dock', 'harbour', 'oxbow'}
 WATER_LINE = {'river', 'canal'}
 
+NODES = json.load(open(os.path.join(CACHE, 'nodes.json')))
+QB = 65535   # grille fine pour les bâtiments
+RB = 320     # rayon (m) des bâtiments gardés autour de chaque quartier
+NB = 170     # au plus NB bâtiments par quartier (les plus grands)
+CLS_H = {'house': 7, 'detached': 7, 'residential': 12, 'apartments': 18, 'commercial': 14, 'retail': 9, 'office': 24,
+         'industrial': 9, 'warehouse': 8, 'church': 20, 'cathedral': 30, 'train_station': 16, 'hospital': 18, 'school': 12}
+
 def build(city):
     x1, y1, x2, y2 = B[city]; bb = (x1, y1, x2, y2); clip = box(x1, y1, x2, y2)
     mx, my = deg_m((y1 + y2) / 2)
+    ns = NODES[city]; la = [n[1] for n in ns]; lo = [n[2] for n in ns]
+    ix, iy = (max(lo) - min(lo)) * 0.3, (max(la) - min(la)) * 0.3
+    inner = box(min(lo) - ix, min(la) - iy, max(lo) + ix, max(la) + iy)  # petites rues et zones industrielles : centre seulement
     tol = lambda m: m / my  # tolérance en degrés pour m mètres
     L = {}
     def area_m2(p): return p.area * mx * my
@@ -104,10 +114,11 @@ def build(city):
         cl = r['class']; st = r['subtype']
         tgt = eg if (cl in GREEN or st == 'park') else ec if cl == 'cemetery' else ei if cl in ('industrial', 'railway', 'brownfield') else None
         if tgt is None: continue
-        g = wkb.loads(r['geometry']).intersection(clip)
+        g = wkb.loads(r['geometry']).intersection(inner if tgt is ei else clip)
         for p in parts(g, 'poly'):
-            if area_m2(p) < (2500 if tgt is eg else 8000): continue
-            p = p.simplify(tol(7), preserve_topology=True)
+            far = not p.intersects(inner)  # hors du centre : seulement les grandes surfaces, plus simplifiées
+            if area_m2(p) < (40000 if far else 2500 if tgt is eg else 8000): continue
+            p = p.simplify(tol(16 if far else 7), preserve_topology=True)
             for pp in parts(p, 'poly'): tgt.poly(pp)
     L['g'] = eg.s(); L['c'] = ec.s(); L['i'] = ei.s()
 
@@ -121,18 +132,50 @@ def build(city):
                 if r['class'] in cls: k = kk
         elif r['subtype'] == 'rail' and r['class'] == 'standard_gauge': k = 'rl'
         if not k: continue
-        g = wkb.loads(r['geometry']).intersection(clip)
+        if k == 'r2' and r['class'] == 'tertiary':
+            g = wkb.loads(r['geometry']).intersection(inner)
+        else:
+            g = wkb.loads(r['geometry']).intersection(inner if k == 'r3' else clip)
         groups[k] += parts(g, 'line')
     for k, ls in groups.items():
         e = Enc(bb)
         if ls:
             m = linemerge(ls)
             for l in parts(m, 'line'):
-                l = l.simplify(tol(6 if k == 'r3' else 8))
+                l = l.simplify(tol(6 if k == 'r3' else 8 if l.intersects(inner) else 14))
                 if l.length * my < (25 if k == 'r3' else 10): continue
                 e.line(l.coords)
         L[k] = e.s()
-    return {'bb': [round(v, 5) for v in bb], 'q': Q, 'L': L}
+    # bâtiments réels autour des quartiers : empreinte simplifiée + hauteur (m)
+    import math
+    eb = Enc(bb, QB); fp = os.path.join(CACHE, city + '_building.parquet'); nb = 0
+    if os.path.exists(fp):
+        t = pq.read_table(fp).to_pylist(); per = [[] for _ in ns]; seen = set()
+        for r in t:
+            g = wkb.loads(r['geometry'])
+            if g.geom_type == 'MultiPolygon': g = max(g.geoms, key=lambda q: q.area)
+            if g.geom_type != 'Polygon': continue
+            a = area_m2(g)
+            if a < 40: continue
+            c = g.centroid
+            best = None
+            for i, (_, nla, nlo) in enumerate(ns):
+                d = math.hypot((c.x - nlo) * mx, (c.y - nla) * my)
+                if d < RB and (best is None or d < best[0]): best = (d, i)
+            if not best: continue
+            h = r['height'] or ((r['num_floors'] or 0) * 3.1) or CLS_H.get(r['class'] or '', 10 if a < 400 else 14)
+            per[best[1]].append((a, g, h))
+        for lst in per:
+            lst.sort(key=lambda x: -x[0])
+            for a, g, h in lst[:NB]:
+                g = orient(Polygon(g.exterior).simplify(tol(1.2), preserve_topology=True), 1.0)
+                if g.is_empty or g.geom_type != 'Polygon': continue
+                qs = eb.pts(g.exterior.coords)
+                if len(qs) < 4: continue
+                enc_u(1, eb.out); eb.ring(qs[:-1] if qs[0] == qs[-1] else qs); enc_u(max(3, min(250, round(h))), eb.out); nb += 1
+    L['b'] = eb.s()
+    print('  bâtiments', nb)
+    return {'bb': [round(v, 5) for v in bb], 'q': Q, 'qk': {'b': QB}, 'ex': {'b': 1}, 'L': L}
 
 out = {}
 for c in B:

@@ -2,6 +2,7 @@
 # dans la zone de la ville : eau, occupation du sol, routes et voies ferrées.
 #   pip install pyarrow shapely
 #   python3 tools/geo_fetch.py <dossier cache>      (puis python3 tools/geo_build.py <dossier cache>)
+# Emprise : quartiers + 80 % de marge (on voit au-delà de la zone jouable, floutée) ; geo_build.py limite les petites rues au centre.
 # Accès anonyme au bucket public S3 « overturemaps-us-west-2 » ; filtre par emprise (bbox) : quelques secondes par couche.
 import sys, os, json, re
 import pyarrow.fs as pf, pyarrow.dataset as ds, pyarrow.compute as pc, pyarrow.parquet as pq
@@ -15,7 +16,7 @@ print('version Overture :', rel.split('/')[-1])
 
 def bboxes():
     import subprocess
-    js = "global.window={};eval(require('fs').readFileSync(process.argv[1],'utf8'));const o={};for(const c of window.TM_CITIES){const la=c.nodes.map(n=>n[1]),lo=c.nodes.map(n=>n[2]);const a=Math.min(...la),b=Math.max(...la),x=Math.min(...lo),y=Math.max(...lo),mx=(y-x)*0.25,my=(b-a)*0.25;o[c.id]=[x-mx,a-my,y+mx,b+my]}console.log(JSON.stringify(o))"
+    js = "global.window={};eval(require('fs').readFileSync(process.argv[1],'utf8'));const o={};for(const c of window.TM_CITIES){const la=c.nodes.map(n=>n[1]),lo=c.nodes.map(n=>n[2]);const a=Math.min(...la),b=Math.max(...la),x=Math.min(...lo),y=Math.max(...lo),mx=(y-x)*0.8,my=(b-a)*0.8;o[c.id]=[x-mx,a-my,y+mx,b+my]}console.log(JSON.stringify(o))"
     return json.loads(subprocess.check_output(['node', '-e', js, os.path.join(ROOT, 'src', 'data.js')]))
 
 B = bboxes()
