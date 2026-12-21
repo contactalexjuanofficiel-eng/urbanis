@@ -656,7 +656,17 @@ window.TM_I18N={
 "La Deûle": "The Deûle",
 "Plan de mobilité réalisé en {d} jour{d#|s}": "Mobility plan completed in {d} day{d#|s}",
 "Plan de mobilité pas encore réalisé": "Mobility plan not completed yet",
-"Plans simplifiés d’après la géographie réelle des villes (quartiers, fleuves, parcs).": "Simplified maps based on the real geography of each city (districts, rivers, parks)."
+"Plans simplifiés d’après la géographie réelle des villes (quartiers, fleuves, parcs).": "Simplified maps based on the real geography of each city (districts, rivers, parks).",
+"{l} : véhicules usés, renouvelle-les dans la fiche de la ligne": "{l}: worn vehicles, renew them in the line panel",
+"Dépenses": "Expenses",
+"Salaires et entretien": "Wages and upkeep",
+"Entretien du réseau": "Network upkeep",
+"Entretien {m}/jour": "Upkeep {m}/day",
+"{n} véhicule{n#|s} usé{n#|s}": "{n} worn vehicle{n#|s}",
+"Un véhicule s’use après {d} jours : il roule 12 % moins vite et coûte des réparations.": "A vehicle wears out after {d} days: it runs 12% slower and costs repairs.",
+"Renouveler · {m}": "Renew · {m}",
+"Véhicules renouvelés": "Vehicles renewed",
+"Usure : le plus ancien véhicule a {a} jour{a#|s} sur {d}.": "Wear: the oldest vehicle is {a} day{a#|s} old out of {d}."
 },
 "es": {
 "Bus": "Autobús",
@@ -1311,7 +1321,17 @@ window.TM_I18N={
 "La Deûle": "El Deûle",
 "Plan de mobilité réalisé en {d} jour{d#|s}": "Plan de movilidad completado en {d} día{d#|s}",
 "Plan de mobilité pas encore réalisé": "Plan de movilidad aún no completado",
-"Plans simplifiés d’après la géographie réelle des villes (quartiers, fleuves, parcs).": "Planos simplificados según la geografía real de las ciudades (barrios, ríos, parques)."
+"Plans simplifiés d’après la géographie réelle des villes (quartiers, fleuves, parcs).": "Planos simplificados según la geografía real de las ciudades (barrios, ríos, parques).",
+"{l} : véhicules usés, renouvelle-les dans la fiche de la ligne": "{l}: vehículos desgastados, renuévalos en la ficha de la línea",
+"Dépenses": "Gastos",
+"Salaires et entretien": "Salarios y mantenimiento",
+"Entretien du réseau": "Mantenimiento de la red",
+"Entretien {m}/jour": "Mantenimiento {m}/día",
+"{n} véhicule{n#|s} usé{n#|s}": "{n} vehículo{n#|s} desgastado{n#|s}",
+"Un véhicule s’use après {d} jours : il roule 12 % moins vite et coûte des réparations.": "Un vehículo se desgasta tras {d} días: va un 12 % más lento y cuesta reparaciones.",
+"Renouveler · {m}": "Renovar · {m}",
+"Véhicules renouvelés": "Vehículos renovados",
+"Usure : le plus ancien véhicule a {a} jour{a#|s} sur {d}.": "Desgaste: el vehículo más antiguo tiene {a} día{a#|s} de {d}."
 },
 "de": {
 "Bus": "Bus",
@@ -1966,6 +1986,16 @@ window.TM_I18N={
 "La Deûle": "Die Deûle",
 "Plan de mobilité réalisé en {d} jour{d#|s}": "Mobilitätsplan erfüllt in {d} Tag{d#|en}",
 "Plan de mobilité pas encore réalisé": "Mobilitätsplan noch nicht erfüllt",
-"Plans simplifiés d’après la géographie réelle des villes (quartiers, fleuves, parcs).": "Vereinfachte Pläne nach der echten Geografie der Städte (Viertel, Flüsse, Parks)."
+"Plans simplifiés d’après la géographie réelle des villes (quartiers, fleuves, parcs).": "Vereinfachte Pläne nach der echten Geografie der Städte (Viertel, Flüsse, Parks).",
+"{l} : véhicules usés, renouvelle-les dans la fiche de la ligne": "{l}: abgenutzte Fahrzeuge, erneuere sie in der Linienansicht",
+"Dépenses": "Ausgaben",
+"Salaires et entretien": "Löhne und Wartung",
+"Entretien du réseau": "Netzwartung",
+"Entretien {m}/jour": "Wartung {m}/Tag",
+"{n} véhicule{n#|s} usé{n#|s}": "{n} abgenutzte{n#s|} Fahrzeug{n#|e}",
+"Un véhicule s’use après {d} jours : il roule 12 % moins vite et coûte des réparations.": "Ein Fahrzeug nutzt sich nach {d} Tagen ab: Es fährt 12 % langsamer und kostet Reparaturen.",
+"Renouveler · {m}": "Erneuern · {m}",
+"Véhicules renouvelés": "Fahrzeuge erneuert",
+"Usure : le plus ancien véhicule a {a} jour{a#|s} sur {d}.": "Verschleiß: Das älteste Fahrzeug ist {a} Tag{a#|e} von {d} alt."
 }
 };

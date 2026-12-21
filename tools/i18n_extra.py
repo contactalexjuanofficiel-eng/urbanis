@@ -152,6 +152,16 @@ X={
 "Mention excellence : en {d} jours":["Excellence award: within {d} days","Mención excelencia: en {d} días","Auszeichnung Exzellenz: in {d} Tagen"],
 "Contrat {a}/{b} : {c}":["Contract {a}/{b}: {c}","Contrato {a}/{b}: {c}","Vertrag {a}/{b}: {c}"],
 "Atteindre {m} en caisse":["Reach {m} in the bank","Alcanzar {m} en caja","{m} in der Kasse erreichen"],
+"{l} : véhicules usés, renouvelle-les dans la fiche de la ligne":["{l}: worn vehicles, renew them in the line panel","{l}: vehículos desgastados, renuévalos en la ficha de la línea","{l}: abgenutzte Fahrzeuge, erneuere sie in der Linienansicht"],
+"Dépenses":["Expenses","Gastos","Ausgaben"],
+"Salaires et entretien":["Wages and upkeep","Salarios y mantenimiento","Löhne und Wartung"],
+"Entretien du réseau":["Network upkeep","Mantenimiento de la red","Netzwartung"],
+"Entretien {m}/jour":["Upkeep {m}/day","Mantenimiento {m}/día","Wartung {m}/Tag"],
+"{n} véhicule{n#|s} usé{n#|s}":["{n} worn vehicle{n#|s}","{n} vehículo{n#|s} desgastado{n#|s}","{n} abgenutzte{n#s|} Fahrzeug{n#|e}"],
+"Un véhicule s\u2019use après {d} jours : il roule 12 % moins vite et coûte des réparations.":["A vehicle wears out after {d} days: it runs 12% slower and costs repairs.","Un vehículo se desgasta tras {d} días: va un 12 % más lento y cuesta reparaciones.","Ein Fahrzeug nutzt sich nach {d} Tagen ab: Es fährt 12 % langsamer und kostet Reparaturen."],
+"Renouveler · {m}":["Renew · {m}","Renovar · {m}","Erneuern · {m}"],
+"Véhicules renouvelés":["Vehicles renewed","Vehículos renovados","Fahrzeuge erneuert"],
+"Usure : le plus ancien véhicule a {a} jour{a#|s} sur {d}.":["Wear: the oldest vehicle is {a} day{a#|s} old out of {d}.","Desgaste: el vehículo más antiguo tiene {a} día{a#|s} de {d}.","Verschleiß: Das älteste Fahrzeug ist {a} Tag{a#|e} von {d} alt."],
 }
 js=open(d+'/src/i18n.js',encoding='utf-8').read()
 a=js.index('window.TM_I18N=')+15;b=js.rindex(';')

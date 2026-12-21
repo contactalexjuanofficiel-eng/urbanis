@@ -231,13 +231,21 @@ test('comptabilité : pas de double comptage de recettes',()=>{
   const m0=S.money,g0=S.msGain||0;let rew=0;
   const oc=h.checkMissions;
   run(h,60*6);
-  let rev=S.dayRev,wage=0,sub=0,intr=0,rep=0;S.hist.forEach(x=>{rev+=x.rev;wage+=x.wage;sub+=x.sub||0;intr+=x.interest||0;rep+=x.repaid||0});
+  let rev=S.dayRev,wage=0,sub=0,intr=0,rep=0;S.hist.forEach(x=>{rev+=x.rev;wage+=x.wage+(x.maint||0);sub+=x.sub||0;intr+=x.interest||0;rep+=x.repaid||0});
   // msGain = missions + jalons + primes de contrats (tous crédités hors recettes) ; subvention, intérêts et remboursements viennent de l'historique
   const missions=(S.msGain||0)-g0;
   ok(Math.abs((S.money-m0)-(rev-wage+sub-intr-rep+missions))<2,'Δargent = recettes − salaires + subvention − prêt + primes ('+Math.round(S.money-m0)+' vs '+Math.round(rev-wage+sub-intr-rep+missions)+')');
   let by=0;for(const k in S.dayRevBy)by+=S.dayRevBy[k];ok(Math.abs(by-S.dayRev)<1e-6,'ventilation par mode = recettes du jour');
   let linesRev=0;S.lines.forEach(l=>linesRev+=l.rev);
   ok(linesRev<=S.dayRev+1e-6,'recettes de lignes ≤ recettes du jour');
+});
+test('usure : véhicules usés, entretien et renouvellement',()=>{
+  const h=fresh('lyon',{},18);const S=h.S;const l=S.lines[0];
+  ok(h.upkeepOf(l)>0,'entretien quotidien > 0');
+  l.buses.forEach(b=>b.age=h.VLIFE[b.type]);ok(h.wornN(l)===l.buses.length,'véhicules usés détectés');
+  const u=h.upkeepOf(l);S.money=1e6;ok(h.renewLine(l),'renouvellement accepté');ok(h.wornN(l)===0&&h.upkeepOf(l)<u,'renouvellement remet à neuf');
+  ok(!h.renewLine(l),'rien à renouveler ensuite');
+  l.buses[0].age=7;h.save();const city=h.S.city||'lyon';h.startCity(city);ok(h.S.lines[0].buses[0].age===7,'âge sauvegardé et restauré');
 });
 test('vitesse : résultat indépendant du pas de temps',()=>{
   function sim(chunk){

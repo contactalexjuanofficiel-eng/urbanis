@@ -239,12 +239,20 @@ function netChanged(){
 function addVeh(l,type){
   if(!type||!VT[type]||VT[type].mode!==l.mode)type=MODES[l.mode].first;
   var k=Math.floor(Math.random()*l.legs.length);
-  l.buses.push({type:type||MODES[l.mode].first,k:k,dir:Math.random()<.5?1:-1,d:Math.random()*l.legs[k].len*0.8,dwell:0,load:[]});
+  l.buses.push({type:type||MODES[l.mode].first,age:0,k:k,dir:Math.random()<.5?1:-1,d:Math.random()*l.legs[k].len*0.8,dwell:0,load:[]});
 }
 function usedColor(){
   for(var i=0;i<COLORS.length;i++){if(!S.lines.some(function(l){return l.color===COLORS[i]}))return COLORS[i]}
   return COLORS[0];
 }
+// usure : un véhicule est « usé » après VLIFE jours ; il roule moins vite et coûte des réparations jusqu'à son renouvellement
+var VLIFE={std:18,art:20,tram:30,metro:40,train:40};
+function worn(b){return (b.age||0)>=VLIFE[b.type]}
+function wornN(l){return l.buses.filter(worn).length}
+function upkeepOf(l){var u=Math.round(l.stops.length*MODES[l.mode].stop*0.03);l.buses.forEach(function(b){if(worn(b))u+=Math.round(wageOf(b.type)*0.5)});return u}
+function upkeepTotal(){return S.lines.reduce(function(a,l){return a+upkeepOf(l)},0)}
+function renewCost(l){var c=0;l.buses.forEach(function(b){if(worn(b))c+=Math.round(vcost(b.type)*0.5)});return c}
+function renewLine(l){var c=renewCost(l);if(!c||!canPay(c))return false;S.money-=c;l.buses.forEach(function(b){if(worn(b))b.age=0});return true}
 function wageOf(type){return Math.round(VT[type].wage*CITY.wage)}
 function taxiWage(){return Math.round(TAXI.wage*CITY.wage)}
 function sc(){return Math.max(0.8,Math.min(4,Math.sqrt(CITY.goal/30000)))}
@@ -708,15 +716,15 @@ function coverage(){
   return{pct:tot?Math.round(1000*cov/tot)/10:0,byNode:by};
 }
 function endDay(){
-  var w=0,by={},k;S.lines.forEach(function(l){w+=wagesOf(l);l.revPrev=l.rev;l.rev=0;l.paxPrev=l.dayPax|0;l.dayPax=0});
+  var w=0,by={},k,mt=0,newWorn=[];S.lines.forEach(function(l){w+=wagesOf(l);mt+=upkeepOf(l);var w0=wornN(l);l.buses.forEach(function(b){b.age=(b.age||0)+1});if(wornN(l)>w0)newWorn.push(l);l.revPrev=l.rev;l.rev=0;l.paxPrev=l.dayPax|0;l.dayPax=0});
   w+=S.taxis.length*taxiWage();
-  S.money-=w;S.lastRev=S.dayRev;S.lastWage=w;
+  S.money-=w+mt;S.lastRev=S.dayRev;S.lastWage=w;S.lastMaint=mt;
   var sub=Math.round(S.dayRev*subPct()),intr=0,rep=0;S.money+=sub;
   if(S.loan>0){intr=Math.round(S.loan*LOAN.rate);rep=Math.min(S.loan,Math.max(1,Math.round(S.loan*LOAN.repay)));S.money-=intr+rep;S.loan-=rep;if(S.loan<1)S.loan=0}
   for(k in S.dayRevBy){by[k]=Math.round(S.dayRevBy[k]);S.dayRevBy[k]=0}
-  S.hist.push({d:S.day,rev:Math.round(S.dayRev),wage:w,net:Math.round(S.dayRev+sub-w-intr),ticket:Math.round(S.dayRev),sub:sub,ops:w,interest:intr,repaid:rep,debt:Math.round(S.loan),pax:S.dayPax,lost:S.dayLost,sat:+S.sat.toFixed(3),money:Math.round(S.money),by:by,veh:S.lines.reduce(function(a,l){return a+l.buses.length},0),taxis:S.taxis.length});
+  S.hist.push({d:S.day,rev:Math.round(S.dayRev),wage:w,net:Math.round(S.dayRev+sub-w-mt-intr),maint:mt,ticket:Math.round(S.dayRev),sub:sub,ops:w,interest:intr,repaid:rep,debt:Math.round(S.loan),pax:S.dayPax,lost:S.dayLost,sat:+S.sat.toFixed(3),money:Math.round(S.money),by:by,veh:S.lines.reduce(function(a,l){return a+l.buses.length},0),taxis:S.taxis.length});
   if(S.hist.length>200)S.hist.shift();
-  if(S.lines.length&&S.dayRev+sub-w-intr>0)S.streak++;else S.streak=0;
+  if(S.lines.length&&S.dayRev+sub-w-mt-intr>0)S.streak++;else S.streak=0;
   if(S.dayLost===0&&S.dayPax>=20){S.zeroN++;unlockAch('zero')}
   if(S.dayPax+S.dayLost>=30){var lr=Math.round(1000*S.dayLost/(S.dayPax+S.dayLost))/10;if(lr<(S.cb.loss===undefined?100:S.cb.loss))S.cb.loss=lr}
   S.dayRev=0;S.dayPax=0;S.dayLost=0;S.day++;
@@ -727,7 +735,8 @@ function endDay(){
     else if(S.sat<0.4&&n.rate>n.base*0.7)n.rate*=0.97;
   });
   checkAch();
-  if(S.lines.length||S.taxis.length)dayCard(S.day-1,S.lastRev,w);
+  if(S.lines.length||S.taxis.length)dayCard(S.day-1,S.lastRev,w+mt);
+  if(newWorn.length&&!S.sandbox)toast(_t('{l} : véhicules usés, renouvelle-les dans la fiche de la ligne',{l:lineLabel(newWorn[0])}),'warn');
   save();
 }
 function sanity(){
@@ -815,6 +824,7 @@ function updateTraffic(){
 function busSpeedF(b,fx){
   var f=1,c=S.cong[b.ek];
   if(c)f=1-(1-c)*fx.cong;
+  if(worn(b))f*=0.88;
   if(S.evt){
     if(S.evt.kind==='meteo')f*=0.85;
     else if(S.evt.kind==='travaux'&&b.ek===S.evt.ek)f*=0.5;
@@ -1756,7 +1766,7 @@ function fk(n){var a=Math.abs(n);return a>=1000?nfmt(Math.round(n/100)/10,{maxim
 function lcm(x){return LANG==='de'?x:x.toLowerCase()}
 function modeLabel(m){return tr(MODES[m].name)}
 function lineLabel(l){return tr(MODES[l.mode].name)+' '+(S.lines.indexOf(l)+1)}
-function lineProfit(l){return (l.revPrev||0)-wagesOf(l)}
+function lineProfit(l){return (l.revPrev||0)-wagesOf(l)-upkeepOf(l)}
 function mbtn(label,icn,cls,fn,aria){
   var b=el('button','btn '+(cls||''));b.type='button';
   if(icn)b.appendChild(icEl(icn));
@@ -1793,7 +1803,7 @@ function dayCard(day,rev,wage,keep){
   var x=mbtn('','close','ghost sm x',function(){hideDayCard()},'Fermer le résumé');x.style.minWidth='44px';x.style.padding='0';h.appendChild(x);
   c.appendChild(h);
   var g=el('div','dg');
-  [['Recettes',fmt(rev)],['Salaires','−'+fmt(wage)],['Bénéfice',sgn(prof)]].forEach(function(r,i){var d=el('div','',r[0]);var b=el('b',i===2?(prof>=0?'pos':'neg'):'',r[1]);d.appendChild(b);g.appendChild(d)});
+  [['Recettes',fmt(rev)],['Dépenses','−'+fmt(wage)],['Bénéfice',sgn(prof)]].forEach(function(r,i){var d=el('div','',r[0]);var b=el('b',i===2?(prof>=0?'pos':'neg'):'',r[1]);d.appendChild(b);g.appendChild(d)});
   c.appendChild(g);
   var worst=nodes.filter(function(n){return n.q.length>0}).sort(function(a,b){return b.q.length-a.q.length}).slice(0,3);
   var q=el('div','dq');
@@ -2121,7 +2131,7 @@ function linePanel(box,l){
   [['Véhicules',String(l.buses.length)],['Recettes hier',fmt(l.revPrev||0)],['Bénéfice/j',early?'—':sgn(p)]].forEach(function(r,i){var d=el('div');d.appendChild(el('small','',r[0]));d.appendChild(el('b',i===2&&!early?(p>=0?'pos':'neg'):'',r[1]));g.appendChild(d)});
   box.appendChild(g);
   var badge=early?pill('Trop tôt pour juger','warn','clock'):p>=0?pill('Rentable','good','check'):pill('Déficitaire','bad','alert');
-  var row=el('div','row wrap');row.style.marginBottom='8px';row.appendChild(badge);row.appendChild(pill(_t('Salaires {m}/jour',{m:fmt(wg)})));row.appendChild(pill(_t('Aujourd\u2019hui {m}',{m:sgn(l.rev||0)})));row.appendChild(pill(_t('{n} passagers',{n:nfmt(l.pax)}),'',null));box.appendChild(row);
+  var row=el('div','row wrap');row.style.marginBottom='8px';row.appendChild(badge);row.appendChild(pill(_t('Salaires {m}/jour',{m:fmt(wg)})));row.appendChild(pill(_t('Entretien {m}/jour',{m:fmt(upkeepOf(l))})));row.appendChild(pill(_t('Aujourd\u2019hui {m}',{m:sgn(l.rev||0)})));row.appendChild(pill(_t('{n} passagers',{n:nfmt(l.pax)}),'',null));box.appendChild(row);
   box.appendChild(el('div','sect','Arrêts · passagers en attente'));
   var sg=el('div','stops'),hot=0;
   l.stops.forEach(function(s,i){var n=nodes[s],sp=el('span','stp'+(n.q.length>18?' hot':''));if(n.q.length>18)hot++;sp.textContent=(i+1)+'. '+n.name+(n.q.length?' · '+n.q.length:'');sg.appendChild(sp)});
@@ -2139,6 +2149,13 @@ function linePanel(box,l){
     if(!vtOk(k))rw.appendChild(el('div','why lk',xerrText('locked')));else if(!depFree(1))rw.appendChild(el('div','why',xerrText('depot')));else if(short>0)rw.appendChild(el('div','why',_t('Il manque {m}',{m:fmt(short)})));
     box.appendChild(rw);
   });
+  var wn=wornN(l);
+  if(wn){
+    var rc=renewCost(l),wb=el('div','cat');wb.appendChild(el('h4','',_t('{n} véhicule{n#|s} usé{n#|s}',{n:wn})));
+    wb.appendChild(el('p','note',_t('Un véhicule s\u2019use après {d} jours : il roule 12 % moins vite et coûte des réparations.',{d:VLIFE[l.buses[0].type]})));
+    var rb=mbtn(_t('Renouveler · {m}',{m:fmt(rc)}),'gear','pri block',function(){if(!renewLine(l)){err(_t('Il manque {m}',{m:fmt(Math.max(0,renewCost(l)-S.money))}));return}SFX.build();toast(tr('Véhicules renouvelés'),'good');refreshUI();save()});
+    setDisabled(rb,!canPay(rc));wb.appendChild(rb);box.appendChild(wb);
+  }else if(l.buses.length){var yo=Math.max.apply(null,l.buses.map(function(b){return b.age|0})),lf=VLIFE[l.buses[0].type];box.appendChild(el('div','note',_t('Usure : le plus ancien véhicule a {a} jour{a#|s} sur {d}.',{a:yo,d:lf})))}
   upgradeUI(box,l);
   var rm=null;l.buses.forEach(function(b){if(!rm||b.load.length<rm.load.length)rm=b});var refund=rm?VT[rm.type].cost/2:0;
   var rr=mbtn(_t('Retirer un véhicule · +{m}',{m:fmt(refund)}),'minus','block',function(){
@@ -2927,20 +2944,20 @@ function financesSheet(box){
   if(X()&&X().loan)act('Prêt','wallet','',function(){UI.fp=UI.fp==='loan'?null:'loan';renderSheet()});
   box.appendChild(A);
   if(UI.fp==='ticket')ticketPanel(box);else if(UI.fp==='loan')loanPanel(box);
-  var wt=wagesTotal(),sub=xcall('subsidy',null),subv=sub?(typeof sub.estimate==='number'?sub.estimate:+sub.amount||0):0,lst=xcall('loan.state',null)||{},intr=Math.round((+lst.debt||0)*(typeof lst.rate==='number'?lst.rate:0)),net=S.dayRev-wt+subv-intr;
+  var wt=wagesTotal(),mtt=upkeepTotal(),sub=xcall('subsidy',null),subv=sub?(typeof sub.estimate==='number'?sub.estimate:+sub.amount||0):0,lst=xcall('loan.state',null)||{},intr=Math.round((+lst.debt||0)*(typeof lst.rate==='number'?lst.rate:0)),net=S.dayRev-wt-mtt+subv-intr;
   accHead(box,'today','Aujourd\u2019hui',sgn(net),net>=0?'pos2':'neg2',function(c){
     if(sub)c.appendChild(accRow('bank','Subvention publique',sgn(subv),'pos2',typeof sub.pct==='number'?_t('{p} % des recettes de billetterie',{p:nfmt(sub.pct*100,{maximumFractionDigits:1})}):''));
     if(intr>0)c.appendChild(accRow('wallet','Intérêts du prêt',sgn(-intr),'neg2'));
     c.appendChild(accRow('ticket','Vente de tickets',sgn(S.dayRev),'pos2'));
-    var open=!!(UI.accO&&UI.accO.costs),r=accRow('gauge','Coûts d\u2019exploitation',sgn(-wt),'neg2');var tt=r.querySelector('.at');tt.appendChild(document.createTextNode(' '));tt.appendChild(icEl(open?'chevu':'chevd'));
+    var open=!!(UI.accO&&UI.accO.costs),r=accRow('gauge','Coûts d\u2019exploitation',sgn(-wt-mtt),'neg2',tr('Salaires et entretien'));var tt=r.querySelector('.at');tt.appendChild(document.createTextNode(' '));tt.appendChild(icEl(open?'chevu':'chevd'));
     r.style.cursor='pointer';r.setAttribute('role','button');r.tabIndex=0;r.onclick=function(){UI.accO.costs=!open;renderSheet()};c.appendChild(r);
-    if(open){S.lines.forEach(function(l){var x=accRow('route','',sgn(-wagesOf(l)),'neg2');x.className='acr sub2';var a=x.querySelector('.ai2');a.style.width='34px';a.style.height='34px';a.style.background=l.color;a.style.color='#fff';var at=x.querySelector('.at');at.textContent=lineLabel(l)+' · '+_t('{n} véh.',{n:l.buses.length});c.appendChild(x)});
+    if(open){S.lines.forEach(function(l){var x=accRow('route','',sgn(-wagesOf(l)-upkeepOf(l)),'neg2');x.className='acr sub2';var a=x.querySelector('.ai2');a.style.width='34px';a.style.height='34px';a.style.background=l.color;a.style.color='#fff';var at=x.querySelector('.at');at.textContent=lineLabel(l)+' · '+_t('{n} véh.',{n:l.buses.length});c.appendChild(x)});
       if(S.taxis.length){var x=accRow('taxi','',sgn(-S.taxis.length*taxiWage()),'neg2');x.className='acr sub2';x.querySelector('.at').textContent=_t('Taxis · {n}',{n:S.taxis.length});c.appendChild(x)}}
   });
   var H=S.hist.slice().reverse().slice(0,30);
   H.forEach(function(h){
     accHead(box,'d'+h.d,_t('Jour {d}',{d:h.d}),sgn(h.net),h.net>=0?'pos2':'neg2',function(c){
-      c.appendChild(accRow('ticket','Recettes',sgn(h.ticket!=null?h.ticket:h.rev),'pos2'));if(h.sub)c.appendChild(accRow('bank','Subvention publique',sgn(h.sub),'pos2'));c.appendChild(accRow('gauge','Salaires',sgn(-h.wage),'neg2'));if(h.interest)c.appendChild(accRow('wallet','Intérêts du prêt',sgn(-h.interest),'neg2'));
+      c.appendChild(accRow('ticket','Recettes',sgn(h.ticket!=null?h.ticket:h.rev),'pos2'));if(h.sub)c.appendChild(accRow('bank','Subvention publique',sgn(h.sub),'pos2'));c.appendChild(accRow('gauge','Salaires',sgn(-h.wage),'neg2'));if(h.maint)c.appendChild(accRow('gear','Entretien du réseau',sgn(-h.maint),'neg2'));if(h.interest)c.appendChild(accRow('wallet','Intérêts du prêt',sgn(-h.interest),'neg2'));
       c.appendChild(accRow('users','Voyageurs',nfmt(h.pax),'',_t('Perdus : {n}',{n:nfmt(h.lost)})));c.appendChild(accRow('smile','Satisfaction',Math.round(h.sat*100)+' %',''));
     });
   });
@@ -3131,7 +3148,7 @@ function save(){
     if(!S||S.over)return;
     localStorage.setItem(KEY,JSON.stringify({v:5,m:S.money,t:S.time,d:S.day,s:S.sat,sv:S.served,ls:S.lost,pr:S.price,seq:S.lineSeq,done:S.done,ne:S.nextEvent,lr:S.lastRev,lw:S.lastWage,dr:S.dayRev,won:S.won,tx:S.taxis.length,tr:S.taxiRev,tt:S.taxiTrips,nr:S.noRoute,hist:S.hist.slice(-60),zo:Object.keys(S.zopen).filter(function(k){return S.zopen[k]}).map(Number),cd:S.cdone,cbs:S.cb,sk:S.streak,zn:S.zeroN,net:S.net,dp:S.depots,ln:Math.round(S.loan),msd:Object.keys(S.ms),km:S.km,sb:S.sandbox?1:0,sbi:S.sbInit?1:0,xf:S.xfers,en:S.evn,evt:S.evt,evts:S.evts.slice(-20),
       rates:nodes.map(function(n){return n.rate}),
-      lines:S.lines.map(function(l){return{id:l.id,md:l.mode,c:l.color,st:l.stops,b:l.buses.map(function(b){return b.type}),rp:l.revPrev,px:l.pax,pp:l.paxPrev|0,u:Object.keys(l.upg||{}).filter(function(k){return l.upg[k]})}})}));
+      lines:S.lines.map(function(l){return{id:l.id,md:l.mode,c:l.color,st:l.stops,b:l.buses.map(function(b){return b.type}),a:l.buses.map(function(b){return b.age|0}),rp:l.revPrev,px:l.pax,pp:l.paxPrev|0,u:Object.keys(l.upg||{}).filter(function(k){return l.upg[k]})}})}));
   }catch(e){}
 }
 function num(x,def,lo,hi){x=+x;if(!isFinite(x))return def;if(lo!==undefined&&x<lo)return lo;if(hi!==undefined&&x>hi)return hi;return x}
@@ -3176,6 +3193,7 @@ function load(){
       if(Array.isArray(x.u))x.u.forEach(function(k){if(typeof k==='string'&&UPG[x.md].some(function(d){return d[0]===k}))l.upg[k]=true});
       buildLegs(l);
       (Array.isArray(x.b)?x.b:[]).slice(0,40).forEach(function(t){addVeh(l,t)});
+      if(Array.isArray(x.a))l.buses.forEach(function(b,i){b.age=Math.floor(num(x.a[i],0,0,999))});
       if(!l.buses.length)addVeh(l);
       S.lines.push(l);
     });
@@ -3249,5 +3267,5 @@ function boot(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.__TM_HOOK=function(){return{setLang:setLang,openHome:openHome,closeHome:closeHome,toggleCard:toggleCard,renderObj:renderObj,centerOn:centerOn,X:X,refreshUI:refreshUI,nodeScreen:nodeScreen,tap:tap,UI:UI,openMenu:openMenu,openTab:openTab,startTutorial:startTutorial,endTutorial:endTutorial,startBuild:startBuild,showWin:showWin,showLose:showLose,dayCard:dayCard,toast:toast,hideOverlay:hideOverlay,draw:draw,fxPop:fxPop,fxPing:fxPing,get view(){return view},get gfx(){return window.GFX},get S(){return S},get nodes(){return nodes},get edges(){return edges},startCity:startCity,step:step,buildLegs:buildLegs,netChanged:netChanged,addVeh:addVeh,addTaxi:addTaxi,get CITY(){return CITY},MODES:MODES,VT:VT,
   TAXI:TAXI,CFG:CFG,MISSIONS:MISSIONS,CITIES:CITIES,plan:plan,planFrom:planFrom,arrive:arrive,dropLine:dropLine,dispatchTaxis:dispatchTaxis,moveTaxi:moveTaxi,save:save,load:load,layout:layout,genCity:genCity,blank:blank,newGame:newGame,lineById:lineById,wagesOf:wagesOf,taxiWage:taxiWage,endDay:endDay,segsOk:segsOk,fixPax:fixPax,checkMissions:checkMissions,sanity:sanity,
-  buildLine:buildLine,lineCheck:lineCheck,GOAL:GOAL,goalOk:goalOk,canPay:canPay,devAll:devAll,coverage:coverage,milestones:milestones,checkMilestones:checkMilestones,subPct:subPct,loanMax:loanMax,depCap:depCap,vcost:vcost,modeOk:modeOk,unlocked:unlocked,vtOk:vtOk,MS:MS,NETU:NETU,CT:CT,DEP:DEP,LOAN:LOAN,SUB:SUB,netLv:netLv,openAll:openAll,openCount:openCount,nodeOpen:nodeOpen,syncZones:syncZones,contracts:contracts,contractDefs:contractDefs,checkContracts:checkContracts,zonesList:zonesList,condValue:condValue,networkList:networkList,buyNetwork:buyNetwork,depBuild:depBuild,depCost:depCost,loanTake:loanTake,loanRepay:loanRepay,loanState:loanState,subsidy:subsidy,vehCount:vehCount,initX:initX,upgFx:upgFx,capOf:capOf,UPG:UPG,TRAF:TRAF,updateTraffic:updateTraffic,startEvent:startEvent,evtOn:evtOn,edgeKey:edgeKey,checkAch:checkAch,unlockAch:unlockAch,setSandbox:setSandbox,ACH:ACH,EVK:EVK,loadEvents:loadEvents,buyVehicle:buyVehicle,sellVehicle:sellVehicle,removeLine:removeLine,buyTaxi:buyTaxi,sellTaxi:sellTaxi,lineCost:lineCost,lineStats:lineStats,topDest:topDest,cityStats:cityStats,peakMult:peakMult,dayPhase:dayPhase,pxKm:function(){return pxKm},get KEY(){return KEY},get PROG(){return PROG},loadProg:loadProg,win:win,lose:lose}};
+  buildLine:buildLine,renewLine:renewLine,wornN:wornN,upkeepOf:upkeepOf,VLIFE:VLIFE,lineCheck:lineCheck,GOAL:GOAL,goalOk:goalOk,canPay:canPay,devAll:devAll,coverage:coverage,milestones:milestones,checkMilestones:checkMilestones,subPct:subPct,loanMax:loanMax,depCap:depCap,vcost:vcost,modeOk:modeOk,unlocked:unlocked,vtOk:vtOk,MS:MS,NETU:NETU,CT:CT,DEP:DEP,LOAN:LOAN,SUB:SUB,netLv:netLv,openAll:openAll,openCount:openCount,nodeOpen:nodeOpen,syncZones:syncZones,contracts:contracts,contractDefs:contractDefs,checkContracts:checkContracts,zonesList:zonesList,condValue:condValue,networkList:networkList,buyNetwork:buyNetwork,depBuild:depBuild,depCost:depCost,loanTake:loanTake,loanRepay:loanRepay,loanState:loanState,subsidy:subsidy,vehCount:vehCount,initX:initX,upgFx:upgFx,capOf:capOf,UPG:UPG,TRAF:TRAF,updateTraffic:updateTraffic,startEvent:startEvent,evtOn:evtOn,edgeKey:edgeKey,checkAch:checkAch,unlockAch:unlockAch,setSandbox:setSandbox,ACH:ACH,EVK:EVK,loadEvents:loadEvents,buyVehicle:buyVehicle,sellVehicle:sellVehicle,removeLine:removeLine,buyTaxi:buyTaxi,sellTaxi:sellTaxi,lineCost:lineCost,lineStats:lineStats,topDest:topDest,cityStats:cityStats,peakMult:peakMult,dayPhase:dayPhase,pxKm:function(){return pxKm},get KEY(){return KEY},get PROG(){return PROG},loadProg:loadProg,win:win,lose:lose}};
 })();

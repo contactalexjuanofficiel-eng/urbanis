@@ -88,6 +88,7 @@ function mkBot(h,cfg){
       const s=S();if(s.over||s.won)return;
       const res=cfg.reserve!==undefined?cfg.reserve:1.2;
       const keep=wages()*res+(cfg.floor||0);
+      if(h.renewLine&&!cfg.noRenew)s.lines.forEach(l=>{if(h.wornN(l)&&s.money>keep*1.5)h.renewLine(l)});
       cfg.act(bot,{s,h,N,M,VT,w,keep,lineCost,mkLine,bestPath,freePath,pressure,addVehicle,buyTaxi,wages});
     },
     st
@@ -98,7 +99,7 @@ function mkBot(h,cfg){
 // ---------- stratégies ----------
 const STR={};
 // joueur passif : une ligne de 4 arrêts, un bus, plus rien
-STR.passif={act(b,c){const s=c.s;if(!s.lines.length&&!b.st.done){const p=c.bestPath('bus',4);if(p&&c.mkLine('bus',p.stops))b.st.done=1}}};
+STR.passif={noRenew:true,act(b,c){const s=c.s;if(!s.lines.length&&!b.st.done){const p=c.bestPath('bus',4);if(p&&c.mkLine('bus',p.stops))b.st.done=1}}};
 // bus seul : lignes de bus puis véhicules, jusqu'à 6 lignes
 function growBus(c,maxLines,k){
   const s=c.s;
