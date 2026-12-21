@@ -666,7 +666,11 @@ window.TM_I18N={
 "Un véhicule s’use après {d} jours : il roule 12 % moins vite et coûte des réparations.": "A vehicle wears out after {d} days: it runs 12% slower and costs repairs.",
 "Renouveler · {m}": "Renew · {m}",
 "Véhicules renouvelés": "Vehicles renewed",
-"Usure : le plus ancien véhicule a {a} jour{a#|s} sur {d}.": "Wear: the oldest vehicle is {a} day{a#|s} old out of {d}."
+"Usure : le plus ancien véhicule a {a} jour{a#|s} sur {d}.": "Wear: the oldest vehicle is {a} day{a#|s} old out of {d}.",
+"{l} saturée : {n} voyageurs attendent": "{l} overloaded: {n} passengers waiting",
+"{l} : {n} véhicule{n#|s} usé{n#|s} à renouveler": "{l}: {n} worn vehicle{n#|s} to renew",
+"{l} perd {m} par jour": "{l} loses {m} a day",
+"{q} n’est pas desservi": "{q} is not served"
 },
 "es": {
 "Bus": "Autobús",
@@ -1331,7 +1335,11 @@ window.TM_I18N={
 "Un véhicule s’use après {d} jours : il roule 12 % moins vite et coûte des réparations.": "Un vehículo se desgasta tras {d} días: va un 12 % más lento y cuesta reparaciones.",
 "Renouveler · {m}": "Renovar · {m}",
 "Véhicules renouvelés": "Vehículos renovados",
-"Usure : le plus ancien véhicule a {a} jour{a#|s} sur {d}.": "Desgaste: el vehículo más antiguo tiene {a} día{a#|s} de {d}."
+"Usure : le plus ancien véhicule a {a} jour{a#|s} sur {d}.": "Desgaste: el vehículo más antiguo tiene {a} día{a#|s} de {d}.",
+"{l} saturée : {n} voyageurs attendent": "{l} saturada: {n} viajeros esperan",
+"{l} : {n} véhicule{n#|s} usé{n#|s} à renouveler": "{l}: {n} vehículo{n#|s} desgastado{n#|s} por renovar",
+"{l} perd {m} par jour": "{l} pierde {m} al día",
+"{q} n’est pas desservi": "{q} no tiene servicio"
 },
 "de": {
 "Bus": "Bus",
@@ -1996,6 +2004,10 @@ window.TM_I18N={
 "Un véhicule s’use après {d} jours : il roule 12 % moins vite et coûte des réparations.": "Ein Fahrzeug nutzt sich nach {d} Tagen ab: Es fährt 12 % langsamer und kostet Reparaturen.",
 "Renouveler · {m}": "Erneuern · {m}",
 "Véhicules renouvelés": "Fahrzeuge erneuert",
-"Usure : le plus ancien véhicule a {a} jour{a#|s} sur {d}.": "Verschleiß: Das älteste Fahrzeug ist {a} Tag{a#|e} von {d} alt."
+"Usure : le plus ancien véhicule a {a} jour{a#|s} sur {d}.": "Verschleiß: Das älteste Fahrzeug ist {a} Tag{a#|e} von {d} alt.",
+"{l} saturée : {n} voyageurs attendent": "{l} überlastet: {n} Fahrgäste warten",
+"{l} : {n} véhicule{n#|s} usé{n#|s} à renouveler": "{l}: {n} abgenutzte{n#s|} Fahrzeug{n#|e} erneuern",
+"{l} perd {m} par jour": "{l} verliert {m} pro Tag",
+"{q} n’est pas desservi": "{q} ist nicht angebunden"
 }
 };

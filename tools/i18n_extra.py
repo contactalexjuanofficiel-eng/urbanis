@@ -162,6 +162,10 @@ X={
 "Renouveler · {m}":["Renew · {m}","Renovar · {m}","Erneuern · {m}"],
 "Véhicules renouvelés":["Vehicles renewed","Vehículos renovados","Fahrzeuge erneuert"],
 "Usure : le plus ancien véhicule a {a} jour{a#|s} sur {d}.":["Wear: the oldest vehicle is {a} day{a#|s} old out of {d}.","Desgaste: el vehículo más antiguo tiene {a} día{a#|s} de {d}.","Verschleiß: Das älteste Fahrzeug ist {a} Tag{a#|e} von {d} alt."],
+"{l} saturée : {n} voyageurs attendent":["{l} overloaded: {n} passengers waiting","{l} saturada: {n} viajeros esperan","{l} überlastet: {n} Fahrgäste warten"],
+"{l} : {n} véhicule{n#|s} usé{n#|s} à renouveler":["{l}: {n} worn vehicle{n#|s} to renew","{l}: {n} vehículo{n#|s} desgastado{n#|s} por renovar","{l}: {n} abgenutzte{n#s|} Fahrzeug{n#|e} erneuern"],
+"{l} perd {m} par jour":["{l} loses {m} a day","{l} pierde {m} al día","{l} verliert {m} pro Tag"],
+"{q} n\u2019est pas desservi":["{q} is not served","{q} no tiene servicio","{q} ist nicht angebunden"],
 }
 js=open(d+'/src/i18n.js',encoding='utf-8').read()
 a=js.index('window.TM_I18N=')+15;b=js.rindex(';')
