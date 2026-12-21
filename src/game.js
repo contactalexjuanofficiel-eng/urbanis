@@ -377,6 +377,7 @@ function condLabel(c){
     case 'rail':return _t('Avoir un tram, un métro ou un train en service');
     case 'lowloss':return _t('Moins de {n} % de voyageurs perdus sur une journée',{n:v});
     case 'money':return _t('Atteindre {m} en caisse',{m:fmt(v)});
+    case 'link':return _t('Relier {a} et {b} par une même ligne',{a:c[2],b:c[3]});
   }
   return '';
 }
@@ -391,9 +392,15 @@ function condValue(c){
     case 'rail':return S.lines.filter(function(l){return l.mode!=='bus'}).length;
     case 'lowloss':return cb.loss===undefined?100:cb.loss;
     case 'money':return S.money;
+    case 'link':return linkOk(c[2],c[3])?1:0;
   }
   return 0;
 }
+// contrat propre à la ville : deux lieux emblématiques reliés par une même ligne
+function nodeByName(nm){for(var i=0;i<nodes.length;i++)if(nodes[i].name===nm)return i;return -1}
+function linkOk(a,b){var i=nodeByName(a),j=nodeByName(b);return i>=0&&j>=0&&S.lines.some(function(l){return l.stops.indexOf(i)>=0&&l.stops.indexOf(j)>=0})}
+function cityCt(i){var x=CITY.ct;return x&&x.i===i&&nodeByName(x.a)>=0&&nodeByName(x.b)>=0?x:null}
+function linkTargets(){if(!S||S.sandbox)return null;var d=contractDefs()[S.cdone];if(!d)return null;for(var k=0;k<d.c.length;k++)if(d.c[k][0]==='link'&&!condOk(d.c[k]))return[nodeByName(d.c[k][2]),nodeByName(d.c[k][3])];return null}
 function condOk(c){var v=condValue(c);return c[0]==='lowloss'?v<=c[1]:v>=c[1]}
 function condPct(c){var v=condValue(c);if(c[0]==='lowloss')return v<=c[1]?100:Math.max(0,Math.min(99,Math.floor(100*c[1]/Math.max(1,v))));return Math.max(0,Math.min(100,Math.floor(100*v/Math.max(1e-9,c[1]))))}
 // contrat final (toutes les zones ouvertes) : couverture de toute la ville, satisfaction et caisse de fin
@@ -403,8 +410,9 @@ function goalOk(){return goalConds().every(condOk)}
 function contractDefs(){
   var Z=nZones(),map=CT_MAP[Math.min(8,Z)]||[],out=[],k=kr();
   map.forEach(function(ti,i){
-    var d=CT[ti];
-    out.push({id:'c'+(i+1),zone:i+1,title:d.t,c:d.c.map(function(x){return[x[0],condTarget(x)]}),rw:Math.round(d.rw*k/50)*50});
+    var d=CT[ti],cc=cityCt(i),cs=d.c.map(function(x){return[x[0],condTarget(x)]});
+    if(cc)cs=[['link',1,cc.a,cc.b]].concat(cs.slice(0,2));
+    out.push({id:'c'+(i+1),zone:i+1,title:cc?cc.t:d.t,c:cs,rw:Math.round(d.rw*(cc?1.3:1)*k/50)*50});
   });
   out.push({id:'goal',zone:-1,title:_t('Plan de mobilité de {c}',{c:CITY.name}),c:goalConds(),rw:0});
   return out;
@@ -1622,7 +1630,7 @@ function draw(){
   var t=nowS,ns=Math.max(0.5,Math.min(1.4,Math.pow(0.8/k,0.45)));
   if(GFX.traffic&&gfxLevel>=2)drawCars(k,dt);
   if(UI.pot&&UI.pot.on)drawHeat(k);
-  drawZones(k);
+  drawZones(k);drawLinkGoal(k,t);
   pf('night+cars');drawBuildPreview(k,t);
   drawLive(k,t);pf('live');
   // stations
@@ -3062,6 +3070,20 @@ function zoneBanner(z){
   var ni=zNodes(z)[0];if(ni!==undefined&&!S.build&&!UI.sheet)centerOn(ni);
   clearTimeout(UI.zbT);UI.zbT=setTimeout(function(){b.classList.remove('show')},5200);
 }
+// contrat de la ville : les deux lieux à relier pulsent, reliés par un tracé en pointillés
+var lgT=0,lgV=null;
+function drawLinkGoal(k,t){
+  if(t-lgT>0.5||t<lgT){lgT=t;lgV=linkTargets()}
+  if(!lgV||lgV[0]<0||lgV[1]<0)return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  var a=nodes[lgV[0]],b=nodes[lgV[1]],ax=a.x*k+vTX,ay=a.y*k+vTY,bx=b.x*k+vTX,by=b.y*k+vTY,ph=(t%1.6)/1.6;
+  ctx.save();ctx.setLineDash([6,7]);ctx.lineDashOffset=-t*14;ctx.lineWidth=2.5;ctx.strokeStyle='rgba(232,163,23,.8)';ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();ctx.setLineDash([]);
+  [[ax,ay],[bx,by]].forEach(function(p){
+    ctx.strokeStyle='rgba(232,163,23,'+(0.9*(1-ph)).toFixed(3)+')';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p[0],p[1],14+ph*20,0,6.2832);ctx.stroke();
+    ctx.strokeStyle='#e8a317';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(p[0],p[1],15,0,6.2832);ctx.stroke();
+  });
+  ctx.restore();
+}
 function drawZones(k){
   // zones fermées : un voile discret (union des disques, sans hachures) + un seul cartouche « verrou + nom » au centre de la zone
   var Z=zoneInfo();if(!Z.list)return;
@@ -3296,5 +3318,5 @@ function boot(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.__TM_HOOK=function(){return{setLang:setLang,openHome:openHome,closeHome:closeHome,toggleCard:toggleCard,renderObj:renderObj,centerOn:centerOn,X:X,refreshUI:refreshUI,nodeScreen:nodeScreen,tap:tap,UI:UI,openMenu:openMenu,openTab:openTab,startTutorial:startTutorial,endTutorial:endTutorial,startBuild:startBuild,showWin:showWin,showLose:showLose,dayCard:dayCard,toast:toast,hideOverlay:hideOverlay,draw:draw,fxPop:fxPop,fxPing:fxPing,get view(){return view},get gfx(){return window.GFX},get S(){return S},get nodes(){return nodes},get edges(){return edges},startCity:startCity,step:step,buildLegs:buildLegs,netChanged:netChanged,addVeh:addVeh,addTaxi:addTaxi,get CITY(){return CITY},MODES:MODES,VT:VT,
   TAXI:TAXI,CFG:CFG,MISSIONS:MISSIONS,CITIES:CITIES,plan:plan,planFrom:planFrom,arrive:arrive,dropLine:dropLine,dispatchTaxis:dispatchTaxis,moveTaxi:moveTaxi,save:save,load:load,layout:layout,genCity:genCity,blank:blank,newGame:newGame,lineById:lineById,wagesOf:wagesOf,taxiWage:taxiWage,endDay:endDay,segsOk:segsOk,fixPax:fixPax,checkMissions:checkMissions,sanity:sanity,
-  buildLine:buildLine,renewLine:renewLine,wornN:wornN,upkeepOf:upkeepOf,VLIFE:VLIFE,lineCheck:lineCheck,GOAL:GOAL,goalOk:goalOk,canPay:canPay,devAll:devAll,coverage:coverage,milestones:milestones,checkMilestones:checkMilestones,subPct:subPct,loanMax:loanMax,depCap:depCap,vcost:vcost,modeOk:modeOk,unlocked:unlocked,vtOk:vtOk,MS:MS,NETU:NETU,CT:CT,DEP:DEP,LOAN:LOAN,SUB:SUB,netLv:netLv,openAll:openAll,openCount:openCount,nodeOpen:nodeOpen,syncZones:syncZones,contracts:contracts,contractDefs:contractDefs,checkContracts:checkContracts,zonesList:zonesList,condValue:condValue,networkList:networkList,buyNetwork:buyNetwork,depBuild:depBuild,depCost:depCost,loanTake:loanTake,loanRepay:loanRepay,loanState:loanState,subsidy:subsidy,vehCount:vehCount,initX:initX,upgFx:upgFx,capOf:capOf,UPG:UPG,TRAF:TRAF,updateTraffic:updateTraffic,startEvent:startEvent,evtOn:evtOn,edgeKey:edgeKey,checkAch:checkAch,unlockAch:unlockAch,setSandbox:setSandbox,ACH:ACH,EVK:EVK,loadEvents:loadEvents,buyVehicle:buyVehicle,sellVehicle:sellVehicle,removeLine:removeLine,buyTaxi:buyTaxi,sellTaxi:sellTaxi,lineCost:lineCost,lineStats:lineStats,topDest:topDest,cityStats:cityStats,peakMult:peakMult,dayPhase:dayPhase,pxKm:function(){return pxKm},get KEY(){return KEY},get PROG(){return PROG},loadProg:loadProg,win:win,lose:lose}};
+  buildLine:buildLine,linkTargets:linkTargets,renewLine:renewLine,wornN:wornN,upkeepOf:upkeepOf,VLIFE:VLIFE,lineCheck:lineCheck,GOAL:GOAL,goalOk:goalOk,canPay:canPay,devAll:devAll,coverage:coverage,milestones:milestones,checkMilestones:checkMilestones,subPct:subPct,loanMax:loanMax,depCap:depCap,vcost:vcost,modeOk:modeOk,unlocked:unlocked,vtOk:vtOk,MS:MS,NETU:NETU,CT:CT,DEP:DEP,LOAN:LOAN,SUB:SUB,netLv:netLv,openAll:openAll,openCount:openCount,nodeOpen:nodeOpen,syncZones:syncZones,contracts:contracts,contractDefs:contractDefs,checkContracts:checkContracts,zonesList:zonesList,condValue:condValue,networkList:networkList,buyNetwork:buyNetwork,depBuild:depBuild,depCost:depCost,loanTake:loanTake,loanRepay:loanRepay,loanState:loanState,subsidy:subsidy,vehCount:vehCount,initX:initX,upgFx:upgFx,capOf:capOf,UPG:UPG,TRAF:TRAF,updateTraffic:updateTraffic,startEvent:startEvent,evtOn:evtOn,edgeKey:edgeKey,checkAch:checkAch,unlockAch:unlockAch,setSandbox:setSandbox,ACH:ACH,EVK:EVK,loadEvents:loadEvents,buyVehicle:buyVehicle,sellVehicle:sellVehicle,removeLine:removeLine,buyTaxi:buyTaxi,sellTaxi:sellTaxi,lineCost:lineCost,lineStats:lineStats,topDest:topDest,cityStats:cityStats,peakMult:peakMult,dayPhase:dayPhase,pxKm:function(){return pxKm},get KEY(){return KEY},get PROG(){return PROG},loadProg:loadProg,win:win,lose:lose}};
 })();

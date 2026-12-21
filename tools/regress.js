@@ -247,6 +247,16 @@ test('usure : véhicules usés, entretien et renouvellement',()=>{
   ok(!h.renewLine(l),'rien à renouveler ensuite');
   l.buses[0].age=7;h.save();const city=h.S.city||'lyon';h.startCity(city);ok(h.S.lines[0].buses[0].age===7,'âge sauvegardé et restauré');
 });
+test('contrat de ville : relier deux lieux emblématiques',()=>{
+  for(const id of ['lille','bordeaux','lyon','marseille','paris']){
+    const h=fresh(id,{empty:true,real:true},21);const cs=h.X().contracts();const ct=h.CITY.ct;
+    const c=cs[ct.i];ok(c&&c.title===ct.t,id+' : titre du contrat de ville ('+(c&&c.title)+')');
+    ok(c&&c.conds.some(x=>x.label.indexOf(ct.a)>=0&&x.label.indexOf(ct.b)>=0),id+' : condition « relier » présente');
+  }
+  const h=fresh('lyon',{empty:true,real:true},22);const N=h.nodes,i=N.findIndex(n=>n.name==='Part-Dieu'),j=N.findIndex(n=>n.name==='Bellecour');
+  const c0=()=>h.X().contracts()[0].conds[0];ok(!c0().done,'non relié au départ');
+  h.S.money=1e6;const r=h.buildLine('bus',[i,j]);ok(r&&r.ok,'ligne Part-Dieu – Bellecour');ok(c0().done,'condition remplie une fois relié');
+});
 test('vitesse : résultat indépendant du pas de temps',()=>{
   function sim(chunk){
     const h=fresh('lyon',{},17);

@@ -670,7 +670,13 @@ window.TM_I18N={
 "{l} saturée : {n} voyageurs attendent": "{l} overloaded: {n} passengers waiting",
 "{l} : {n} véhicule{n#|s} usé{n#|s} à renouveler": "{l}: {n} worn vehicle{n#|s} to renew",
 "{l} perd {m} par jour": "{l} loses {m} a day",
-"{q} n’est pas desservi": "{q} is not served"
+"{q} n’est pas desservi": "{q} is not served",
+"Relier {a} et {b} par une même ligne": "Connect {a} and {b} with a single line",
+"La Citadelle en ligne directe": "Straight to the Citadel",
+"Les deux rives": "Both banks",
+"L’axe Part-Dieu – Bellecour": "The Part-Dieu – Bellecour axis",
+"Soir de match au Vélodrome": "Match night at the Vélodrome",
+"Cap sur la tour Eiffel": "Heading for the Eiffel Tower"
 },
 "es": {
 "Bus": "Autobús",
@@ -1339,7 +1345,13 @@ window.TM_I18N={
 "{l} saturée : {n} voyageurs attendent": "{l} saturada: {n} viajeros esperan",
 "{l} : {n} véhicule{n#|s} usé{n#|s} à renouveler": "{l}: {n} vehículo{n#|s} desgastado{n#|s} por renovar",
 "{l} perd {m} par jour": "{l} pierde {m} al día",
-"{q} n’est pas desservi": "{q} no tiene servicio"
+"{q} n’est pas desservi": "{q} no tiene servicio",
+"Relier {a} et {b} par une même ligne": "Unir {a} y {b} con una misma línea",
+"La Citadelle en ligne directe": "La Ciudadela en línea directa",
+"Les deux rives": "Las dos orillas",
+"L’axe Part-Dieu – Bellecour": "El eje Part-Dieu – Bellecour",
+"Soir de match au Vélodrome": "Noche de partido en el Vélodrome",
+"Cap sur la tour Eiffel": "Rumbo a la torre Eiffel"
 },
 "de": {
 "Bus": "Bus",
@@ -2008,6 +2020,12 @@ window.TM_I18N={
 "{l} saturée : {n} voyageurs attendent": "{l} überlastet: {n} Fahrgäste warten",
 "{l} : {n} véhicule{n#|s} usé{n#|s} à renouveler": "{l}: {n} abgenutzte{n#s|} Fahrzeug{n#|e} erneuern",
 "{l} perd {m} par jour": "{l} verliert {m} pro Tag",
-"{q} n’est pas desservi": "{q} ist nicht angebunden"
+"{q} n’est pas desservi": "{q} ist nicht angebunden",
+"Relier {a} et {b} par une même ligne": "{a} und {b} mit einer Linie verbinden",
+"La Citadelle en ligne directe": "Direkt zur Zitadelle",
+"Les deux rives": "Beide Ufer",
+"L’axe Part-Dieu – Bellecour": "Die Achse Part-Dieu – Bellecour",
+"Soir de match au Vélodrome": "Spielabend im Vélodrome",
+"Cap sur la tour Eiffel": "Kurs auf den Eiffelturm"
 }
 };

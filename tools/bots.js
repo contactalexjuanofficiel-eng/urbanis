@@ -30,6 +30,14 @@ function mkBot(h,cfg){
     const l={id:++s.lineSeq,mode,color:COL[s.lines.length%8],stops:stops.slice(),legs:[],buses:[],rev:0,revPrev:0,pax:0};
     h.buildLegs(l);h.addVeh(l);s.lines.push(l);s.money-=c;h.netChanged();return l;
   }
+  const op=i=>{const x=h.X&&h.X();return !x||!x.nodeOpen||x.nodeOpen(i)};
+  function linkPath(t){ // plus court chemin entre les deux lieux du contrat de ville, prolongé à 3 arrêts au moins
+    if(!t)return null;const prev={},q=[t[0]];prev[t[0]]=-1;
+    while(q.length){const u=q.shift();if(u===t[1])break;adj[u].forEach(j=>{if(!(j in prev)&&op(j)){prev[j]=u;q.push(j)}})}
+    if(!(t[1] in prev))return t;const p=[];for(let u=t[1];u>=0;u=prev[u])p.unshift(u);
+    if(p.length<3){const ex=adj[p[p.length-1]].find(j=>op(j)&&p.indexOf(j)<0);if(ex!==undefined)p.push(ex)}
+    return p;
+  }
   function servedSet(){const o={};S().lines.forEach(l=>l.stops.forEach(i=>o[i]=(o[i]||0)+1));return o}
   function bestPath(mode,k){
     const sv=servedSet(),has=S().lines.length>0;let best=null,bs=-1;
@@ -42,14 +50,14 @@ function mkBot(h,cfg){
     }
     function dfs(p){
       if(p.length===k){const sc=score(p);if(sc>bs){bs=sc;best=p.slice()}return}
-      adj[p[p.length-1]].forEach(j=>{if(p.indexOf(j)<0){p.push(j);dfs(p);p.pop()}});
+      adj[p[p.length-1]].forEach(j=>{if(p.indexOf(j)<0&&op(j)){p.push(j);dfs(p);p.pop()}});
     }
-    for(let i=0;i<N.length;i++)dfs([i]);
+    for(let i=0;i<N.length;i++)if(op(i))dfs([i]);
     return best?{stops:best,score:bs}:null;
   }
   function freePath(mode,k,railOnly){ // métro/train : liaison directe entre pôles forts
     const sv=servedSet();
-    let cand=N.map((n,i)=>i).filter(i=>!railOnly||N[i].rail).sort((a,b)=>w[b]-w[a]).slice(0,railOnly?N.length:10);
+    let cand=N.map((n,i)=>i).filter(i=>op(i)&&(!railOnly||N[i].rail)).sort((a,b)=>w[b]-w[a]).slice(0,railOnly?N.length:10);
     let best=null,bs=-1;
     const minSep=(mode==='train'?5:2.2)*N[0].x*0+ (mode==='train'?5:2.2); // km
     const pxKm=h.pxKm?h.pxKm():null;
@@ -88,6 +96,7 @@ function mkBot(h,cfg){
       const s=S();if(s.over||s.won)return;
       const res=cfg.reserve!==undefined?cfg.reserve:1.2;
       const keep=wages()*res+(cfg.floor||0);
+      if(h.linkTargets&&!cfg.noRenew){const lt=linkPath(h.linkTargets());if(lt&&s.money>=c0cost(h,lt)+keep*0.5&&h.buildLine('bus',lt).ok)return}
       if(h.renewLine&&!cfg.noRenew)s.lines.forEach(l=>{if(h.wornN(l)&&s.money>keep*1.5)h.renewLine(l)});
       cfg.act(bot,{s,h,N,M,VT,w,keep,lineCost,mkLine,bestPath,freePath,pressure,addVehicle,buyTaxi,wages});
     },
@@ -148,11 +157,12 @@ STR.malin={act(b,c){progress(c,{busLines:2,tram:2,metro:2,train:1,taxis:3,tramBu
 // joueur moyen : bus + un tram plus tard
 STR.moyen={act(b,c){progress(c,{busLines:3,tram:1,metro:0,train:0,taxis:1,tramBuf:4000,press:1.8})}};
 
+function c0cost(h,st){return st.length*300+2500}
 function run(strategy,city,seed,maxDay){
   {const o=window.__TM_HOOK().S;if(o)o.over=true}
   Object.keys(store).forEach(k=>delete store[k]);
   Math.random=rng(seed*7919+13);
-  const h=window.TM_SCENARIO(city,{empty:true});
+  const h=window.TM_SCENARIO(city,{empty:true,real:!!process.env.REAL});
   if(process.env.GOALX){h.CITY.goal=h.CITIES.filter(c=>c.id===city)[0]._g0||(h.CITIES.filter(c=>c.id===city)[0]._g0=h.CITY.goal);h.CITY.goal=h.CITY.goal*Number(process.env.GOALX)}
   const cfg=STR[strategy],bot=mkBot(h,cfg);
   let acc=0,days=[],lastDay=1;
@@ -162,7 +172,7 @@ function run(strategy,city,seed,maxDay){
     if(h.S.day!==lastDay){lastDay=h.S.day;days.push(Math.round(h.S.money))}
   }
   const S=h.S;
-  return {strategy,city,seed,day:S.day,won:S.won,over:S.over,money:Math.round(S.money),served:S.served,lost:S.lost,sat:+S.sat.toFixed(2),lines:S.lines.map(l=>l.mode[0]+l.buses.length).join(',')+' '+(S.built||[]).join(' '),taxis:S.taxis.length,taxiRev:Math.round(S.taxiRev||0),days};
+  return {cdone:S.cdone,zopen:Object.keys(S.zopen||{}).filter(k=>S.zopen[k]).length,cov:Math.round(h.coverage().pct),strategy,city,seed,day:S.day,won:S.won,over:S.over,money:Math.round(S.money),served:S.served,lost:S.lost,sat:+S.sat.toFixed(2),lines:S.lines.map(l=>l.mode[0]+l.buses.length).join(',')+' '+(S.built||[]).join(' '),taxis:S.taxis.length,taxiRev:Math.round(S.taxiRev||0),days};
 }
 // joueur « expert » : retour sur investissement estimé, épargne pour les modes lourds quand le réseau de bus est mûr
 function expertAct(opt){return {act(b,c){

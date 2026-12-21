@@ -166,6 +166,12 @@ X={
 "{l} : {n} véhicule{n#|s} usé{n#|s} à renouveler":["{l}: {n} worn vehicle{n#|s} to renew","{l}: {n} vehículo{n#|s} desgastado{n#|s} por renovar","{l}: {n} abgenutzte{n#s|} Fahrzeug{n#|e} erneuern"],
 "{l} perd {m} par jour":["{l} loses {m} a day","{l} pierde {m} al día","{l} verliert {m} pro Tag"],
 "{q} n\u2019est pas desservi":["{q} is not served","{q} no tiene servicio","{q} ist nicht angebunden"],
+"Relier {a} et {b} par une même ligne":["Connect {a} and {b} with a single line","Unir {a} y {b} con una misma línea","{a} und {b} mit einer Linie verbinden"],
+"La Citadelle en ligne directe":["Straight to the Citadel","La Ciudadela en línea directa","Direkt zur Zitadelle"],
+"Les deux rives":["Both banks","Las dos orillas","Beide Ufer"],
+"L\u2019axe Part-Dieu – Bellecour":["The Part-Dieu – Bellecour axis","El eje Part-Dieu – Bellecour","Die Achse Part-Dieu – Bellecour"],
+"Soir de match au Vélodrome":["Match night at the Vélodrome","Noche de partido en el Vélodrome","Spielabend im Vélodrome"],
+"Cap sur la tour Eiffel":["Heading for the Eiffel Tower","Rumbo a la torre Eiffel","Kurs auf den Eiffelturm"],
 }
 js=open(d+'/src/i18n.js',encoding='utf-8').read()
 a=js.index('window.TM_I18N=')+15;b=js.rindex(';')
