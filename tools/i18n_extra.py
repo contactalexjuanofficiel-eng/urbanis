@@ -183,6 +183,19 @@ X={
 "Pour une nouvelle partie : te montre comment tracer ta première ligne":["For a new game: shows you how to draw your first line","En una partida nueva: te enseña a trazar tu primera línea","Für ein neues Spiel: zeigt dir, wie du deine erste Linie zeichnest"],
 "Argent illimité, sans objectif ni faillite · toutes les zones ouvertes":["Unlimited money, no goal or bankruptcy · all zones open","Dinero ilimitado, sin objetivo ni quiebra · todas las zonas abiertas","Unbegrenztes Geld, kein Ziel, keine Pleite · alle Zonen offen"],
 "Toutes les villes sont ouvertes. Chaque ville garde sa propre partie.":["All cities are open. Each city keeps its own game.","Todas las ciudades están abiertas. Cada ciudad guarda su propia partida.","Alle Städte sind offen. Jede Stadt behält ihr eigenes Spiel."],
+"Réseau de bus":["Bus network","Red de autobuses","Busnetz"],
+"Réseau de tram":["Tram network","Red de tranvía","Straßenbahnnetz"],
+"Réseau de métro":["Metro network","Red de metro","U-Bahn-Netz"],
+"Réseau ferré":["Rail network","Red ferroviaria","Bahnnetz"],
+"{n} ligne{n#|s}":["{n} line{n#|s}","{n} línea{n#|s}","{n} Linie{n#|n}"],
+"Service de taxis":["Taxi service","Servicio de taxis","Taxidienst"],
+"{n} taxi{n#|s}":["{n} taxi{n#|s}","{n} taxi{n#|s}","{n} Taxi{n#|s}"],
+"{a} en course · {b} libre{b#|s}":["{a} on a ride · {b} free","{a} en carrera · {b} libre{b#|s}","{a} unterwegs · {b} frei"],
+"Aucun taxi pour l\u2019instant":["No taxis yet","Aún no hay taxis","Noch keine Taxis"],
+"Les taxis ne suivent pas de ligne : ils vont chercher les voyageurs des quartiers mal desservis.":["Taxis don\u2019t follow a line: they pick up passengers in poorly served districts.","Los taxis no siguen una línea: recogen viajeros en los barrios mal servidos.","Taxis fahren keine Linie: Sie holen Fahrgäste in schlecht angebundenen Vierteln ab."],
+"Réseaux":["Networks","Redes","Netze"],
+"Taxis":["Taxis","Taxis","Taxis"],
+"Nouvelle ligne de {m}":["New {m} line","Nueva línea de {m}","Neue {m}-Linie"],
 }
 js=open(d+'/src/i18n.js',encoding='utf-8').read()
 a=js.index('window.TM_I18N=')+15;b=js.rindex(';')

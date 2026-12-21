@@ -1341,7 +1341,8 @@ function paintLinesBase(c,skip){
     if(best<0)continue;
     c.globalAlpha=dim?0.5:1;
     c.beginPath();c.arc(bx,by,6.6,0,6.2832);c.fillStyle='#fff';c.fill();c.lineWidth=2.4;c.strokeStyle=l.color;c.stroke();
-    c.fillStyle='#1f2933';c.fillText(String(S.lines.indexOf(l)+1),bx,by+3);
+    var code=lineCode(l);if(code.length>1){c.beginPath();c.arc(bx,by,8.2,0,6.2832);c.fillStyle='#fff';c.fill();c.lineWidth=2.4;c.strokeStyle=l.color;c.stroke();c.font='800 7.5px '+FONT}else c.font='800 8.5px '+FONT;
+    c.fillStyle='#1f2933';c.fillText(code,bx,by+3);
   }
   c.globalAlpha=1;
 }
@@ -1894,7 +1895,13 @@ function isSide(){try{return window.matchMedia('(min-aspect-ratio:1/1) and (min-
 function fk(n){var a=Math.abs(n);return a>=1000?nfmt(Math.round(n/100)/10,{maximumFractionDigits:1})+' k€':fmt(n)}
 function lcm(x){return LANG==='de'?x:x.toLowerCase()}
 function modeLabel(m){return tr(MODES[m].name)}
-function lineLabel(l){return tr(MODES[l.mode].name)+' '+(S.lines.indexOf(l)+1)}
+// chaque réseau a sa propre numérotation : Bus 1, Bus 2, Tram 1, Métro 1, Train 1…
+function lineNo(l){var n=0;for(var i=0;i<S.lines.length;i++){if(S.lines[i].mode===l.mode)n++;if(S.lines[i]===l)return n}return n}
+var MCODE={bus:'',tram:'T',metro:'M',train:'R'};
+function lineCode(l){return (MCODE[l.mode]||'')+lineNo(l)}
+function lineLabel(l){return tr(MODES[l.mode].name)+' '+lineNo(l)}
+var MODE_ORDER=['bus','tram','metro','train'];
+var NETN={bus:'Réseau de bus',tram:'Réseau de tram',metro:'Réseau de métro',train:'Réseau ferré'};
 function lineProfit(l){return (l.revPrev||0)-wagesOf(l)-upkeepOf(l)}
 function mbtn(label,icn,cls,fn,aria){
   var b=el('button','btn '+(cls||''));b.type='button';
@@ -2955,9 +2962,10 @@ function lineCard(l){
   b.onclick=function(){SFX.click();S.sel=l.id;UI.sheet='lines';refreshUI()};
   return b;
 }
-function filterRow(box,all,bad,key,sorts){
+function filterRow(box,all,bad,key,sorts,noAll){
   var fl=el('div','fl');
-  [['all',_t('Tous {n}',{n:all})],['bad',_t('Problèmes {n}',{n:bad})]].forEach(function(t){var b=el('button','chf'+(UI[key]===t[0]?' on':''),t[1]);b.type='button';b.onclick=function(){SFX.click();UI[key]=t[0];renderSheet()};fl.appendChild(b)});
+  if(noAll){var pb=el('button','chf'+(UI[key]==='bad'?' on':''),_t('Problèmes {n}',{n:bad}));pb.type='button';pb.setAttribute('aria-pressed',UI[key]==='bad'?'true':'false');pb.onclick=function(){SFX.click();UI[key]=UI[key]==='bad'?'all':'bad';renderSheet()};fl.appendChild(pb)}
+  else [['all',_t('Tous {n}',{n:all})],['bad',_t('Problèmes {n}',{n:bad})]].forEach(function(t){var b=el('button','chf'+(UI[key]===t[0]?' on':''),t[1]);b.type='button';b.onclick=function(){SFX.click();UI[key]=t[0];renderSheet()};fl.appendChild(b)});
   var sk=key+'s',cur=UI[sk]||sorts[0][0],lab=(sorts.filter(function(x){return x[0]===cur})[0]||sorts[0])[1];
   var s=el('button','srt');s.type='button';s.appendChild(icEl('sort'));s.appendChild(el('span','',lab));
   s.onclick=function(){SFX.click();var i=0;sorts.forEach(function(x,j){if(x[0]===cur)i=j});UI[sk]=sorts[(i+1)%sorts.length][0];renderSheet()};fl.appendChild(s);box.appendChild(fl);
@@ -2972,9 +2980,25 @@ function fillLines(box){
   if(!isStops){
     var L=S.lines.filter(function(l){return !q||(lineLabel(l)+' '+nodes[l.stops[0]].name+' '+nodes[l.stops[l.stops.length-1]].name).toLowerCase().indexOf(q)>=0});
     if(UI.lf==='bad')L=L.filter(lineBad);
+    var lm=UI.lm||'all';if(lm!=='all'&&lm!=='taxi')L=L.filter(function(l){return l.mode===lm});
     var so=UI.lfs||'name';L.sort(function(a,b){return so==='name'?S.lines.indexOf(a)-S.lines.indexOf(b):so==='gain'?lineProfit(b)-lineProfit(a):lineFill(b)-lineFill(a)});
-    if(!L.length)box.appendChild(emptyEl(S.lines.length?'Aucune ligne ne correspond.':'Aucune ligne pour l\u2019instant. Touche « Nouvelle ligne » pour tracer la première.'));
-    L.forEach(function(l){box.appendChild(lineCard(l))});
+    if(lm!=='taxi'){
+      if(!L.length)box.appendChild(emptyEl(S.lines.length?'Aucune ligne ne correspond.':'Aucune ligne pour l\u2019instant. Touche « Nouvelle ligne » pour tracer la première.'));
+      // une section par réseau (bus, tram, métro, train)
+      MODE_ORDER.forEach(function(md){
+        var ML=L.filter(function(l){return l.mode===md});if(!ML.length)return;
+        var h=el('div','neth');var ic=el('span','nic');ic.appendChild(icEl(md));h.appendChild(ic);h.appendChild(el('b','',tr(NETN[md])));
+        h.appendChild(el('span','cnt',_t('{n} ligne{n#|s}',{n:ML.length})));box.appendChild(h);
+        ML.forEach(function(l){box.appendChild(lineCard(l))});
+      });
+    }
+    if((lm==='all'||lm==='taxi')&&!q&&UI.lf!=='bad'&&(S.taxis.length||lm==='taxi')){
+      var th=el('div','neth');var ti=el('span','nic tx');ti.appendChild(icEl('taxi'));th.appendChild(ti);th.appendChild(el('b','',tr('Service de taxis')));th.appendChild(el('span','cnt',_t('{n} taxi{n#|s}',{n:S.taxis.length})));box.appendChild(th);
+      var tc=el('button','lc');tc.type='button';var busy=S.taxis.filter(function(t){return t.state!=='idle'}).length;
+      var r1=el('div','r1');r1.appendChild(el('b','',S.taxis.length?_t('{a} en course · {b} libre{b#|s}',{a:busy,b:S.taxis.length-busy}):tr('Aucun taxi pour l\u2019instant')));tc.appendChild(r1);
+      tc.appendChild(el('div','r2',tr('Les taxis ne suivent pas de ligne : ils vont chercher les voyageurs des quartiers mal desservis.')));
+      tc.onclick=function(){SFX.click();UI.sheet='taxis';refreshUI()};box.appendChild(tc);
+    }
   }else{
     var N=nodes.filter(function(n){return servedNode(n)&&(!q||n.name.toLowerCase().indexOf(q)>=0)});
     if(UI.sf==='bad')N=N.filter(function(n){return n.q.length>18});
@@ -2993,10 +3017,19 @@ function linesSheet(box){
   shHead(box,isStops?'Arrêts':'Lignes');
   seg2(box,[['lines','Lignes'],['stops','Arrêts']],isStops?'stops':'lines',function(v){UI.lt=v;renderSheet()});
   searchBox(box,isStops?'Rechercher un arrêt':'Rechercher une ligne','lq');
-  if(!isStops)filterRow(box,S.lines.length,S.lines.filter(lineBad).length,'lf',[['name','Nom'],['gain','Bénéfice'],['fill','Remplissage']]);
+  if(!isStops){
+    // filtre par réseau
+    var nr=el('div','netf');nr.setAttribute('role','group');nr.setAttribute('aria-label',tr('Réseaux'));
+    var lm=UI.lm||'all',opts=[['all','Tous',null,S.lines.length+(S.taxis.length?1:0)]];
+    MODE_ORDER.forEach(function(md){var n=S.lines.filter(function(l){return l.mode===md}).length;if(n||(lm===md))opts.push([md,MODES[md].name,md,n])});
+    if(S.taxis.length||lm==='taxi')opts.push(['taxi','Taxis','taxi',S.taxis.length]);
+    opts.forEach(function(o){var b=el('button','nchip'+(lm===o[0]?' on':''));b.type='button';b.setAttribute('aria-pressed',lm===o[0]?'true':'false');if(o[2])b.appendChild(icEl(o[2]));b.appendChild(el('span','',tr(o[1])));b.appendChild(el('i','',String(o[3])));b.onclick=function(){SFX.click();UI.lm=o[0];renderSheet()};nr.appendChild(b)});
+    var many=opts.length>2;if(many)box.appendChild(nr);
+    filterRow(box,S.lines.length,S.lines.filter(lineBad).length,'lf',[['name','Nom'],['gain','Bénéfice'],['fill','Remplissage']],many);
+  }
   else{var NS=nodes.filter(servedNode);filterRow(box,NS.length,NS.filter(function(n){return n.q.length>18}).length,'sf',[['wait','En attente'],['name','Nom']])}
   var lb=el('div','lst');lb.id='lstBox';box.appendChild(lb);fillLines(lb);
-  if(!isStops){var full=S.lines.length>=CFG.maxLines;var nb=mbtn('Nouvelle ligne','plus','pri big block',function(){SFX.click();UI.sheet='build';refreshUI()});setDisabled(nb,full);nb.style.marginTop='12px';box.appendChild(nb);if(full)box.appendChild(el('div','why',_t('{n} lignes maximum',{n:CFG.maxLines})))}
+  if(!isStops){var full=S.lines.length>=CFG.maxLines;var lm2=UI.lm||'all',nb=mbtn(MODES[lm2]?_t('Nouvelle ligne de {m}',{m:lcm(tr(MODES[lm2].name))}):'Nouvelle ligne','plus','pri big block',function(){SFX.click();if(MODES[lm2]&&modeOk(lm2)){UI.sheet='build';startBuild(lm2);refreshUI();return}UI.sheet='build';refreshUI()});setDisabled(nb,full);nb.style.marginTop='12px';box.appendChild(nb);if(full)box.appendChild(el('div','why',_t('{n} lignes maximum',{n:CFG.maxLines})))}
 }
 
 // ---------- feuille « Véhicules » ----------
@@ -3029,9 +3062,11 @@ function vehList(box){
   if(F!=='free'){
     if(UI.vflat){var all=[];S.lines.forEach(function(l){l.buses.forEach(function(b){all.push([l,b])})});all.sort(function(a,b){return a[1].type<b[1].type?-1:a[1].type>b[1].type?1:0});
       group(el('span','','Tous les véhicules'),all.length,all.map(function(x){var l=x[0],b=x[1];return row(vehCanvas(b.type,l.color,70,34),tr(VT[b.type].lab),_t('{n} places · {b} à bord',{n:VT[b.type].cap,b:b.load.length}),function(){SFX.click();S.sel=l.id;UI.sheet='lines';refreshUI()},lineLabel(l))}))}
-    else S.lines.forEach(function(l){group(lblEl(l),l.buses.length,l.buses.map(function(b){return row(vehCanvas(b.type,l.color,70,34),tr(VT[b.type].lab),_t('{n} places · {b} à bord',{n:VT[b.type].cap,b:b.load.length}),function(){SFX.click();S.sel=l.id;UI.sheet='lines';refreshUI()},'En service')}))});
+    else MODE_ORDER.forEach(function(md){var ML=S.lines.filter(function(l){return l.mode===md});if(!ML.length)return;var nv=ML.reduce(function(a,l){return a+l.buses.length},0);
+      var h=el('div','neth');var ic=el('span','nic');ic.appendChild(icEl(md));h.appendChild(ic);h.appendChild(el('b','',tr(NETN[md])));h.appendChild(el('span','cnt',_t('{n} véh.',{n:nv})));box.appendChild(h);
+      ML.forEach(function(l){group(lblEl(l),l.buses.length,l.buses.map(function(b){return row(vehCanvas(b.type,l.color,70,34),tr(VT[b.type].lab),_t('{n} places · {b} à bord',{n:VT[b.type].cap,b:b.load.length}),function(){SFX.click();S.sel=l.id;UI.sheet='lines';refreshUI()},'En service')}))})});
   }
-  if(nt){group(el('span','','Taxis'),nt,S.taxis.map(function(t,i){return row(vehCanvas('taxi','#f7c325',70,34),_t('Taxi {n}',{n:i+1}),'3 places',function(){SFX.click();UI.sheet='taxis';refreshUI()},t.state==='idle'?'Libre':'En course')}))}
+  if(nt){var th=el('div','neth');var ti=el('span','nic tx');ti.appendChild(icEl('taxi'));th.appendChild(ti);th.appendChild(el('b','',tr('Service de taxis')));box.appendChild(th);group(el('span','','Taxis'),nt,S.taxis.map(function(t,i){return row(vehCanvas('taxi','#f7c325',70,34),_t('Taxi {n}',{n:i+1}),'3 places',function(){SFX.click();UI.sheet='taxis';refreshUI()},t.state==='idle'?'Libre':'En course')}))}
   if(!nb&&!nt)box.appendChild(emptyEl('Aucun véhicule. Ouvre l\u2019onglet Acheter pour équiper une ligne.'));
 }
 function vehBuy(box,D){

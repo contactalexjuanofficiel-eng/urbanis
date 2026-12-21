@@ -684,7 +684,19 @@ window.TM_I18N={
 "Guide pas à pas": "Step-by-step guide",
 "Pour une nouvelle partie : te montre comment tracer ta première ligne": "For a new game: shows you how to draw your first line",
 "Argent illimité, sans objectif ni faillite · toutes les zones ouvertes": "Unlimited money, no goal or bankruptcy · all zones open",
-"Toutes les villes sont ouvertes. Chaque ville garde sa propre partie.": "All cities are open. Each city keeps its own game."
+"Toutes les villes sont ouvertes. Chaque ville garde sa propre partie.": "All cities are open. Each city keeps its own game.",
+"Réseau de bus": "Bus network",
+"Réseau de tram": "Tram network",
+"Réseau de métro": "Metro network",
+"Réseau ferré": "Rail network",
+"{n} ligne{n#|s}": "{n} line{n#|s}",
+"Service de taxis": "Taxi service",
+"{n} taxi{n#|s}": "{n} taxi{n#|s}",
+"{a} en course · {b} libre{b#|s}": "{a} on a ride · {b} free",
+"Aucun taxi pour l’instant": "No taxis yet",
+"Les taxis ne suivent pas de ligne : ils vont chercher les voyageurs des quartiers mal desservis.": "Taxis don’t follow a line: they pick up passengers in poorly served districts.",
+"Réseaux": "Networks",
+"Nouvelle ligne de {m}": "New {m} line"
 },
 "es": {
 "Bus": "Autobús",
@@ -1367,7 +1379,19 @@ window.TM_I18N={
 "Guide pas à pas": "Guía paso a paso",
 "Pour une nouvelle partie : te montre comment tracer ta première ligne": "En una partida nueva: te enseña a trazar tu primera línea",
 "Argent illimité, sans objectif ni faillite · toutes les zones ouvertes": "Dinero ilimitado, sin objetivo ni quiebra · todas las zonas abiertas",
-"Toutes les villes sont ouvertes. Chaque ville garde sa propre partie.": "Todas las ciudades están abiertas. Cada ciudad guarda su propia partida."
+"Toutes les villes sont ouvertes. Chaque ville garde sa propre partie.": "Todas las ciudades están abiertas. Cada ciudad guarda su propia partida.",
+"Réseau de bus": "Red de autobuses",
+"Réseau de tram": "Red de tranvía",
+"Réseau de métro": "Red de metro",
+"Réseau ferré": "Red ferroviaria",
+"{n} ligne{n#|s}": "{n} línea{n#|s}",
+"Service de taxis": "Servicio de taxis",
+"{n} taxi{n#|s}": "{n} taxi{n#|s}",
+"{a} en course · {b} libre{b#|s}": "{a} en carrera · {b} libre{b#|s}",
+"Aucun taxi pour l’instant": "Aún no hay taxis",
+"Les taxis ne suivent pas de ligne : ils vont chercher les voyageurs des quartiers mal desservis.": "Los taxis no siguen una línea: recogen viajeros en los barrios mal servidos.",
+"Réseaux": "Redes",
+"Nouvelle ligne de {m}": "Nueva línea de {m}"
 },
 "de": {
 "Bus": "Bus",
@@ -2050,6 +2074,18 @@ window.TM_I18N={
 "Guide pas à pas": "Schritt-für-Schritt-Anleitung",
 "Pour une nouvelle partie : te montre comment tracer ta première ligne": "Für ein neues Spiel: zeigt dir, wie du deine erste Linie zeichnest",
 "Argent illimité, sans objectif ni faillite · toutes les zones ouvertes": "Unbegrenztes Geld, kein Ziel, keine Pleite · alle Zonen offen",
-"Toutes les villes sont ouvertes. Chaque ville garde sa propre partie.": "Alle Städte sind offen. Jede Stadt behält ihr eigenes Spiel."
+"Toutes les villes sont ouvertes. Chaque ville garde sa propre partie.": "Alle Städte sind offen. Jede Stadt behält ihr eigenes Spiel.",
+"Réseau de bus": "Busnetz",
+"Réseau de tram": "Straßenbahnnetz",
+"Réseau de métro": "U-Bahn-Netz",
+"Réseau ferré": "Bahnnetz",
+"{n} ligne{n#|s}": "{n} Linie{n#|n}",
+"Service de taxis": "Taxidienst",
+"{n} taxi{n#|s}": "{n} Taxi{n#|s}",
+"{a} en course · {b} libre{b#|s}": "{a} unterwegs · {b} frei",
+"Aucun taxi pour l’instant": "Noch keine Taxis",
+"Les taxis ne suivent pas de ligne : ils vont chercher les voyageurs des quartiers mal desservis.": "Taxis fahren keine Linie: Sie holen Fahrgäste in schlecht angebundenen Vierteln ab.",
+"Réseaux": "Netze",
+"Nouvelle ligne de {m}": "Neue {m}-Linie"
 }
 };
