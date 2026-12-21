@@ -1114,9 +1114,9 @@ function buySim(l,k){
 function fleetNow(l){var h=lastLH(l);return{veh:l.buses.length,cap:lineCap(l),capDay:Math.round(lineCap(l)*paxPerSeat(l)),fill:h?h.fill:lineFill(l),ref:h?h.ref:0,net:lineEarly(l)?null:lineProfit(l),wage:wagesOf(l),pax:h?h.pax:l.paxPrev|0}}
 // ---------- assistant d'exploitation ----------
 // rôle d'une ligne dans le réseau : voyageurs échangés hier avec chaque autre ligne et recettes qu'ils ont apportées à ces lignes
-function linePartners(l){
-  var h=lastLH(l),P={};if(!h)return[];
-  [['xo',h.xo],['xi',h.xi]].forEach(function(a){var m=a[1]||{};Object.keys(m).forEach(function(id){var o=lineById(+id);if(!o)return;var e=P[id]||(P[id]={l:o,out:0,inn:0});if(a[0]==='xo')e.out+=m[id];else e.inn+=m[id]})});
+function linePartners(l,all){
+  var H=all?(l.lh||[]):(lastLH(l)?[lastLH(l)]:[]),P={};if(!H.length)return[];
+  H.forEach(function(h){[['xo',h.xo],['xi',h.xi]].forEach(function(a){var m=a[1]||{};Object.keys(m).forEach(function(id){var o=lineById(+id);if(!o)return;var e=P[id]||(P[id]={l:o,out:0,inn:0});if(a[0]==='xo')e.out+=m[id];else e.inn+=m[id]})})});
   return Object.keys(P).map(function(k){var e=P[k];e.n=e.out+e.inn;e.value=Math.round(e.n*avgFare(e.l));return e}).sort(function(a,b){return b.n-a.n});
 }
 // valeur apportée au reste du réseau (recettes des autres lignes générées par les correspondances)
@@ -1195,6 +1195,19 @@ function advisor(){
       act:{lab:'Voir le quartier',fn:function(){UI.q=ui;UI.sheet='quartier';S.sel=null;centerOn(ui);refreshUI()}}});
   }
   return A.sort(function(x,y){return y.sev-x.sev});
+}
+// lineAnalysis(l) : synthèse des 7 derniers jours (historique figé) et place de la ligne dans le réseau
+function lineAnalysis(l){
+  var H=(l.lh||[]).slice(-LH_MAX),t={rev:0,wage:0,maint:0,net:0,pax:0,ref:0,xin:0,xout:0,fill:0};
+  H.forEach(function(h){t.rev+=h.rev;t.wage+=h.wage;t.maint+=h.maint;t.net+=h.net;t.pax+=h.pax;t.ref+=h.ref;t.fill+=h.fill;
+    Object.keys(h.xi||{}).forEach(function(k){t.xin+=h.xi[k]});Object.keys(h.xo||{}).forEach(function(k){t.xout+=h.xo[k]})});
+  if(H.length)t.fill/=H.length;
+  // part des voyageurs du réseau sur la même période (jours communs)
+  var days={};H.forEach(function(h){days[h.d]=1});var tot=0;
+  S.lines.forEach(function(o){(o.lh||[]).forEach(function(h){if(days[h.d])tot+=h.pax})});
+  var share=tot?t.pax/tot:0,P=linePartners(l,true),feed=P.reduce(function(a,e){return a+e.value},0),xr=t.pax?(t.xin+t.xout)/t.pax:0;
+  var role=!H.length?'':share>=0.3?'main':xr>=0.25?'feeder':share>=0.12?'second':'local';
+  return{days:H,tot:t,share:share,partners:P.slice(0,3),feed:feed,xr:xr,role:role,contrib:t.net+feed};
 }
 // ---------- données pour l'interface ----------
 // lineStats(l) : rentabilité de la veille (recettes, salaires, bénéfice, passagers, remplissage moyen)
@@ -2520,6 +2533,7 @@ function linePanel(box,l){
   box.appendChild(sg);
   var adv=hot&&p>=0?'Files longues : ajoute un véhicule pour désengorger la ligne.':(!early&&p<0&&l.buses.length>1)?'La ligne perd de l\u2019argent : retire un véhicule ou relie-la à d\u2019autres lignes.':(!early&&p<0)?'Relie cette ligne à d\u2019autres pour attirer plus de voyageurs.':'';
   if(adv){var a=el('div','note',adv);a.style.marginTop='0';a.style.marginBottom='8px';box.appendChild(a)}
+  analysisUI(box,l);
   box.appendChild(el('div','sect','Véhicules'));
   simTable(box,l);
   MODES[l.mode].veh.forEach(function(k){
@@ -2553,6 +2567,36 @@ function linePanel(box,l){
   box.appendChild(del);
   box.appendChild(el('div','note',armed?'Touche encore pour confirmer (aucun remboursement, les passagers à bord sont perdus).':'Suppression définitive, sans remboursement.'));
 }
+var ROLE={main:['Ligne principale','Transporte à elle seule une grande part des voyageurs du réseau.'],feeder:['Ligne de rabattement','Une grande partie de ses voyageurs changent de ligne : elle remplit les autres lignes.'],second:['Ligne secondaire','Complète le réseau sur son secteur.'],local:['Ligne de desserte locale','Dessert un secteur avec peu d\u2019échanges vers le reste du réseau.']};
+function analysisUI(box,l){
+  var A=lineAnalysis(l),H=A.days,t=A.tot;
+  box.appendChild(el('div','sect',_t('Analyse · {n} dernier{n#|s} jour{n#|s}',{n:Math.max(1,H.length)})));
+  if(!H.length){box.appendChild(el('p','note','L\u2019historique de la ligne apparaîtra à la fin de sa première journée.'));return}
+  // graphique du bénéfice quotidien
+  var mx=1;H.forEach(function(h){mx=Math.max(mx,Math.abs(h.net))});
+  var ch=el('div','lhc');ch.setAttribute('role','img');ch.setAttribute('aria-label',tr('Bénéfice des derniers jours'));
+  H.forEach(function(h){var c=el('div','lhb'),bar=el('i',h.net>=0?'pos':'neg');bar.style.height=Math.max(3,Math.round(Math.abs(h.net)/mx*46))+'px';c.appendChild(el('small','',sgnK(h.net)));c.appendChild(bar);c.appendChild(el('span','',_t('J{d}',{d:h.d})));ch.appendChild(c)});
+  box.appendChild(ch);
+  // tableau jour par jour
+  var tb=el('table','simt lht'),hd=el('tr');var cap=el('caption','',tr('Montants en euros'));tb.appendChild(cap);['Jour','Recettes','Dépenses','Bénéfice','Rempl.','Refusés'].forEach(function(x,i){hd.appendChild(el('th',i?'':'lb',x))});tb.appendChild(hd);
+  H.slice().reverse().forEach(function(h){var r=el('tr');r.appendChild(el('td','lb',_t('J{d}',{d:h.d})));r.appendChild(el('td','',nfmt(h.rev)));r.appendChild(el('td','',nfmt(h.wage+h.maint)));r.appendChild(el('td',h.net>=0?'pos':'neg',sgnN(h.net)));r.appendChild(el('td','',Math.round(h.fill*100)+' %'));r.appendChild(el('td',h.ref?'neg':'',String(h.ref)));tb.appendChild(r)});
+  var w=el('div','simw');w.appendChild(tb);box.appendChild(w);
+  // détail cumulé
+  var g=el('div','kvs');
+  [['Recettes (billets)',fmt(t.rev)],['Salaires',sgn(-t.wage)],['Entretien',sgn(-t.maint)],['Bénéfice de la ligne',sgn(t.net)],['Voyageurs transportés',nfmt(t.pax)],['Remplissage moyen',Math.round(t.fill*100)+' %'],['Refusés faute de place',nfmt(t.ref)],['Correspondances entrantes',nfmt(t.xin)],['Correspondances sortantes',nfmt(t.xout)]].forEach(function(r,i){var k=el('div','kv');k.appendChild(el('span','',r[0]));k.appendChild(el('b',i===3?(t.net>=0?'pos':'neg'):i===6&&t.ref?'neg':'',r[1]));g.appendChild(k)});
+  box.appendChild(g);
+  // rôle dans le réseau
+  var R0=ROLE[A.role],rc=el('div','simrec');rc.appendChild(pill(tr(R0[0]),A.role==='main'?'good':'','route'));
+  rc.appendChild(el('div','note',tr(R0[1])+' '+_t('{p} % des voyageurs du réseau, {x} % de ses voyageurs en correspondance.',{p:Math.round(A.share*100),x:Math.round(A.xr*100)})));
+  if(A.partners.length){var pl=el('div','stops');pl.style.marginTop='6px';A.partners.forEach(function(e){var sp=el('span','stp');var d=el('span','dot');d.style.background=e.l.color;sp.appendChild(d);sp.appendChild(document.createTextNode(' '+lineLabel(e.l)+' · '+_t('{n} échanges',{n:nfmt(e.n)})));pl.appendChild(sp)});rc.appendChild(el('div','note','Lignes partenaires principales :'));rc.appendChild(pl)}
+  var k2=el('div','kv');k2.style.marginTop='6px';k2.appendChild(el('span','','Recettes apportées aux autres lignes'));k2.appendChild(el('b','',fmt(A.feed)));rc.appendChild(k2);
+  var k3=el('div','kv');k3.appendChild(el('span','','Contribution totale au réseau'));k3.appendChild(el('b',A.contrib>=0?'pos':'neg',sgn(A.contrib)));rc.appendChild(k3);
+  if(t.net<0&&A.contrib>=0)rc.appendChild(el('div','note',_t('Seule, cette ligne perd {m}, mais les voyageurs qu\u2019elle amène rapportent {f} aux autres lignes : la supprimer ferait perdre de l\u2019argent au réseau.',{m:fmt(-t.net),f:fmt(A.feed)})));
+  else if(t.net<0)rc.appendChild(el('div','note',_t('Même en comptant les correspondances ({f}), la ligne reste déficitaire : réduis sa flotte ou relie-la à des quartiers plus fréquentés.',{f:fmt(A.feed)})));
+  box.appendChild(rc);
+}
+function sgnN(n){return (n>=0?'+':'−')+nfmt(Math.abs(Math.round(n)))}
+function sgnK(n){var a=Math.abs(n);return (n>=0?'+':'−')+(a>=1000?nfmt(Math.round(a/100)/10,{maximumFractionDigits:1})+'k':String(Math.round(a)))}
 // comparatif avant achat : flotte actuelle et +1 véhicule de chaque type (buySim)
 var REC={yes:['Recommandé','good','check'],risk:['Risqué','warn','alert'],no:['Déconseillé','bad','alert'],wait:['À évaluer','','clock']};
 function simTable(box,l){
@@ -3742,5 +3786,5 @@ function boot(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.__TM_HOOK=function(){return{setLang:setLang,openHome:openHome,closeHome:closeHome,toggleCard:toggleCard,renderObj:renderObj,centerOn:centerOn,X:X,refreshUI:refreshUI,nodeScreen:nodeScreen,tap:tap,UI:UI,openMenu:openMenu,openTab:openTab,startTutorial:startTutorial,endTutorial:endTutorial,startBuild:startBuild,showWin:showWin,showLose:showLose,dayCard:dayCard,toast:toast,hideOverlay:hideOverlay,draw:draw,fxPop:fxPop,fxPing:fxPing,get view(){return view},get gfx(){return window.GFX},get S(){return S},get nodes(){return nodes},get edges(){return edges},startCity:startCity,step:step,buildLegs:buildLegs,netChanged:netChanged,addVeh:addVeh,addTaxi:addTaxi,get CITY(){return CITY},MODES:MODES,VT:VT,
   TAXI:TAXI,CFG:CFG,MISSIONS:MISSIONS,CITIES:CITIES,plan:plan,planFrom:planFrom,arrive:arrive,dropLine:dropLine,dispatchTaxis:dispatchTaxis,moveTaxi:moveTaxi,save:save,load:load,layout:layout,genCity:genCity,blank:blank,newGame:newGame,lineById:lineById,wagesOf:wagesOf,taxiWage:taxiWage,endDay:endDay,segsOk:segsOk,fixPax:fixPax,checkMissions:checkMissions,sanity:sanity,
-  buildLine:buildLine,routeGeom:routeGeom,routeGraph:routeGraph,nearV:nearV,dijkstra:dijkstra,baseMs:function(){return baseT},linkTargets:linkTargets,renewLine:renewLine,wornN:wornN,upkeepOf:upkeepOf,VLIFE:VLIFE,lineCheck:lineCheck,GOAL:GOAL,goalOk:goalOk,canPay:canPay,devAll:devAll,coverage:coverage,milestones:milestones,checkMilestones:checkMilestones,subPct:subPct,loanMax:loanMax,depCap:depCap,vcost:vcost,modeOk:modeOk,unlocked:unlocked,vtOk:vtOk,MS:MS,NETU:NETU,CT:CT,DEP:DEP,LOAN:LOAN,SUB:SUB,netLv:netLv,openAll:openAll,openCount:openCount,nodeOpen:nodeOpen,syncZones:syncZones,contracts:contracts,contractDefs:contractDefs,checkContracts:checkContracts,zonesList:zonesList,condValue:condValue,networkList:networkList,buyNetwork:buyNetwork,depBuild:depBuild,depCost:depCost,loanTake:loanTake,loanRepay:loanRepay,loanState:loanState,subsidy:subsidy,vehCount:vehCount,initX:initX,upgFx:upgFx,capOf:capOf,UPG:UPG,TRAF:TRAF,updateTraffic:updateTraffic,startEvent:startEvent,evtOn:evtOn,edgeKey:edgeKey,checkAch:checkAch,unlockAch:unlockAch,setSandbox:setSandbox,ACH:ACH,EVK:EVK,loadEvents:loadEvents,buyVehicle:buyVehicle,buySim:buySim,advisor:advisor,linePartners:linePartners,feederValue:feederValue,sellGain:sellGain,fleetNow:fleetNow,lineProfit:lineProfit,lineWait:lineWait,waitAt:waitAt,lineEarly:lineEarly,lineFill:lineFill,lineSatV:lineSatV,alertsList:alertsList,sellVehicle:sellVehicle,removeLine:removeLine,buyTaxi:buyTaxi,sellTaxi:sellTaxi,lineCost:lineCost,lineStats:lineStats,topDest:topDest,cityStats:cityStats,peakMult:peakMult,dayPhase:dayPhase,pxKm:function(){return pxKm},get KEY(){return KEY},get PROG(){return PROG},loadProg:loadProg,win:win,lose:lose}};
+  buildLine:buildLine,routeGeom:routeGeom,routeGraph:routeGraph,nearV:nearV,dijkstra:dijkstra,baseMs:function(){return baseT},linkTargets:linkTargets,renewLine:renewLine,wornN:wornN,upkeepOf:upkeepOf,VLIFE:VLIFE,lineCheck:lineCheck,GOAL:GOAL,goalOk:goalOk,canPay:canPay,devAll:devAll,coverage:coverage,milestones:milestones,checkMilestones:checkMilestones,subPct:subPct,loanMax:loanMax,depCap:depCap,vcost:vcost,modeOk:modeOk,unlocked:unlocked,vtOk:vtOk,MS:MS,NETU:NETU,CT:CT,DEP:DEP,LOAN:LOAN,SUB:SUB,netLv:netLv,openAll:openAll,openCount:openCount,nodeOpen:nodeOpen,syncZones:syncZones,contracts:contracts,contractDefs:contractDefs,checkContracts:checkContracts,zonesList:zonesList,condValue:condValue,networkList:networkList,buyNetwork:buyNetwork,depBuild:depBuild,depCost:depCost,loanTake:loanTake,loanRepay:loanRepay,loanState:loanState,subsidy:subsidy,vehCount:vehCount,initX:initX,upgFx:upgFx,capOf:capOf,UPG:UPG,TRAF:TRAF,updateTraffic:updateTraffic,startEvent:startEvent,evtOn:evtOn,edgeKey:edgeKey,checkAch:checkAch,unlockAch:unlockAch,setSandbox:setSandbox,ACH:ACH,EVK:EVK,loadEvents:loadEvents,buyVehicle:buyVehicle,buySim:buySim,advisor:advisor,lineAnalysis:lineAnalysis,linePartners:linePartners,feederValue:feederValue,sellGain:sellGain,fleetNow:fleetNow,lineProfit:lineProfit,lineWait:lineWait,waitAt:waitAt,lineEarly:lineEarly,lineFill:lineFill,lineSatV:lineSatV,alertsList:alertsList,sellVehicle:sellVehicle,removeLine:removeLine,buyTaxi:buyTaxi,sellTaxi:sellTaxi,lineCost:lineCost,lineStats:lineStats,topDest:topDest,cityStats:cityStats,peakMult:peakMult,dayPhase:dayPhase,pxKm:function(){return pxKm},get KEY(){return KEY},get PROG(){return PROG},loadProg:loadProg,win:win,lose:lose}};
 })();

@@ -429,5 +429,21 @@ test('assistant d\u2019exploitation',()=>{
   const e=fresh('lille',{empty:true},46);ok(e.advisor().length===0,'aucun constat sans ligne');
 });
 
+test('analyse de ligne sur 7 jours',()=>{
+  const h=fresh('lyon',{},47);run(h,60*5+5);
+  h.S.lines.forEach(l=>{
+    const A=h.lineAnalysis(l),t=A.tot;
+    ok(A.days.length===5,'5 jours d\u2019historique ('+A.days.length+')');
+    ok(t.net===t.rev-t.wage-t.maint,'bénéfice = recettes - dépenses');
+    ok(t.fill>=0&&t.fill<=1,'remplissage moyen borné');
+    ok(A.share>=0&&A.share<=1,'part du réseau bornée');
+    ok(['main','feeder','second','local'].indexOf(A.role)>=0,'rôle');
+    ok(A.contrib===t.net+A.feed,'contribution = bénéfice + rabattement');
+  });
+  const sh=h.S.lines.reduce((a,l)=>a+h.lineAnalysis(l).share,0);ok(Math.abs(sh-1)<0.01,'parts du réseau = 100 % ('+sh.toFixed(3)+')');
+  // correspondances : entrantes d'une ligne = sortantes des autres vers elle
+  let xin=0,xout=0;h.S.lines.forEach(l=>{const t=h.lineAnalysis(l).tot;xin+=t.xin;xout+=t.xout});ok(xin===xout&&xin>0,'correspondances équilibrées ('+xin+'/'+xout+')');
+});
+
 console.log('\n'+passes+' vérifications réussies, '+fails+' échec(s)');
 process.exit(fails?1:0);
