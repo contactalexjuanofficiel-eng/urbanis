@@ -817,7 +817,8 @@ window.TM_I18N={
 "Deux étages de voyageurs : la plus grande capacité du jeu.": "Two passenger decks: the biggest capacity in the game.",
 "Meilleur choix": "Best choice",
 "Se débloque avec {n} zones ouvertes": "Unlocks with {n} open zones",
-"Durée de vie : {d} jours avant usure": "Lifespan: {d} days before wear"
+"Durée de vie : {d} jours avant usure": "Lifespan: {d} days before wear",
+"un passage toutes les {n} s": "one every {n} s"
 },
 "es": {
 "Bus": "Autobús",
@@ -1633,7 +1634,8 @@ window.TM_I18N={
 "Deux étages de voyageurs : la plus grande capacité du jeu.": "Dos pisos de viajeros: la mayor capacidad del juego.",
 "Meilleur choix": "Mejor opción",
 "Se débloque avec {n} zones ouvertes": "Se desbloquea con {n} zonas abiertas",
-"Durée de vie : {d} jours avant usure": "Vida útil: {d} días antes del desgaste"
+"Durée de vie : {d} jours avant usure": "Vida útil: {d} días antes del desgaste",
+"un passage toutes les {n} s": "un paso cada {n} s"
 },
 "de": {
 "Bus": "Bus",
@@ -2449,6 +2451,7 @@ window.TM_I18N={
 "Deux étages de voyageurs : la plus grande capacité du jeu.": "Zwei Fahrgastebenen: die größte Kapazität im Spiel.",
 "Meilleur choix": "Beste Wahl",
 "Se débloque avec {n} zones ouvertes": "Wird mit {n} offenen Zonen freigeschaltet",
-"Durée de vie : {d} jours avant usure": "Lebensdauer: {d} Tage bis zum Verschleiß"
+"Durée de vie : {d} jours avant usure": "Lebensdauer: {d} Tage bis zum Verschleiß",
+"un passage toutes les {n} s": "alle {n} s ein Fahrzeug"
 }
 };

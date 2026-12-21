@@ -2234,7 +2234,7 @@ function showLose(){
   hero.appendChild(el('p','note','Conseil : ne multiplie pas les véhicules avant que la ligne ne soit rentable.'));
   c.appendChild(hero);
   var col=el('div','col');
-  col.appendChild(mbtn(_t('Rejouer {c}',{c:CITY.name}),'','pri',function(){unlockAudio();newGame();hideOverlay()}));
+  col.appendChild(mbtn(_t('Rejouer {c}',{c:CITY.name}),'','pri',function(){unlockAudio();clearToasts();newGame();hideOverlay()}));
   col.appendChild(mbtn('Choisir une ville','city','',function(){hideOverlay();UI.menuTab='villes';openMenu()}));
   c.appendChild(col);openOv();
 }
@@ -2350,7 +2350,7 @@ function showHome(){
   toggleRowH(op,tr('Bac à sable'),tr('Argent illimité, sans objectif ni faillite · toutes les zones ouvertes'),pick,function(){SFX.click();UI.hsb=!pick;showHome()});
   b.appendChild(op);
   var r4=el('div','hrow4');
-  [['Succès','medal',function(){UI.menuTab='scores';openMenu()}],['Scores','trophy',function(){UI.menuTab='scores';openMenu()}],['Paramètres','gear',function(){UI.menuTab='reglages';openMenu()}],['Crédits','users',function(){UI.hv='credits';showHome()}]].forEach(function(x){var q=el('button');q.type='button';q.appendChild(icEl(x[1]));q.appendChild(el('span','',x[0]));q.onclick=function(){unlockAudio();SFX.click();x[2]()};r4.appendChild(q)});
+  [['Succès','medal',function(){UI.menuTab='scores';UI.achFocus=1;openMenu()}],['Scores','trophy',function(){UI.menuTab='scores';openMenu()}],['Paramètres','gear',function(){UI.menuTab='reglages';openMenu()}],['Crédits','users',function(){UI.hv='credits';showHome()}]].forEach(function(x){var q=el('button');q.type='button';q.appendChild(icEl(x[1]));q.appendChild(el('span','',x[0]));q.onclick=function(){unlockAudio();SFX.click();x[2]()};r4.appendChild(q)});
   b.appendChild(r4);
   b.appendChild(el('div','hver','Urbanis · v1.7'));
 }
@@ -2453,7 +2453,7 @@ function vehErr(l,type){
   if(!VT[type]||(l&&VT[type].mode!==l.mode))return 'mode';
   if(!vtOk(type))return 'locked';if(!depFree(1))return 'depot';if(!canPay(vcost(type)))return 'money';return 'mode';
 }
-function cancelBuild(){UI.berr=null;S.build=null;UI.sheet=null;SFX.click();refreshUI()}
+function cancelBuild(){UI.berr=null;S.build=null;UI.sheet='lines';S.sel=null;SFX.click();refreshUI()}
 function confirmBuild(){
   var b=S.build,n=b.stops.length,cost=buildCost();
   if(n<2){buildErr('stops');return}
@@ -2883,7 +2883,9 @@ function menuScores(m){
     r.appendChild(y);m.appendChild(r);
   });
   var L=achList(),n=0;L.forEach(function(a){if(PROG.ach&&PROG.ach[a.id])n++});
-  m.appendChild(el('h3','',tr('Succès')+(L.length?' · '+n+'/'+L.length:'')));
+  var ah=el('h3','',tr('Succès')+(L.length?' · '+n+'/'+L.length:''));m.appendChild(ah);
+  // bouton « Succès » de l'accueil : on arrive directement sur la liste des succès
+  if(UI.achFocus){UI.achFocus=0;setTimeout(function(){try{ah.scrollIntoView({block:'start'})}catch(e){}},60)}
   if(!L.length){m.appendChild(el('p','note','Les succès arrivent bientôt.'));return}
   var g=el('div','achg');
   L.forEach(function(a){
@@ -3043,7 +3045,7 @@ function uiFrame(){
   }
   evFrame(k);tutTick();alertFrame();
   UI.sigT+=1;
-  if(UI.sigT>=15){UI.sigT=0;achScan();var ae=document.activeElement,typing=ae&&ae.tagName==='INPUT'&&ae.type==='search';if(!typing&&(!S.modal&&!S.ovl||UI.tut>=0)){var s=sheetSig();if(s!==UI.sig)renderSheet()}updateSpeedUI();if(UI.card==='obj'&&(UI.objT=(UI.objT|0)+1)%6===0)renderObj()}
+  if(UI.sigT>=15){UI.sigT=0;achScan();var ae=document.activeElement,typing=ae&&ae.tagName==='INPUT'&&ae.type==='search';if(!typing&&(!S.modal&&!S.ovl||UI.tut>=0)){var s=sheetSig();if(s!==UI.sig)renderSheet()}var bal=UI.sheet==='fin'&&!S.sandbox&&document.querySelector('#sheet .bal');if(bal){var bt=fmt(S.money);if(bal.textContent!==bt)bal.textContent=bt}updateSpeedUI();if(UI.card==='obj'&&(UI.objT=(UI.objT|0)+1)%6===0)renderObj()}
 }
 function uiReset(){
   UI.sheet=null;UI.q=-1;UI.from=-1;UI.arm=null;UI.sig='';UI.vt=null;UI.fit=false;UI.moved=false;clearToasts();hideDayCard();var s=$('#sheet');if(s)s.dataset.v='';
@@ -3116,7 +3118,7 @@ function lineSatV(l){var w=lineWait(l);return Math.round(Math.max(0,Math.min(1,1
 function lineFreq(l){
   var len=0;l.legs.forEach(function(g){len+=g.len});var sp=MODES[l.mode].speed*pxKm||1;
   var T=2*len/sp+2*l.stops.length*MODES[l.mode].dwell,iv=T/Math.max(1,l.buses.length);
-  return Math.max(1,Math.round(iv*1440/CFG.dayLen));
+  return Math.max(1,Math.round(iv));
 }
 function lineBad(l){var early=lineEarly(l);return(!early&&lineProfit(l)<0)||lineFill(l)>0.92||lineSatV(l)<40}
 function servedNode(n){return S.lines.some(function(l){return l.stops.indexOf(n.i)>=0})}
@@ -3330,7 +3332,7 @@ function lineCard(l){
   var r1=el('div','r1');r1.appendChild(lblEl(l));r1.appendChild(faceEl(lineSatV(l)));
   var early=lineEarly(l),p=lineProfit(l);r1.appendChild(el('span','amt '+(early?'':p>=0?'pos2':'neg2'),early?'—':sgn(p)));b.appendChild(r1);
   var r2=el('div','r2'),v=el('span');v.appendChild(icEl(MODES[l.mode].veh.length&&l.mode==='bus'?'bus':l.mode));v.appendChild(document.createTextNode(String(l.buses.length)));r2.appendChild(v);
-  var f=el('span');f.appendChild(icEl('clock'));f.appendChild(document.createTextNode(_t('toutes les {n} min',{n:lineFreq(l)})));r2.appendChild(f);
+  var f=el('span');f.appendChild(icEl('clock'));f.appendChild(document.createTextNode(_t('un passage toutes les {n} s',{n:lineFreq(l)})));r2.appendChild(f);
   r2.appendChild(el('span','',l.hours||'24 h / 24'));b.appendChild(r2);
   var fl=Math.round(lineFill(l)*100),r3=el('div','r3'),pb=el('div','pbar'),pi=el('i');pi.style.width=fl+'%';pb.appendChild(pi);r3.appendChild(pb);r3.appendChild(el('b','',fl+' %'));b.appendChild(r3);
   b.onclick=function(){SFX.click();S.sel=l.id;UI.sheet='lines';refreshUI()};

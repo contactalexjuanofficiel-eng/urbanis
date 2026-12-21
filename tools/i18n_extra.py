@@ -317,6 +317,7 @@ X={
 "Train régional à un niveau.":["Single-deck regional train.","Tren regional de un piso.","Einstöckiger Regionalzug."],
 "Train à deux niveaux":["Double-deck train","Tren de dos pisos","Doppelstockzug"],
 "Deux étages de voyageurs : la plus grande capacité du jeu.":["Two passenger decks: the biggest capacity in the game.","Dos pisos de viajeros: la mayor capacidad del juego.","Zwei Fahrgastebenen: die größte Kapazität im Spiel."],
+"un passage toutes les {n} s":["one every {n} s","un paso cada {n} s","alle {n} s ein Fahrzeug"],
 "Meilleur choix":["Best choice","Mejor opción","Beste Wahl"],
 "Se débloque avec {n} zones ouvertes":["Unlocks with {n} open zones","Se desbloquea con {n} zonas abiertas","Wird mit {n} offenen Zonen freigeschaltet"],
 "Durée de vie : {d} jours avant usure":["Lifespan: {d} days before wear","Vida útil: {d} días antes del desgaste","Lebensdauer: {d} Tage bis zum Verschleiß"],
