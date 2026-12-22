@@ -6,7 +6,7 @@ js=open(d+'/src/i18n.js',encoding='utf-8').read()
 D=json.loads(js[js.index('window.TM_I18N=')+15:js.rindex(';')])['en']
 src=open(d+'/src/game.js',encoding='utf-8').read().split('\n')
 bad=0
-IGN={'Français','English','Español','Deutsch','EUR','Urbanis',' · Urbanis','INPUT','BUTTON','Tab','Escape','Spacebar','DOMContentLoaded','night+cars'}
+IGN={'Français','English','Español','Deutsch','EUR','Urbanis',' · Urbanis','INPUT','BUTTON','Tab','Escape','Spacebar','DOMContentLoaded','night+cars','AbortError','LMMJVSD'}
 for i,l in enumerate(src,1):
     if l.strip().startswith('//'):continue
     for m in re.finditer(r"'((?:[^'\\\n]|\\.)*)'",l):

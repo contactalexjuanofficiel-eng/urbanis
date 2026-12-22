@@ -465,5 +465,74 @@ test('modèles de véhicules et illustrations',()=>{
   h.X().openAll&&h.X().openAll();
 });
 
+test('défi du jour : tirage, règles, score, série',()=>{
+  const h=fresh('lyon',{empty:true,real:true},61);
+  ok(h.dailyNo(new Date(2026,11,1))===1&&h.dailyNo(new Date(2026,11,22))===22&&h.dailyNo(new Date(2027,0,1))===32,'numéro du défi selon la date');
+  ok(h.dailyNo(new Date(2020,0,1))===1&&h.dailyNo(new Date(2020,0,1),true)<1,'date antérieure au lancement');
+  const L=h.DAILY.length,seen={};let same=0;
+  for(let n=1;n<=L;n++){const d=h.dailyDef(n);seen[d.i]=1;if(n>1&&h.dailyDef(n-1).s.c===d.s.c)same++;ok(h.dailyDef(n).i===d.i,'tirage déterministe '+n)}
+  ok(Object.keys(seen).length===L,'chaque scénario une fois par cycle ('+Object.keys(seen).length+'/'+L+')');
+  ok(same===0,'jamais la même ville deux jours de suite ('+same+')');
+  h.DAILY.forEach((s,i)=>{const c=h.CITIES.find(x=>x.id===s.c);ok(!!c,'ville du scénario '+i);
+    s.f.concat(s.to).forEach(nm=>ok(c.nodes.some(n=>n[0]===nm),'quartier '+nm+' ('+s.t+')'));
+    ok(s.n>0&&s.b>0&&s.h>=0&&s.h<24&&typeof s.t==='string'&&typeof s.d==='string','données '+s.t);
+    ok(!/[\u{1F000}-\u{1FFFF}\u2600-\u27BF]/u.test(s.t+s.d),'sans emoji '+s.t)});
+  // scénario avec grève du métro
+  let gn=1;while(!(h.dailyDef(gn).s.ban||[]).includes('metro'))gn++;
+  const g=h.dailyDef(gn);h.S.day=5;h.S.time=4.5*h.CFG.dayLen;
+  ok(h.startDaily(gn),'lancement du défi');h.hideOverlay();const before=store['tm4-lyon'];ok(before&&JSON.parse(before).d===5,'partie de la ville sauvegardée avant le défi');
+  const S=h.S,D=S.daily;
+  ok(D&&D.ph==='build'&&h.CITY.id===g.s.c,'phase de préparation dans la bonne ville');
+  ok(S.money===g.s.b&&h.openCount()===h.CITY.zones.length,'budget et toutes les zones ouvertes');
+  const rails=h.nodes.filter(n=>n.rail).map(n=>n.i);
+  ok(h.lineCheck('metro',rails.slice(0,2)).err==='ban'&&!h.modeOk('metro')&&!h.vtOk('metroA'),'métro interdit pendant la grève');
+  ok(h.modeOk('bus'),'bus autorisé');
+  ok(!h.buyTaxi()&&!h.loanTake(5000),'ni taxi ni emprunt pendant le défi');
+  h.save();ok(!('tm4-daily' in store)&&store['tm4-lyon']===before,'le défi n\u2019écrase aucune sauvegarde');
+  // réseau simple puis heure de pointe
+  D.from.forEach(f=>{const r=h.buildLine('bus',[f].concat(D.to));ok(r.ok,'ligne du flux');if(r.ok){h.buyVehicle(r.line);h.buyVehicle(r.line)}});
+  const xp0=h.carInfo().xp;
+  ok(h.dailyGo()&&D.ph==='run'&&!h.dailyGo(),'lancement de la pointe (une seule fois)');
+  for(let i=0;i<20*(h.DLY.dur+2)&&D.ph!=='done';i++)h.step(0.05);
+  ok(D.ph==='done'&&S.over,'fin automatique après '+h.DLY.dur+' s');
+  ok(S.day===1,'pas de fin de journée pendant le défi');
+  const exp=g.s.n*h.DLY.flow;ok(D.gen>exp*0.9&&D.gen<exp*1.1,'flux généré ≈ '+Math.round(exp)+' ('+D.gen+')');
+  ok(D.ok>0&&D.ok<=D.gen,'voyageurs du flux servis '+D.ok+'/'+D.gen);
+  const r=D.res;ok(r&&r.score>=0&&r.score<=100,'score '+(r&&r.score));
+  ok(h.PROG.dly.res[gn].s===r.score&&h.PROG.dly.last===gn&&h.PROG.dly.st===1,'résultat enregistré, série 1');
+  ok(h.carInfo().xp-xp0===h.XPR.daily+r.score,'XP du premier défi ('+(h.carInfo().xp-xp0)+')');
+  ok(h.PROG.car.bd.d1===true,'badge premier défi');
+  const tx=h.dailyShareText(gn);ok(new RegExp('\\b'+gn+'\\b').test(tx.split('\n')[0])&&/[\u25A0\u25A1]{5}/.test(tx)&&!/[\u{1F000}-\u{1FFFF}]/u.test(tx),'texte à partager');
+  // rejouer : pas d'XP si moins bien, demi-écart si mieux ; série continue le lendemain, se casse après un trou
+  const x1=h.carInfo().xp,low=h.dailyRecord(gn,g.s.c,Math.max(0,r.score-10));ok(low.xp===0&&!low.first&&h.PROG.dly.res[gn].s===r.score,'rejouer moins bien : rien ne change');
+  const hi=h.dailyRecord(gn,g.s.c,Math.min(100,r.score+10));ok(hi.xp===Math.round((Math.min(100,r.score+10)-r.score)/2),'rejouer mieux : bonus');
+  ok(h.dailyRecord(gn+1,'paris',50).streak===2&&h.dailyRecord(gn+2,'lille',50).streak===3,'série de jours');
+  ok(h.PROG.car.bd.st3===true,'badge 3 jours');
+  ok(h.dailyRecord(gn+5,'lyon',50).streak===1,'série cassée après un jour manqué');
+  ok(h.carInfo().xp>x1,'XP cumulée');
+  // retour au mode Ville : la partie de la ville n'a pas bougé
+  ok(store['tm4-lyon']===before,'sauvegarde de la ville intacte après le défi');h.startCity('lyon');ok(!h.S.daily&&h.S.day===5,'retour à la partie de la ville');
+});
+
+test('carrière : niveaux, livrées, XP du mode Ville',()=>{
+  const h=fresh('lille',{},62);const P=h.PROG;
+  P.car={xp:'x',liv:7,co:'<b>Ma\u0007 Compagnie très très longue de test</b>',bd:{d1:true,faux:true}};P.dly={res:{'3':{s:250,c:'lyon'},'-1':{s:5,c:'x'},'a':1},last:'2',st:-4};
+  h.carInit();
+  ok(P.car.xp===0&&P.car.liv==='base'&&P.car.co.length<=24&&P.car.co.indexOf('<')<0,'carrière assainie ('+P.car.co+')');
+  ok(P.car.bd.d1===true&&!('faux' in P.car.bd),'badges filtrés');
+  ok(P.dly.res[3].s===100&&!P.dly.res[-1]&&!P.dly.res.a&&P.dly.st===0,'résultats assainis');
+  ok(h.carLevel(0)===1&&h.carLevel(99)===1&&h.carLevel(100)===2&&h.carLevel(1e6)===h.LVXP.length,'paliers de niveau');
+  ok(!h.setLivery('azur'),'livrée verrouillée au niveau 1');
+  const g=h.carXP(120);ok(g.up&&g.lv===2,'passage au niveau 2');
+  ok(h.setLivery('azur')&&h.palette()[0]===h.LIV[1].c[0],'livrée Azur choisie');
+  h.S.lines.forEach(l=>{h.dropLine(l.id)});h.S.lines.length=0;h.netChanged();
+  const rails=h.nodes.filter(n=>h.nodeOpen(n.i)).map(n=>n.i);const r=h.buildLine('bus',rails.slice(0,2));ok(r.ok&&h.LIV[1].c.indexOf(r.line.color)>=0,'nouvelle ligne aux couleurs de la livrée');
+  h.setLivery('base');
+  // mode Ville : journée bénéficiaire = XP
+  const x0=P.car.xp;h.S.money=1e5;let got=false;for(let d=0;d<6&&!got;d++){run(h,60);if(P.car.xp>x0)got=true}
+  ok(got,'XP gagnée en mode Ville');
+  const sb=fresh('lille',{},63);sb.setSandbox(true);const x1=P.car.xp;run(sb,180);ok(P.car.xp===x1,'pas d\u2019XP en bac à sable');
+});
+
 console.log('\n'+passes+' vérifications réussies, '+fails+' échec(s)');
 process.exit(fails?1:0);

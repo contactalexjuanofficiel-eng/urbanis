@@ -713,6 +713,66 @@ table.fin tr.tot td{border-top-color:var(--ink)}
   .hrow.ha,.hrow.hb{flex:1 1 0}
   #dayBarW{flex:0 0 100%;order:3}
 }
+/* défi du jour */
+#dlybar{display:none;align-items:center;gap:8px;background:var(--card2);border:1px solid rgba(230,180,60,.4);border-radius:14px;padding:4px 4px 4px 6px}
+#dlybar.show{display:flex}
+#dlybar .dbt{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:transparent;border:0;color:var(--ink);font:inherit;text-align:left;padding:2px 4px;min-height:44px;border-radius:10px}
+#dlybar .dbt .ic{width:22px;height:22px;flex:none;color:var(--gold)}
+#dlybar .dtx{min-width:0}#dlybar .dtx b{display:block;font-size:13px;line-height:1.2}#dlybar .dtx small{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dlybar .dgo{flex:none;min-height:44px;white-space:nowrap}
+#dlybar .drun{flex:1;min-width:0;padding:6px 6px 7px}
+#dlybar .dl1{display:flex;align-items:center;gap:8px;font-size:13px}#dlybar .dl1 .ic{width:18px;height:18px;color:var(--gold);flex:none}#dlybar .dl1 .dcnt{margin-left:auto;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+#dlybar .dpb{height:6px;border-radius:3px;background:var(--soft);margin-top:6px;overflow:hidden}#dlybar .dpb i{display:block;height:100%;width:0;background:var(--gold);border-radius:3px}
+.dlm{position:absolute;left:0;top:0;margin:-46px 0 0 -14px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);color:#fff;will-change:transform}
+.dlm .ic{width:16px;height:16px}.dlm.o{background:#23804a}.dlm.d{background:#b8195a}
+.dlm b{position:absolute;top:-9px;left:20px;min-width:20px;height:18px;padding:0 5px;border-radius:9px;background:#fff;color:#1b2321;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+#app.dbuild #speed{visibility:hidden}
+#app.daily #bCon,#app.daily #zonesP,#app.daily #bObj{display:none!important}
+.hero.dly .logo{background:var(--gold);color:#1b2321}
+.hero.dly .dlyd{font-size:14px;line-height:1.45;color:var(--ink);margin:2px 0 10px}
+.dlyr{list-style:none;padding:0;margin:0 0 6px;text-align:left;display:flex;flex-direction:column;gap:5px}
+.dlyr li{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.35;background:var(--card2);border-radius:10px;padding:7px 10px}
+.dlyr .ic{width:18px;height:18px;flex:none;color:var(--gold);margin-top:1px}
+.dsc{display:flex;flex-direction:column;align-items:center;gap:8px;margin:2px 0 6px}.dsc>b{font-size:48px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}
+.dsq{display:inline-flex;gap:4px}.dsq i{width:16px;height:16px;border-radius:4px;background:var(--soft);border:1px solid var(--line)}.dsq i.f{background:var(--gold);border-color:var(--gold)}
+.dxp{background:var(--card2);border-radius:14px;padding:10px 12px;text-align:left;margin:0 0 12px}
+.dxt{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.dxt b{font-size:18px;color:var(--gold)}.dxt span{font-size:13px;color:var(--mut);font-weight:700}
+.xpw{margin-top:6px}.xpb{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.xpb i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--good));border-radius:4px}
+.xpw small{display:block;font-size:11.5px;color:var(--mut);margin-top:3px;font-variant-numeric:tabular-nums;font-weight:600}
+.dst,.dbd{display:flex;align-items:center;gap:6px;font-size:13px;margin:8px 0 0;font-weight:700}.dst .ic{color:#f6a55c;width:18px;height:18px}.dbd .ic{color:var(--gold);width:18px;height:18px}
+.dup{margin:8px 0 0;font-weight:800;color:var(--good);font-size:14px}
+textarea.dsh{width:100%;box-sizing:border-box;margin-top:4px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:13px/1.4 system-ui,sans-serif;padding:8px;resize:none}
+.hdly{background:linear-gradient(160deg,#2c2611,rgba(27,35,33,.97) 62%);border:1px solid rgba(230,180,60,.5);border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;color:#fff}
+.hdt{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hdk{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--gold)}.hdk .ic{width:18px;height:18px}
+.hds{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:800;color:var(--mut);background:rgba(255,255,255,.07);border-radius:999px;padding:4px 10px;white-space:nowrap}.hds .ic{width:16px;height:16px}.hds.on{color:#f6a55c}
+.hdn{font-size:24px;line-height:1.15;font-weight:900}
+.hdc{font-size:13.5px;line-height:1.4;color:#dfe7e4}.hdc b{color:#fff}
+.hdr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:#dfe7e4;font-weight:700}.hdr>b{font-size:22px;color:#fff;font-variant-numeric:tabular-nums}
+.hdb{display:flex;gap:8px;margin-top:4px}.hdb .btn{flex:1;min-height:48px;font-size:15px}
+.hdnx{font-size:12px;color:var(--mut)}
+.hcar{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);border-radius:18px;background:rgba(27,35,33,.96);color:var(--ink);padding:10px 14px;font:inherit;min-height:56px}
+.hcar .hct{flex:1;min-width:0}.hcar .hct>b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hcar .ic.ch{width:22px;height:22px;color:var(--mut)}
+.hlv{flex:none;width:40px;height:40px;border-radius:12px;background:var(--accb);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px}.hlv.big{width:60px;height:60px;font-size:28px;border-radius:16px}
+.hcarv{background:rgba(27,35,33,.96);border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:6px;color:var(--ink)}
+.hcarv h3{margin:12px 0 2px;font-size:16px}
+.cvl{display:flex;gap:12px;align-items:center}.cvt{flex:1;min-width:0}.cvt>b{font-size:20px}.cvt>small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+.cvn{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--mut);margin-top:8px}
+.cvn input{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;font-size:16px;padding:0 12px}
+.cal{background:var(--card2);border-radius:14px;padding:10px}
+.calh{font-weight:800;font-size:14px;margin-bottom:6px}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cwd{font-size:11px;color:var(--mut);text-align:center;font-weight:700;text-transform:uppercase}
+.cd{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:12.5px;font-variant-numeric:tabular-nums;background:var(--soft);color:var(--mut)}
+.cd.e{background:transparent}.cd.f{opacity:.45}.cd.t{box-shadow:inset 0 0 0 2px var(--acc);color:var(--ink);font-weight:800}
+.cd.s1{background:#5b4a1f;color:#fff}.cd.s2{background:#6f5a1e;color:#fff}.cd.s3{background:#8a6d1c;color:#fff}.cd.s4{background:#c99a26;color:#1b2321}.cd.s5{background:var(--gold);color:#1b2321;font-weight:800}
+.livg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.liv{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:14px;padding:10px;font:inherit;min-height:44px}
+.liv.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}.liv.locked{opacity:.6}
+.liv b{font-size:14px}.liv small{font-size:12px;color:var(--mut)}
+.lsw{display:flex;gap:3px}.lsw i{width:18px;height:18px;border-radius:5px}
+@media(min-width:760px){#homeBody>.hdly,#homeBody>.hcar,#homeBody>.hcarv,#homeBody>.hhead{width:100%;max-width:560px;align-self:center}.livg{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -734,6 +794,7 @@ table.fin tr.tot td{border-top-color:var(--ink)}
       <div id="satp" class="hpill sat" role="group"><span id="satf" class="satf"></span><b id="sat">70 %</b></div>
       <button class="hpill zones" id="zonesP" type="button" hidden></button>
     </div>
+    <div id="dlybar" role="group" data-i18n-aria="Défi du jour" aria-label="Défi du jour"></div>
     <div id="dayBarW" class="pkbar" aria-hidden="true"><i id="dayBar"></i></div>
   </header>
   <div id="main">
@@ -1586,7 +1647,183 @@ window.TM_I18N={
 "Meilleur choix": "Best choice",
 "Se débloque avec {n} zones ouvertes": "Unlocks with {n} open zones",
 "Durée de vie : {d} jours avant usure": "Lifespan: {d} days before wear",
-"un passage toutes les {n} s": "one every {n} s"
+"un passage toutes les {n} s": "one every {n} s",
+"livrée « {l} » débloquée": "“{l}” livery unlocked",
+"Niveau {n} : {t}": "Level {n}: {t}",
+"Urbanis · Défi n°{n} · {c}": "Urbanis · Challenge #{n} · {c}",
+"série de {d} jours": "{d}-day streak",
+"Départ : {l}": "From: {l}",
+"Destination : {l}": "To: {l}",
+"Budget : {m}": "Budget: {m}",
+"Heure de pointe : {a} h – {b} h": "Rush hour: {a}:00 – {b}:00",
+"{m} indisponible": "{m} unavailable",
+"Bus ralentis : vitesse −{p} %": "Buses slowed: speed −{p}%",
+"Pas de taxis pendant le défi du jour": "No taxis during the daily challenge",
+"{x} XP · niveau maximal": "{x} XP · max level",
+"{x} / {y} XP": "{x} / {y} XP",
+"Défi n°{n} · {c}": "Challenge #{n} · {c}",
+"Trace tes lignes et achète tes véhicules, puis lance l’heure de pointe. Le score compte d’abord les voyageurs arrivés à destination, puis la satisfaction et l’argent restant.": "Draw your lines and buy your vehicles, then start the rush hour. Your score counts passengers who reach their destination first, then satisfaction and money left.",
+"Préparer le réseau": "Prepare the network",
+"Retour à l’accueil": "Back to home",
+"Trace au moins une ligne avant de lancer l’heure de pointe": "Draw at least one line before starting the rush hour",
+"Valide ou annule la ligne en cours de tracé": "Confirm or cancel the line you are drawing",
+"C’est parti : l’heure de pointe commence !": "Here we go: rush hour starts!",
+"Défi n°{n} · préparation": "Challenge #{n} · setup",
+"Revoir le défi": "View the challenge again",
+"Lancer la pointe": "Start rush hour",
+"Lancer l’heure de pointe": "Start the rush hour",
+"Heure de pointe en cours": "Rush hour in progress",
+"Flux servi : {p} %": "Flow served: {p}%",
+"Nouveau record du jour (avant : {p} %)": "New best for today (before: {p}%)",
+"Ton meilleur score du jour reste {p} %": "Your best score today is still {p}%",
+"Flux servi": "Flow served",
+"Pas d’XP en plus": "No extra XP",
+"Niveau {n} · {t}": "Level {n} · {t}",
+"Série : {d} jour{d#|s} d’affilée": "Streak: {d} day{d#|s} in a row",
+"Niveau supérieur ! Te voilà {t}.": "Level up! You are now {t}.",
+"Badge obtenu : {b}": "Badge earned: {b}",
+"Partager le résultat": "Share the result",
+"Rejouer le défi": "Replay the challenge",
+"Résultat à partager": "Result to share",
+"Sélectionne le texte pour le copier": "Select the text to copy it",
+"Résultat copié : colle-le dans tes messages": "Result copied: paste it in your messages",
+"{h} h {m} min": "{h} h {m} min",
+"{m} min": "{m} min",
+"Défi du jour · n°{n}": "Daily challenge · #{n}",
+"{d} jour{d#|s}": "{d} day{d#|s}",
+"Reprendre le défi": "Resume the challenge",
+"Rejouer": "Replay",
+"Jouer le défi": "Play the challenge",
+"Partager": "Share",
+"Prochain défi dans {t}": "Next challenge in {t}",
+"Encore {t} pour le jouer": "{t} left to play it",
+"Carrière : niveau {n}, {t}": "Career: level {n}, {t}",
+"Défi n°{n} : {s} %": "Challenge #{n}: {s}%",
+"Carrière": "Career",
+"Niveau maximal atteint": "Maximum level reached",
+"Encore {a} XP pour devenir {t}": "{a} XP more to become {t}",
+"Nom de ta compagnie": "Your company name",
+"Ex. : Transports du Vieux-Port": "E.g. Old Port Transit",
+"Défis joués": "Challenges played",
+"Série actuelle": "Current streak",
+"Meilleure série": "Best streak",
+"Score moyen": "Average score",
+"{d} j": "{d} d",
+"Calendrier des défis": "Challenge calendar",
+"Livrées": "Liveries",
+"La livrée donne ses couleurs à tes nouvelles lignes, dans toutes les villes.": "The livery gives its colours to your new lines, in every city.",
+"Niveau {n}": "Level {n}",
+"Utilisée": "In use",
+"Choisir": "Choose",
+"Se débloque au niveau {n}": "Unlocks at level {n}",
+"Badges": "Badges",
+"Gagner de l’expérience": "Earning experience",
+"Défi du jour : {a} XP + ton score, avec un bonus de série": "Daily challenge: {a} XP + your score, plus a streak bonus",
+"Mode Ville : {a} XP par contrat rempli": "City mode: {a} XP per contract completed",
+"Mode Ville : {a} XP par plan de mobilité réalisé": "City mode: {a} XP per mobility plan completed",
+"Mode Ville : {a} XP par journée bénéficiaire": "City mode: {a} XP per profitable day",
+"Relie les départs (repères verts) aux destinations (repères roses), puis lance la pointe.": "Link the departures (green markers) to the destinations (pink markers), then start rush hour.",
+"Défi n°{n}": "Challenge #{n}",
+"Indisponible pendant ce défi": "Unavailable during this challenge",
+"Défi du jour": "Daily challenge",
+"Stagiaire": "Trainee",
+"Agent de ligne": "Line agent",
+"Conducteur confirmé": "Senior driver",
+"Régulateur": "Traffic controller",
+"Chef de dépôt": "Depot manager",
+"Responsable d’exploitation": "Operations manager",
+"Chef de réseau": "Network manager",
+"Directeur adjoint": "Deputy director",
+"Directeur de réseau": "Network director",
+"Directeur général": "Chief executive",
+"Azur": "Azure",
+"Forêt": "Forest",
+"Soleil": "Sun",
+"Prestige": "Prestige",
+"Premier défi": "First challenge",
+"Termine ton premier défi du jour": "Finish your first daily challenge",
+"Habitué": "Regular",
+"Joue 3 défis d’affilée": "Play 3 challenges in a row",
+"Fidèle au poste": "Always on duty",
+"Joue 7 défis d’affilée": "Play 7 challenges in a row",
+"Pilier du réseau": "Pillar of the network",
+"Joue 30 défis d’affilée": "Play 30 challenges in a row",
+"Exploitation exemplaire": "Model operation",
+"Obtiens 85 % ou plus à un défi": "Score 85% or more in a challenge",
+"Tour de France": "Tour de France",
+"Joue un défi dans chacune des 5 villes": "Play a challenge in each of the 5 cities",
+"Dix défis": "Ten challenges",
+"Termine 10 défis du jour": "Finish 10 daily challenges",
+"Atteins le niveau 5": "Reach level 5",
+"Très bon service": "Very good service",
+"Service correct": "Decent service",
+"Service perturbé": "Disrupted service",
+"Réseau débordé": "Network overwhelmed",
+"Braderie de Lille": "Lille flea market",
+"Premier week-end de septembre : des milliers de chineurs arrivent en gare et filent vers les stands du Vieux-Lille et de Wazemmes.": "First weekend of September: thousands of bargain hunters arrive at the station and head for the stalls of Vieux-Lille and Wazemmes.",
+"Grève du métro lillois": "Lille metro strike",
+"Le métro automatique est à l’arrêt. Les étudiants doivent quand même rejoindre le campus de Pont de Bois pour les partiels.": "The driverless metro is at a standstill. Students still have to reach the Pont de Bois campus for their exams.",
+"Neige sur la métropole": "Snow over the metro area",
+"Dix centimètres tombés dans la nuit : les bus roulent au pas. Les habitants du nord-ouest doivent rejoindre leurs bureaux du centre.": "Ten centimetres fell overnight: buses crawl along. North-west residents must get to their offices in the centre.",
+"Relève au CHU": "Hospital shift change",
+"Changement d’équipe à l’hôpital Calmette : soignants et visiteurs arrivent en même temps du sud de la ville.": "Shift change at Calmette hospital: staff and visitors arrive at the same time from the south of the city.",
+"Concert au Zénith": "Concert at the Zénith",
+"Le Zénith affiche complet ce soir. Le public arrive de Fives, d’Hellemmes et de Mons-en-Barœul.": "The Zénith is sold out tonight. The audience comes from Fives, Hellemmes and Mons-en-Barœul.",
+"Travaux rue Nationale": "Roadworks on rue Nationale",
+"La rue est en chantier, la circulation est ralentie. Vauban et la Citadelle doivent malgré tout rejoindre la gare.": "The street is under construction and traffic is slow. Vauban and the Citadelle still need to reach the station.",
+"Soir de match au Lac": "Match night at Le Lac",
+"Les Girondins reçoivent au stade du Lac. Les supporters arrivent de la gare Saint-Jean et de la place de la Bourse.": "Bordeaux play at home at the Lac stadium. Fans arrive from Saint-Jean station and Place de la Bourse.",
+"Fête du vin sur les quais": "Wine festival on the quays",
+"Les quais deviennent une immense terrasse. Les visiteurs descendent de la gare, de Mériadeck et de la Victoire.": "The quays become one huge terrace. Visitors come down from the station, Mériadeck and La Victoire.",
+"Rentrée universitaire": "First day at university",
+"Premier jour de cours sur le campus de Talence : tout le centre historique part en même temps.": "First day of classes on the Talence campus: the whole historic centre leaves at once.",
+"Pont de pierre fermé": "Stone bridge closed",
+"Le pont de pierre est fermé pour inspection, les bus font le détour. La rive droite doit rejoindre la place de la Bourse.": "The stone bridge is closed for inspection and buses take a detour. The right bank must reach Place de la Bourse.",
+"Grands départs": "Holiday getaway",
+"Premier samedi des vacances : les familles des Chartrons, de Caudéran et du Bouscat partent prendre leur train à Saint-Jean.": "First Saturday of the holidays: families from Chartrons, Caudéran and Le Bouscat head to Saint-Jean for their trains.",
+"Grève du tramway": "Tram strike",
+"Le tram ne roule pas aujourd’hui. Les salariés de Mérignac et de Pessac doivent rejoindre Mériadeck.": "The tram is not running today. Workers from Mérignac and Pessac must reach Mériadeck.",
+"Fête des Lumières": "Festival of Lights",
+"Le 8 décembre, la ville s’illumine. La foule arrive de la Part-Dieu, de Perrache et de Villeurbanne vers Bellecour et le Vieux Lyon.": "On 8 December the city lights up. Crowds come from Part-Dieu, Perrache and Villeurbanne towards Bellecour and Vieux Lyon.",
+"Rugby à Gerland": "Rugby at Gerland",
+"Grand match de rugby au stade de Gerland. Les supporters partent de la Part-Dieu et de Bellecour.": "Big rugby match at Gerland stadium. Fans leave from Part-Dieu and Bellecour.",
+"Grève du métro lyonnais": "Lyon metro strike",
+"Aucune rame ne circule. Villeurbanne et Vaise doivent rejoindre le quartier d’affaires de la Part-Dieu.": "No trains are running. Villeurbanne and Vaise must reach the Part-Dieu business district.",
+"Salon à Eurexpo": "Trade fair at Eurexpo",
+"Un grand salon ouvre ses portes à l’est, près de Bron. Les visiteurs arrivent par les gares de la Part-Dieu et de Perrache.": "A big trade fair opens in the east, near Bron. Visitors arrive through Part-Dieu and Perrache stations.",
+"Nuits de Fourvière": "Fourvière summer nights",
+"Concert au théâtre antique : le public monte au Vieux Lyon depuis la Croix-Rousse, les Brotteaux et la Guillotière.": "Concert at the Roman theatre: the audience heads to Vieux Lyon from Croix-Rousse, Brotteaux and Guillotière.",
+"Pluie verglaçante": "Freezing rain",
+"Les routes glissent, les bus ralentissent. Caluire, la Croix-Rousse et la Duchère partent travailler à la Part-Dieu.": "Roads are icy and buses slow down. Caluire, Croix-Rousse and La Duchère commute to Part-Dieu.",
+"L’OM joue à domicile. Les supporters arrivent par la gare Saint-Charles et le Vieux-Port.": "Marseille play at home. Fans arrive via Saint-Charles station and the Old Port.",
+"Trois paquebots à quai": "Three cruise ships in port",
+"Les croisiéristes débarquent au port et à la Joliette, direction le Vieux-Port et Notre-Dame de la Garde.": "Cruise passengers land at the port and La Joliette, heading for the Old Port and Notre-Dame de la Garde.",
+"Grève du métro marseillais": "Marseille metro strike",
+"Le métro est à l’arrêt. La Rose et Château-Gombert doivent rejoindre Saint-Charles et Castellane.": "The metro is at a standstill. La Rose and Château-Gombert must reach Saint-Charles and Castellane.",
+"Canicule sur les plages": "Heatwave at the beaches",
+"38 degrés à l’ombre : tout le monde veut rejoindre les plages du Prado.": "38 degrees in the shade: everyone wants to get to the Prado beaches.",
+"Relève à la Timone": "Shift change at La Timone",
+"Changement d’équipe au grand hôpital de la Timone. Les soignants arrivent des quartiers est.": "Shift change at the big Timone hospital. Staff arrive from the eastern districts.",
+"Mistral et travaux": "Mistral and roadworks",
+"Le mistral souffle et la Canebière est en travaux. Les quartiers est veulent rejoindre le Vieux-Port.": "The mistral is blowing and the Canebière is being dug up. The eastern districts want to reach the Old Port.",
+"Grève du métro parisien": "Paris metro strike",
+"Le métro est en grève : rétablis la liaison entre La Défense et Châtelet pour des milliers de salariés.": "The metro is on strike: restore the link between La Défense and Châtelet for thousands of workers.",
+"Finale au Stade de France": "Final at the Stade de France",
+"Soirée de finale à Saint-Denis. Les supporters arrivent par la gare du Nord et Châtelet.": "Final night in Saint-Denis. Fans arrive via Gare du Nord and Châtelet.",
+"Salon à la porte de Versailles": "Trade fair at Porte de Versailles",
+"Ouverture d’un grand salon au parc des expositions. Les visiteurs arrivent de Montparnasse, de la gare de Lyon et de Saint-Germain.": "A big trade fair opens at the exhibition centre. Visitors come from Montparnasse, Gare de Lyon and Saint-Germain.",
+"Fête de la musique": "Music festival night",
+"Le 21 juin, Belleville, Nation et Montmartre descendent faire la fête à Bastille, République et Châtelet.": "On 21 June, Belleville, Nation and Montmartre head down to party at Bastille, République and Châtelet.",
+"Neige sur Paris": "Snow in Paris",
+"Paris sous la neige, les bus avancent au ralenti. Boulogne, Neuilly et Levallois doivent rejoindre les tours de La Défense.": "Paris under snow, buses crawl along. Boulogne, Neuilly and Levallois must reach the towers of La Défense.",
+"Départs en vacances": "Holiday departures",
+"Début des vacances d’été : Bastille, République, Nation et Vincennes partent prendre le train gare de Lyon.": "Summer holidays begin: Bastille, République, Nation and Vincennes head to Gare de Lyon for their trains.",
+"Marathon de Paris": "Paris Marathon",
+"Les rues sont fermées aux bus pour la course. Neuilly et Levallois veulent rejoindre la tour Eiffel et les Invalides.": "The streets are closed to buses for the race. Neuilly and Levallois want to reach the Eiffel Tower and Les Invalides.",
+"Recommencer le défi": "Restart the challenge",
+"Le défi repart de zéro, avec le même budget. Ta partie en mode Ville n’est pas touchée.": "The challenge starts again from scratch with the same budget. Your City mode game is not affected.",
+"Niveau supérieur : {t} !": "Level up: {t}!",
+"{a} / {b} voyageurs": "{a} / {b} passengers"
 },
 "es": {
 "Bus": "Autobús",
@@ -2403,7 +2640,183 @@ window.TM_I18N={
 "Meilleur choix": "Mejor opción",
 "Se débloque avec {n} zones ouvertes": "Se desbloquea con {n} zonas abiertas",
 "Durée de vie : {d} jours avant usure": "Vida útil: {d} días antes del desgaste",
-"un passage toutes les {n} s": "un paso cada {n} s"
+"un passage toutes les {n} s": "un paso cada {n} s",
+"livrée « {l} » débloquée": "librea «{l}» desbloqueada",
+"Niveau {n} : {t}": "Nivel {n}: {t}",
+"Urbanis · Défi n°{n} · {c}": "Urbanis · Reto n.º {n} · {c}",
+"série de {d} jours": "racha de {d} días",
+"Départ : {l}": "Salida: {l}",
+"Destination : {l}": "Destino: {l}",
+"Budget : {m}": "Presupuesto: {m}",
+"Heure de pointe : {a} h – {b} h": "Hora punta: {a} h – {b} h",
+"{m} indisponible": "{m} no disponible",
+"Bus ralentis : vitesse −{p} %": "Autobuses frenados: velocidad −{p} %",
+"Pas de taxis pendant le défi du jour": "Sin taxis durante el reto del día",
+"{x} XP · niveau maximal": "{x} XP · nivel máximo",
+"{x} / {y} XP": "{x} / {y} XP",
+"Défi n°{n} · {c}": "Reto n.º {n} · {c}",
+"Trace tes lignes et achète tes véhicules, puis lance l’heure de pointe. Le score compte d’abord les voyageurs arrivés à destination, puis la satisfaction et l’argent restant.": "Traza tus líneas y compra tus vehículos, luego lanza la hora punta. La puntuación cuenta primero los viajeros que llegan a destino, después la satisfacción y el dinero restante.",
+"Préparer le réseau": "Preparar la red",
+"Retour à l’accueil": "Volver al inicio",
+"Trace au moins une ligne avant de lancer l’heure de pointe": "Traza al menos una línea antes de lanzar la hora punta",
+"Valide ou annule la ligne en cours de tracé": "Valida o cancela la línea que estás trazando",
+"C’est parti : l’heure de pointe commence !": "¡Vamos: empieza la hora punta!",
+"Défi n°{n} · préparation": "Reto n.º {n} · preparación",
+"Revoir le défi": "Ver el reto otra vez",
+"Lancer la pointe": "Lanzar la punta",
+"Lancer l’heure de pointe": "Lanzar la hora punta",
+"Heure de pointe en cours": "Hora punta en curso",
+"Flux servi : {p} %": "Flujo atendido: {p} %",
+"Nouveau record du jour (avant : {p} %)": "Nuevo récord del día (antes: {p} %)",
+"Ton meilleur score du jour reste {p} %": "Tu mejor puntuación del día sigue siendo {p} %",
+"Flux servi": "Flujo atendido",
+"Pas d’XP en plus": "Sin XP extra",
+"Niveau {n} · {t}": "Nivel {n} · {t}",
+"Série : {d} jour{d#|s} d’affilée": "Racha: {d} día{d#|s} seguido{d#|s}",
+"Niveau supérieur ! Te voilà {t}.": "¡Subes de nivel! Ahora eres {t}.",
+"Badge obtenu : {b}": "Insignia obtenida: {b}",
+"Partager le résultat": "Compartir el resultado",
+"Rejouer le défi": "Volver a jugar el reto",
+"Résultat à partager": "Resultado para compartir",
+"Sélectionne le texte pour le copier": "Selecciona el texto para copiarlo",
+"Résultat copié : colle-le dans tes messages": "Resultado copiado: pégalo en tus mensajes",
+"{h} h {m} min": "{h} h {m} min",
+"{m} min": "{m} min",
+"Défi du jour · n°{n}": "Reto del día · n.º {n}",
+"{d} jour{d#|s}": "{d} día{d#|s}",
+"Reprendre le défi": "Retomar el reto",
+"Rejouer": "Volver a jugar",
+"Jouer le défi": "Jugar el reto",
+"Partager": "Compartir",
+"Prochain défi dans {t}": "Próximo reto en {t}",
+"Encore {t} pour le jouer": "Quedan {t} para jugarlo",
+"Carrière : niveau {n}, {t}": "Carrera: nivel {n}, {t}",
+"Défi n°{n} : {s} %": "Reto n.º {n}: {s} %",
+"Carrière": "Carrera",
+"Niveau maximal atteint": "Nivel máximo alcanzado",
+"Encore {a} XP pour devenir {t}": "{a} XP más para ser {t}",
+"Nom de ta compagnie": "Nombre de tu compañía",
+"Ex. : Transports du Vieux-Port": "Ej.: Transportes del Puerto Viejo",
+"Défis joués": "Retos jugados",
+"Série actuelle": "Racha actual",
+"Meilleure série": "Mejor racha",
+"Score moyen": "Puntuación media",
+"{d} j": "{d} d",
+"Calendrier des défis": "Calendario de retos",
+"Livrées": "Libreas",
+"La livrée donne ses couleurs à tes nouvelles lignes, dans toutes les villes.": "La librea da sus colores a tus nuevas líneas, en todas las ciudades.",
+"Niveau {n}": "Nivel {n}",
+"Utilisée": "En uso",
+"Choisir": "Elegir",
+"Se débloque au niveau {n}": "Se desbloquea en el nivel {n}",
+"Badges": "Insignias",
+"Gagner de l’expérience": "Ganar experiencia",
+"Défi du jour : {a} XP + ton score, avec un bonus de série": "Reto del día: {a} XP + tu puntuación, con bonus de racha",
+"Mode Ville : {a} XP par contrat rempli": "Modo Ciudad: {a} XP por contrato cumplido",
+"Mode Ville : {a} XP par plan de mobilité réalisé": "Modo Ciudad: {a} XP por plan de movilidad cumplido",
+"Mode Ville : {a} XP par journée bénéficiaire": "Modo Ciudad: {a} XP por día con beneficios",
+"Relie les départs (repères verts) aux destinations (repères roses), puis lance la pointe.": "Une las salidas (marcadores verdes) con los destinos (marcadores rosas) y lanza la punta.",
+"Défi n°{n}": "Reto n.º {n}",
+"Indisponible pendant ce défi": "No disponible durante este reto",
+"Défi du jour": "Reto del día",
+"Stagiaire": "Becario",
+"Agent de ligne": "Agente de línea",
+"Conducteur confirmé": "Conductor experto",
+"Régulateur": "Regulador",
+"Chef de dépôt": "Jefe de cochera",
+"Responsable d’exploitation": "Responsable de explotación",
+"Chef de réseau": "Jefe de red",
+"Directeur adjoint": "Director adjunto",
+"Directeur de réseau": "Director de red",
+"Directeur général": "Director general",
+"Azur": "Azur",
+"Forêt": "Bosque",
+"Soleil": "Sol",
+"Prestige": "Prestigio",
+"Premier défi": "Primer reto",
+"Termine ton premier défi du jour": "Termina tu primer reto del día",
+"Habitué": "Habitual",
+"Joue 3 défis d’affilée": "Juega 3 retos seguidos",
+"Fidèle au poste": "Siempre al pie del cañón",
+"Joue 7 défis d’affilée": "Juega 7 retos seguidos",
+"Pilier du réseau": "Pilar de la red",
+"Joue 30 défis d’affilée": "Juega 30 retos seguidos",
+"Exploitation exemplaire": "Explotación ejemplar",
+"Obtiens 85 % ou plus à un défi": "Consigue 85 % o más en un reto",
+"Tour de France": "Vuelta a Francia",
+"Joue un défi dans chacune des 5 villes": "Juega un reto en cada una de las 5 ciudades",
+"Dix défis": "Diez retos",
+"Termine 10 défis du jour": "Termina 10 retos del día",
+"Atteins le niveau 5": "Alcanza el nivel 5",
+"Très bon service": "Muy buen servicio",
+"Service correct": "Servicio correcto",
+"Service perturbé": "Servicio alterado",
+"Réseau débordé": "Red desbordada",
+"Braderie de Lille": "Rastro de Lille",
+"Premier week-end de septembre : des milliers de chineurs arrivent en gare et filent vers les stands du Vieux-Lille et de Wazemmes.": "Primer fin de semana de septiembre: miles de buscadores de gangas llegan a la estación y van a los puestos de Vieux-Lille y Wazemmes.",
+"Grève du métro lillois": "Huelga del metro de Lille",
+"Le métro automatique est à l’arrêt. Les étudiants doivent quand même rejoindre le campus de Pont de Bois pour les partiels.": "El metro automático está parado. Los estudiantes aún tienen que llegar al campus de Pont de Bois para los exámenes.",
+"Neige sur la métropole": "Nieve en la metrópoli",
+"Dix centimètres tombés dans la nuit : les bus roulent au pas. Les habitants du nord-ouest doivent rejoindre leurs bureaux du centre.": "Diez centímetros caídos durante la noche: los autobuses van al paso. Los vecinos del noroeste deben llegar a sus oficinas del centro.",
+"Relève au CHU": "Relevo en el hospital",
+"Changement d’équipe à l’hôpital Calmette : soignants et visiteurs arrivent en même temps du sud de la ville.": "Cambio de turno en el hospital Calmette: sanitarios y visitantes llegan a la vez desde el sur de la ciudad.",
+"Concert au Zénith": "Concierto en el Zénith",
+"Le Zénith affiche complet ce soir. Le public arrive de Fives, d’Hellemmes et de Mons-en-Barœul.": "El Zénith cuelga el cartel de completo esta noche. El público llega de Fives, Hellemmes y Mons-en-Barœul.",
+"Travaux rue Nationale": "Obras en la rue Nationale",
+"La rue est en chantier, la circulation est ralentie. Vauban et la Citadelle doivent malgré tout rejoindre la gare.": "La calle está en obras y el tráfico va lento. Vauban y la Ciudadela aun así deben llegar a la estación.",
+"Soir de match au Lac": "Noche de partido en Le Lac",
+"Les Girondins reçoivent au stade du Lac. Les supporters arrivent de la gare Saint-Jean et de la place de la Bourse.": "El Burdeos juega en casa en el estadio del Lac. Los aficionados llegan de la estación Saint-Jean y de la plaza de la Bourse.",
+"Fête du vin sur les quais": "Fiesta del vino en los muelles",
+"Les quais deviennent une immense terrasse. Les visiteurs descendent de la gare, de Mériadeck et de la Victoire.": "Los muelles se convierten en una inmensa terraza. Los visitantes bajan de la estación, de Mériadeck y de la Victoire.",
+"Rentrée universitaire": "Vuelta a la universidad",
+"Premier jour de cours sur le campus de Talence : tout le centre historique part en même temps.": "Primer día de clases en el campus de Talence: todo el centro histórico sale a la vez.",
+"Pont de pierre fermé": "Puente de piedra cerrado",
+"Le pont de pierre est fermé pour inspection, les bus font le détour. La rive droite doit rejoindre la place de la Bourse.": "El puente de piedra está cerrado por inspección y los autobuses dan un rodeo. La orilla derecha debe llegar a la plaza de la Bourse.",
+"Grands départs": "Gran operación salida",
+"Premier samedi des vacances : les familles des Chartrons, de Caudéran et du Bouscat partent prendre leur train à Saint-Jean.": "Primer sábado de vacaciones: las familias de Chartrons, Caudéran y Le Bouscat van a coger el tren a Saint-Jean.",
+"Grève du tramway": "Huelga del tranvía",
+"Le tram ne roule pas aujourd’hui. Les salariés de Mérignac et de Pessac doivent rejoindre Mériadeck.": "El tranvía no circula hoy. Los trabajadores de Mérignac y Pessac deben llegar a Mériadeck.",
+"Fête des Lumières": "Fiesta de las Luces",
+"Le 8 décembre, la ville s’illumine. La foule arrive de la Part-Dieu, de Perrache et de Villeurbanne vers Bellecour et le Vieux Lyon.": "El 8 de diciembre la ciudad se ilumina. La multitud llega de Part-Dieu, Perrache y Villeurbanne hacia Bellecour y el Vieux Lyon.",
+"Rugby à Gerland": "Rugby en Gerland",
+"Grand match de rugby au stade de Gerland. Les supporters partent de la Part-Dieu et de Bellecour.": "Gran partido de rugby en el estadio de Gerland. Los aficionados salen de Part-Dieu y de Bellecour.",
+"Grève du métro lyonnais": "Huelga del metro de Lyon",
+"Aucune rame ne circule. Villeurbanne et Vaise doivent rejoindre le quartier d’affaires de la Part-Dieu.": "No circula ningún tren. Villeurbanne y Vaise deben llegar al barrio de negocios de Part-Dieu.",
+"Salon à Eurexpo": "Feria en Eurexpo",
+"Un grand salon ouvre ses portes à l’est, près de Bron. Les visiteurs arrivent par les gares de la Part-Dieu et de Perrache.": "Una gran feria abre sus puertas al este, cerca de Bron. Los visitantes llegan por las estaciones de Part-Dieu y Perrache.",
+"Nuits de Fourvière": "Noches de Fourvière",
+"Concert au théâtre antique : le public monte au Vieux Lyon depuis la Croix-Rousse, les Brotteaux et la Guillotière.": "Concierto en el teatro romano: el público sube al Vieux Lyon desde la Croix-Rousse, los Brotteaux y la Guillotière.",
+"Pluie verglaçante": "Lluvia helada",
+"Les routes glissent, les bus ralentissent. Caluire, la Croix-Rousse et la Duchère partent travailler à la Part-Dieu.": "Las carreteras resbalan y los autobuses frenan. Caluire, la Croix-Rousse y la Duchère van a trabajar a Part-Dieu.",
+"L’OM joue à domicile. Les supporters arrivent par la gare Saint-Charles et le Vieux-Port.": "El OM juega en casa. Los aficionados llegan por la estación Saint-Charles y el Puerto Viejo.",
+"Trois paquebots à quai": "Tres cruceros en el muelle",
+"Les croisiéristes débarquent au port et à la Joliette, direction le Vieux-Port et Notre-Dame de la Garde.": "Los cruceristas desembarcan en el puerto y en la Joliette, rumbo al Puerto Viejo y Notre-Dame de la Garde.",
+"Grève du métro marseillais": "Huelga del metro de Marsella",
+"Le métro est à l’arrêt. La Rose et Château-Gombert doivent rejoindre Saint-Charles et Castellane.": "El metro está parado. La Rose y Château-Gombert deben llegar a Saint-Charles y Castellane.",
+"Canicule sur les plages": "Ola de calor en las playas",
+"38 degrés à l’ombre : tout le monde veut rejoindre les plages du Prado.": "38 grados a la sombra: todo el mundo quiere ir a las playas del Prado.",
+"Relève à la Timone": "Relevo en La Timone",
+"Changement d’équipe au grand hôpital de la Timone. Les soignants arrivent des quartiers est.": "Cambio de turno en el gran hospital de la Timone. Los sanitarios llegan de los barrios del este.",
+"Mistral et travaux": "Mistral y obras",
+"Le mistral souffle et la Canebière est en travaux. Les quartiers est veulent rejoindre le Vieux-Port.": "Sopla el mistral y la Canebière está en obras. Los barrios del este quieren llegar al Puerto Viejo.",
+"Grève du métro parisien": "Huelga del metro de París",
+"Le métro est en grève : rétablis la liaison entre La Défense et Châtelet pour des milliers de salariés.": "El metro está en huelga: restablece la conexión entre La Défense y Châtelet para miles de trabajadores.",
+"Finale au Stade de France": "Final en el Stade de France",
+"Soirée de finale à Saint-Denis. Les supporters arrivent par la gare du Nord et Châtelet.": "Noche de final en Saint-Denis. Los aficionados llegan por la Gare du Nord y Châtelet.",
+"Salon à la porte de Versailles": "Feria en la Porte de Versailles",
+"Ouverture d’un grand salon au parc des expositions. Les visiteurs arrivent de Montparnasse, de la gare de Lyon et de Saint-Germain.": "Abre una gran feria en el recinto ferial. Los visitantes llegan de Montparnasse, la Gare de Lyon y Saint-Germain.",
+"Fête de la musique": "Fiesta de la Música",
+"Le 21 juin, Belleville, Nation et Montmartre descendent faire la fête à Bastille, République et Châtelet.": "El 21 de junio, Belleville, Nation y Montmartre bajan de fiesta a Bastille, République y Châtelet.",
+"Neige sur Paris": "Nieve en París",
+"Paris sous la neige, les bus avancent au ralenti. Boulogne, Neuilly et Levallois doivent rejoindre les tours de La Défense.": "París bajo la nieve, los autobuses avanzan despacio. Boulogne, Neuilly y Levallois deben llegar a las torres de La Défense.",
+"Départs en vacances": "Salidas de vacaciones",
+"Début des vacances d’été : Bastille, République, Nation et Vincennes partent prendre le train gare de Lyon.": "Empiezan las vacaciones de verano: Bastille, République, Nation y Vincennes van a coger el tren a la Gare de Lyon.",
+"Marathon de Paris": "Maratón de París",
+"Les rues sont fermées aux bus pour la course. Neuilly et Levallois veulent rejoindre la tour Eiffel et les Invalides.": "Las calles están cerradas a los autobuses por la carrera. Neuilly y Levallois quieren llegar a la torre Eiffel y a los Inválidos.",
+"Recommencer le défi": "Reiniciar el reto",
+"Le défi repart de zéro, avec le même budget. Ta partie en mode Ville n’est pas touchée.": "El reto vuelve a empezar desde cero con el mismo presupuesto. Tu partida en modo Ciudad no se toca.",
+"Niveau supérieur : {t} !": "¡Subes de nivel: {t}!",
+"{a} / {b} voyageurs": "{a} / {b} viajeros"
 },
 "de": {
 "Bus": "Bus",
@@ -3220,7 +3633,183 @@ window.TM_I18N={
 "Meilleur choix": "Beste Wahl",
 "Se débloque avec {n} zones ouvertes": "Wird mit {n} offenen Zonen freigeschaltet",
 "Durée de vie : {d} jours avant usure": "Lebensdauer: {d} Tage bis zum Verschleiß",
-"un passage toutes les {n} s": "alle {n} s ein Fahrzeug"
+"un passage toutes les {n} s": "alle {n} s ein Fahrzeug",
+"livrée « {l} » débloquée": "Lackierung „{l}“ freigeschaltet",
+"Niveau {n} : {t}": "Stufe {n}: {t}",
+"Urbanis · Défi n°{n} · {c}": "Urbanis · Challenge Nr. {n} · {c}",
+"série de {d} jours": "Serie von {d} Tagen",
+"Départ : {l}": "Start: {l}",
+"Destination : {l}": "Ziel: {l}",
+"Budget : {m}": "Budget: {m}",
+"Heure de pointe : {a} h – {b} h": "Stoßzeit: {a} – {b} Uhr",
+"{m} indisponible": "{m} nicht verfügbar",
+"Bus ralentis : vitesse −{p} %": "Busse gebremst: Tempo −{p} %",
+"Pas de taxis pendant le défi du jour": "Keine Taxis während der Tages-Challenge",
+"{x} XP · niveau maximal": "{x} XP · Höchststufe",
+"{x} / {y} XP": "{x} / {y} XP",
+"Défi n°{n} · {c}": "Challenge Nr. {n} · {c}",
+"Trace tes lignes et achète tes véhicules, puis lance l’heure de pointe. Le score compte d’abord les voyageurs arrivés à destination, puis la satisfaction et l’argent restant.": "Zeichne deine Linien und kaufe Fahrzeuge, dann starte die Stoßzeit. Gewertet werden zuerst die Fahrgäste, die ihr Ziel erreichen, dann Zufriedenheit und übriges Geld.",
+"Préparer le réseau": "Netz vorbereiten",
+"Retour à l’accueil": "Zurück zum Start",
+"Trace au moins une ligne avant de lancer l’heure de pointe": "Zeichne mindestens eine Linie, bevor du die Stoßzeit startest",
+"Valide ou annule la ligne en cours de tracé": "Bestätige oder verwirf die Linie, die du gerade zeichnest",
+"C’est parti : l’heure de pointe commence !": "Los geht’s: Die Stoßzeit beginnt!",
+"Défi n°{n} · préparation": "Challenge Nr. {n} · Vorbereitung",
+"Revoir le défi": "Challenge erneut ansehen",
+"Lancer la pointe": "Stoßzeit starten",
+"Lancer l’heure de pointe": "Die Stoßzeit starten",
+"Heure de pointe en cours": "Stoßzeit läuft",
+"Flux servi : {p} %": "Strom bedient: {p} %",
+"Nouveau record du jour (avant : {p} %)": "Neuer Tagesrekord (vorher: {p} %)",
+"Ton meilleur score du jour reste {p} %": "Dein bester Tageswert bleibt {p} %",
+"Flux servi": "Strom bedient",
+"Pas d’XP en plus": "Keine zusätzlichen XP",
+"Niveau {n} · {t}": "Stufe {n} · {t}",
+"Série : {d} jour{d#|s} d’affilée": "Serie: {d} Tag{d#|e} in Folge",
+"Niveau supérieur ! Te voilà {t}.": "Aufgestiegen! Du bist jetzt {t}.",
+"Badge obtenu : {b}": "Abzeichen erhalten: {b}",
+"Partager le résultat": "Ergebnis teilen",
+"Rejouer le défi": "Challenge wiederholen",
+"Résultat à partager": "Ergebnis zum Teilen",
+"Sélectionne le texte pour le copier": "Markiere den Text, um ihn zu kopieren",
+"Résultat copié : colle-le dans tes messages": "Ergebnis kopiert: Füge es in deine Nachrichten ein",
+"{h} h {m} min": "{h} Std. {m} Min.",
+"{m} min": "{m} Min.",
+"Défi du jour · n°{n}": "Tages-Challenge · Nr. {n}",
+"{d} jour{d#|s}": "{d} Tag{d#|e}",
+"Reprendre le défi": "Challenge fortsetzen",
+"Rejouer": "Nochmal spielen",
+"Jouer le défi": "Challenge spielen",
+"Partager": "Teilen",
+"Prochain défi dans {t}": "Nächste Challenge in {t}",
+"Encore {t} pour le jouer": "Noch {t} zum Spielen",
+"Carrière : niveau {n}, {t}": "Karriere: Stufe {n}, {t}",
+"Défi n°{n} : {s} %": "Challenge Nr. {n}: {s} %",
+"Carrière": "Karriere",
+"Niveau maximal atteint": "Höchststufe erreicht",
+"Encore {a} XP pour devenir {t}": "Noch {a} XP bis {t}",
+"Nom de ta compagnie": "Name deines Unternehmens",
+"Ex. : Transports du Vieux-Port": "Z. B. Hafen-Verkehrsbetriebe",
+"Défis joués": "Gespielte Challenges",
+"Série actuelle": "Aktuelle Serie",
+"Meilleure série": "Beste Serie",
+"Score moyen": "Durchschnitt",
+"{d} j": "{d} T",
+"Calendrier des défis": "Challenge-Kalender",
+"Livrées": "Lackierungen",
+"La livrée donne ses couleurs à tes nouvelles lignes, dans toutes les villes.": "Die Lackierung färbt deine neuen Linien, in allen Städten.",
+"Niveau {n}": "Stufe {n}",
+"Utilisée": "Aktiv",
+"Choisir": "Wählen",
+"Se débloque au niveau {n}": "Wird ab Stufe {n} freigeschaltet",
+"Badges": "Abzeichen",
+"Gagner de l’expérience": "Erfahrung sammeln",
+"Défi du jour : {a} XP + ton score, avec un bonus de série": "Tages-Challenge: {a} XP + dein Ergebnis, plus Serienbonus",
+"Mode Ville : {a} XP par contrat rempli": "Stadtmodus: {a} XP pro erfülltem Vertrag",
+"Mode Ville : {a} XP par plan de mobilité réalisé": "Stadtmodus: {a} XP pro abgeschlossenem Mobilitätsplan",
+"Mode Ville : {a} XP par journée bénéficiaire": "Stadtmodus: {a} XP pro Gewinntag",
+"Relie les départs (repères verts) aux destinations (repères roses), puis lance la pointe.": "Verbinde die Startpunkte (grün) mit den Zielen (rosa), dann starte die Stoßzeit.",
+"Défi n°{n}": "Challenge Nr. {n}",
+"Indisponible pendant ce défi": "Während dieser Challenge nicht verfügbar",
+"Défi du jour": "Tages-Challenge",
+"Stagiaire": "Praktikant",
+"Agent de ligne": "Linienmitarbeiter",
+"Conducteur confirmé": "Erfahrener Fahrer",
+"Régulateur": "Disponent",
+"Chef de dépôt": "Depotleiter",
+"Responsable d’exploitation": "Betriebsleiter",
+"Chef de réseau": "Netzleiter",
+"Directeur adjoint": "Stellvertretender Direktor",
+"Directeur de réseau": "Netzdirektor",
+"Directeur général": "Generaldirektor",
+"Azur": "Azur",
+"Forêt": "Wald",
+"Soleil": "Sonne",
+"Prestige": "Prestige",
+"Premier défi": "Erste Challenge",
+"Termine ton premier défi du jour": "Schließe deine erste Tages-Challenge ab",
+"Habitué": "Stammgast",
+"Joue 3 défis d’affilée": "Spiele 3 Challenges in Folge",
+"Fidèle au poste": "Immer im Dienst",
+"Joue 7 défis d’affilée": "Spiele 7 Challenges in Folge",
+"Pilier du réseau": "Säule des Netzes",
+"Joue 30 défis d’affilée": "Spiele 30 Challenges in Folge",
+"Exploitation exemplaire": "Vorbildlicher Betrieb",
+"Obtiens 85 % ou plus à un défi": "Erreiche 85 % oder mehr in einer Challenge",
+"Tour de France": "Frankreich-Rundfahrt",
+"Joue un défi dans chacune des 5 villes": "Spiele eine Challenge in jeder der 5 Städte",
+"Dix défis": "Zehn Challenges",
+"Termine 10 défis du jour": "Schließe 10 Tages-Challenges ab",
+"Atteins le niveau 5": "Erreiche Stufe 5",
+"Très bon service": "Sehr guter Service",
+"Service correct": "Ordentlicher Service",
+"Service perturbé": "Gestörter Betrieb",
+"Réseau débordé": "Netz überlastet",
+"Braderie de Lille": "Lille Flohmarkt",
+"Premier week-end de septembre : des milliers de chineurs arrivent en gare et filent vers les stands du Vieux-Lille et de Wazemmes.": "Erstes Septemberwochenende: Tausende Schnäppchenjäger kommen am Bahnhof an und strömen zu den Ständen in Vieux-Lille und Wazemmes.",
+"Grève du métro lillois": "Streik der Metro in Lille",
+"Le métro automatique est à l’arrêt. Les étudiants doivent quand même rejoindre le campus de Pont de Bois pour les partiels.": "Die fahrerlose Metro steht still. Die Studierenden müssen trotzdem zu ihren Prüfungen auf den Campus Pont de Bois.",
+"Neige sur la métropole": "Schnee in der Metropole",
+"Dix centimètres tombés dans la nuit : les bus roulent au pas. Les habitants du nord-ouest doivent rejoindre leurs bureaux du centre.": "Zehn Zentimeter über Nacht: Die Busse kriechen. Die Menschen im Nordwesten müssen zu ihren Büros im Zentrum.",
+"Relève au CHU": "Schichtwechsel im Klinikum",
+"Changement d’équipe à l’hôpital Calmette : soignants et visiteurs arrivent en même temps du sud de la ville.": "Schichtwechsel im Krankenhaus Calmette: Personal und Besucher kommen gleichzeitig aus dem Süden der Stadt.",
+"Concert au Zénith": "Konzert im Zénith",
+"Le Zénith affiche complet ce soir. Le public arrive de Fives, d’Hellemmes et de Mons-en-Barœul.": "Das Zénith ist heute Abend ausverkauft. Das Publikum kommt aus Fives, Hellemmes und Mons-en-Barœul.",
+"Travaux rue Nationale": "Baustelle in der Rue Nationale",
+"La rue est en chantier, la circulation est ralentie. Vauban et la Citadelle doivent malgré tout rejoindre la gare.": "Die Straße ist eine Baustelle, der Verkehr stockt. Vauban und die Zitadelle müssen trotzdem zum Bahnhof.",
+"Soir de match au Lac": "Spielabend am Lac",
+"Les Girondins reçoivent au stade du Lac. Les supporters arrivent de la gare Saint-Jean et de la place de la Bourse.": "Bordeaux spielt zu Hause im Stadion am Lac. Die Fans kommen vom Bahnhof Saint-Jean und von der Place de la Bourse.",
+"Fête du vin sur les quais": "Weinfest an den Kais",
+"Les quais deviennent une immense terrasse. Les visiteurs descendent de la gare, de Mériadeck et de la Victoire.": "Die Kais werden zur riesigen Terrasse. Die Besucher kommen vom Bahnhof, von Mériadeck und der Victoire.",
+"Rentrée universitaire": "Semesterbeginn",
+"Premier jour de cours sur le campus de Talence : tout le centre historique part en même temps.": "Erster Vorlesungstag auf dem Campus Talence: Die ganze Altstadt bricht gleichzeitig auf.",
+"Pont de pierre fermé": "Steinbrücke gesperrt",
+"Le pont de pierre est fermé pour inspection, les bus font le détour. La rive droite doit rejoindre la place de la Bourse.": "Die Steinbrücke ist zur Prüfung gesperrt, die Busse fahren Umwege. Das rechte Ufer muss zur Place de la Bourse.",
+"Grands départs": "Großer Reisestart",
+"Premier samedi des vacances : les familles des Chartrons, de Caudéran et du Bouscat partent prendre leur train à Saint-Jean.": "Erster Ferien-Samstag: Familien aus Chartrons, Caudéran und Le Bouscat fahren zum Zug nach Saint-Jean.",
+"Grève du tramway": "Straßenbahnstreik",
+"Le tram ne roule pas aujourd’hui. Les salariés de Mérignac et de Pessac doivent rejoindre Mériadeck.": "Die Tram fährt heute nicht. Die Beschäftigten aus Mérignac und Pessac müssen nach Mériadeck.",
+"Fête des Lumières": "Lichterfest",
+"Le 8 décembre, la ville s’illumine. La foule arrive de la Part-Dieu, de Perrache et de Villeurbanne vers Bellecour et le Vieux Lyon.": "Am 8. Dezember erstrahlt die Stadt. Die Menge kommt von Part-Dieu, Perrache und Villeurbanne nach Bellecour und Vieux Lyon.",
+"Rugby à Gerland": "Rugby in Gerland",
+"Grand match de rugby au stade de Gerland. Les supporters partent de la Part-Dieu et de Bellecour.": "Großes Rugbyspiel im Stadion Gerland. Die Fans starten an Part-Dieu und Bellecour.",
+"Grève du métro lyonnais": "Streik der Metro in Lyon",
+"Aucune rame ne circule. Villeurbanne et Vaise doivent rejoindre le quartier d’affaires de la Part-Dieu.": "Kein Zug fährt. Villeurbanne und Vaise müssen ins Geschäftsviertel Part-Dieu.",
+"Salon à Eurexpo": "Messe in der Eurexpo",
+"Un grand salon ouvre ses portes à l’est, près de Bron. Les visiteurs arrivent par les gares de la Part-Dieu et de Perrache.": "Im Osten bei Bron öffnet eine große Messe. Die Besucher kommen über die Bahnhöfe Part-Dieu und Perrache.",
+"Nuits de Fourvière": "Nächte von Fourvière",
+"Concert au théâtre antique : le public monte au Vieux Lyon depuis la Croix-Rousse, les Brotteaux et la Guillotière.": "Konzert im antiken Theater: Das Publikum zieht von Croix-Rousse, Brotteaux und Guillotière nach Vieux Lyon.",
+"Pluie verglaçante": "Glatteisregen",
+"Les routes glissent, les bus ralentissent. Caluire, la Croix-Rousse et la Duchère partent travailler à la Part-Dieu.": "Die Straßen sind glatt, die Busse langsamer. Caluire, Croix-Rousse und La Duchère pendeln zur Part-Dieu.",
+"L’OM joue à domicile. Les supporters arrivent par la gare Saint-Charles et le Vieux-Port.": "Olympique Marseille spielt zu Hause. Die Fans kommen über den Bahnhof Saint-Charles und den Alten Hafen.",
+"Trois paquebots à quai": "Drei Kreuzfahrtschiffe am Kai",
+"Les croisiéristes débarquent au port et à la Joliette, direction le Vieux-Port et Notre-Dame de la Garde.": "Die Kreuzfahrtgäste gehen am Hafen und in La Joliette an Land, Ziel: Alter Hafen und Notre-Dame de la Garde.",
+"Grève du métro marseillais": "Streik der Metro in Marseille",
+"Le métro est à l’arrêt. La Rose et Château-Gombert doivent rejoindre Saint-Charles et Castellane.": "Die Metro steht still. La Rose und Château-Gombert müssen nach Saint-Charles und Castellane.",
+"Canicule sur les plages": "Hitzewelle an den Stränden",
+"38 degrés à l’ombre : tout le monde veut rejoindre les plages du Prado.": "38 Grad im Schatten: Alle wollen an die Strände des Prado.",
+"Relève à la Timone": "Schichtwechsel in La Timone",
+"Changement d’équipe au grand hôpital de la Timone. Les soignants arrivent des quartiers est.": "Schichtwechsel im großen Krankenhaus La Timone. Das Personal kommt aus den östlichen Vierteln.",
+"Mistral et travaux": "Mistral und Baustellen",
+"Le mistral souffle et la Canebière est en travaux. Les quartiers est veulent rejoindre le Vieux-Port.": "Der Mistral weht und die Canebière ist eine Baustelle. Die östlichen Viertel wollen zum Alten Hafen.",
+"Grève du métro parisien": "Streik der Pariser Metro",
+"Le métro est en grève : rétablis la liaison entre La Défense et Châtelet pour des milliers de salariés.": "Die Metro streikt: Stelle die Verbindung zwischen La Défense und Châtelet für Tausende Beschäftigte wieder her.",
+"Finale au Stade de France": "Finale im Stade de France",
+"Soirée de finale à Saint-Denis. Les supporters arrivent par la gare du Nord et Châtelet.": "Finalabend in Saint-Denis. Die Fans kommen über Gare du Nord und Châtelet.",
+"Salon à la porte de Versailles": "Messe an der Porte de Versailles",
+"Ouverture d’un grand salon au parc des expositions. Les visiteurs arrivent de Montparnasse, de la gare de Lyon et de Saint-Germain.": "Im Messegelände öffnet eine große Messe. Die Besucher kommen von Montparnasse, Gare de Lyon und Saint-Germain.",
+"Fête de la musique": "Fest der Musik",
+"Le 21 juin, Belleville, Nation et Montmartre descendent faire la fête à Bastille, République et Châtelet.": "Am 21. Juni ziehen Belleville, Nation und Montmartre zum Feiern nach Bastille, République und Châtelet.",
+"Neige sur Paris": "Schnee in Paris",
+"Paris sous la neige, les bus avancent au ralenti. Boulogne, Neuilly et Levallois doivent rejoindre les tours de La Défense.": "Paris im Schnee, die Busse kommen kaum voran. Boulogne, Neuilly und Levallois müssen zu den Türmen von La Défense.",
+"Départs en vacances": "Ferienbeginn",
+"Début des vacances d’été : Bastille, République, Nation et Vincennes partent prendre le train gare de Lyon.": "Die Sommerferien beginnen: Bastille, République, Nation und Vincennes fahren zum Zug an der Gare de Lyon.",
+"Marathon de Paris": "Paris-Marathon",
+"Les rues sont fermées aux bus pour la course. Neuilly et Levallois veulent rejoindre la tour Eiffel et les Invalides.": "Die Straßen sind für das Rennen für Busse gesperrt. Neuilly und Levallois wollen zum Eiffelturm und zum Invalidendom.",
+"Recommencer le défi": "Challenge neu starten",
+"Le défi repart de zéro, avec le même budget. Ta partie en mode Ville n’est pas touchée.": "Die Challenge beginnt von vorn, mit demselben Budget. Dein Spiel im Stadtmodus bleibt unberührt.",
+"Niveau supérieur : {t} !": "Aufgestiegen: {t}!",
+"{a} / {b} voyageurs": "{a} / {b} Fahrgäste"
 }
 };
 // ---------- données des villes (plans simplifiés : vrais quartiers, positions approximatives) ----------
@@ -3265,6 +3854,42 @@ window.TM_CITIES=[
   {id:'z6',name:'Banlieue nord et est',nodes:['Pantin','Saint-Denis','Vincennes']}],
  nodes:[['La Défense',48.8920,2.2360,'off',1.5],['Neuilly',48.8846,2.2686,'res',1.0],['Levallois',48.8960,2.2880,'res',0.9],['Arc de Triomphe',48.8738,2.2950,'com',1.3],['Porte de Clichy',48.8946,2.3139,'res',0.9],['Montmartre',48.8867,2.3400,'res',1.1],['Gare du Nord',48.8809,2.3553,'off',1.4],['Pantin',48.8940,2.4010,'ind',0.8],['République',48.8675,2.3636,'res',1.1],['Belleville',48.8720,2.3850,'res',1.0],['Opéra',48.8719,2.3316,'com',1.4],['Châtelet',48.8584,2.3470,'com',1.4],['Bastille',48.8531,2.3691,'res',1.1],['Nation',48.8483,2.3959,'res',1.0],['Tour Eiffel',48.8584,2.2945,'com',1.2],['Invalides',48.8550,2.3126,'off',1.0],['Saint-Germain',48.8530,2.3340,'res',1.0],['Montparnasse',48.8421,2.3219,'off',1.2],['Gare de Lyon',48.8443,2.3744,'off',1.3],['Place d\u2019Italie',48.8312,2.3555,'res',1.1],['Porte de Versailles',48.8323,2.2875,'off',1.0],['Boulogne',48.8397,2.2399,'res',1.1],['Issy-les-Moulineaux',48.8240,2.2740,'ind',0.8],['Ivry',48.8130,2.3850,'ind',0.7],['Vincennes',48.8473,2.4390,'res',1.0],['Saint-Denis',48.9362,2.3574,'ind',1.0]],
  water:[{pts:[[48.8100,2.4100],[48.8330,2.3800],[48.8420,2.3660],[48.8530,2.3500],[48.8590,2.3380],[48.8630,2.3200],[48.8600,2.2930],[48.8460,2.2700],[48.8350,2.2450],[48.8420,2.2300],[48.8600,2.2230],[48.8800,2.2280],[48.9000,2.2500]],w:15,fill:false}]}
+];
+// ---------- défis du jour (« La ligne du jour ») ----------
+// c ville · k genre (icône) · t titre · d récit · f quartiers de départ · to destinations · n voyageurs du flux · b budget (€) · h heure de début
+// ban modes indisponibles · slow vitesse des véhicules sur route (neige, travaux)
+window.TM_DAILY=[
+{c:'lille',k:'fete',t:'Braderie de Lille',d:'Premier week-end de septembre : des milliers de chineurs arrivent en gare et filent vers les stands du Vieux-Lille et de Wazemmes.',f:['Lille-Flandres','Euralille'],to:['Vieux-Lille','Wazemmes'],n:260,b:20000,h:9},
+{c:'lille',k:'greve',t:'Grève du métro lillois',d:'Le métro automatique est à l\u2019arrêt. Les étudiants doivent quand même rejoindre le campus de Pont de Bois pour les partiels.',f:['Lille-Flandres','Fives'],to:['Pont de Bois'],n:220,b:22000,h:8,ban:['metro']},
+{c:'lille',k:'neige',t:'Neige sur la métropole',d:'Dix centimètres tombés dans la nuit : les bus roulent au pas. Les habitants du nord-ouest doivent rejoindre leurs bureaux du centre.',f:['Lambersart','La Madeleine','Marcq-en-Barœul'],to:['Lille-Flandres','Euralille'],n:190,b:24000,h:7,slow:0.6},
+{c:'lille',k:'sante',t:'Relève au CHU',d:'Changement d\u2019équipe à l\u2019hôpital Calmette : soignants et visiteurs arrivent en même temps du sud de la ville.',f:['Wazemmes','Lille-Sud','Loos'],to:['Hôpital Calmette'],n:200,b:18000,h:13},
+{c:'lille',k:'concert',t:'Concert au Zénith',d:'Le Zénith affiche complet ce soir. Le public arrive de Fives, d\u2019Hellemmes et de Mons-en-Barœul.',f:['Fives','Hellemmes','Mons-en-Barœul'],to:['Euralille'],n:230,b:20000,h:19},
+{c:'lille',k:'travaux',t:'Travaux rue Nationale',d:'La rue est en chantier, la circulation est ralentie. Vauban et la Citadelle doivent malgré tout rejoindre la gare.',f:['Vauban','Citadelle','Saint-André'],to:['Lille-Flandres'],n:200,b:18000,h:8,slow:0.7},
+{c:'bordeaux',k:'match',t:'Soir de match au Lac',d:'Les Girondins reçoivent au stade du Lac. Les supporters arrivent de la gare Saint-Jean et de la place de la Bourse.',f:['Gare Saint-Jean','Place de la Bourse'],to:['Le Lac'],n:280,b:26000,h:19},
+{c:'bordeaux',k:'fete',t:'Fête du vin sur les quais',d:'Les quais deviennent une immense terrasse. Les visiteurs descendent de la gare, de Mériadeck et de la Victoire.',f:['Gare Saint-Jean','Mériadeck','Victoire'],to:['Place de la Bourse','Chartrons'],n:260,b:22000,h:17},
+{c:'bordeaux',k:'rentree',t:'Rentrée universitaire',d:'Premier jour de cours sur le campus de Talence : tout le centre historique part en même temps.',f:['Victoire','Saint-Michel','Mériadeck'],to:['Talence Campus'],n:260,b:24000,h:8},
+{c:'bordeaux',k:'travaux',t:'Pont de pierre fermé',d:'Le pont de pierre est fermé pour inspection, les bus font le détour. La rive droite doit rejoindre la place de la Bourse.',f:['La Bastide','Cenon','Floirac'],to:['Place de la Bourse'],n:220,b:22000,h:8,slow:0.6},
+{c:'bordeaux',k:'gare',t:'Grands départs',d:'Premier samedi des vacances : les familles des Chartrons, de Caudéran et du Bouscat partent prendre leur train à Saint-Jean.',f:['Chartrons','Caudéran','Le Bouscat'],to:['Gare Saint-Jean'],n:240,b:22000,h:10},
+{c:'bordeaux',k:'greve',t:'Grève du tramway',d:'Le tram ne roule pas aujourd\u2019hui. Les salariés de Mérignac et de Pessac doivent rejoindre Mériadeck.',f:['Mérignac','Pessac'],to:['Mériadeck'],n:220,b:22000,h:8,ban:['tram']},
+{c:'lyon',k:'fete',t:'Fête des Lumières',d:'Le 8 décembre, la ville s\u2019illumine. La foule arrive de la Part-Dieu, de Perrache et de Villeurbanne vers Bellecour et le Vieux Lyon.',f:['Part-Dieu','Perrache','Villeurbanne'],to:['Bellecour','Vieux Lyon'],n:320,b:30000,h:19},
+{c:'lyon',k:'match',t:'Rugby à Gerland',d:'Grand match de rugby au stade de Gerland. Les supporters partent de la Part-Dieu et de Bellecour.',f:['Part-Dieu','Bellecour'],to:['Gerland'],n:280,b:28000,h:15},
+{c:'lyon',k:'greve',t:'Grève du métro lyonnais',d:'Aucune rame ne circule. Villeurbanne et Vaise doivent rejoindre le quartier d\u2019affaires de la Part-Dieu.',f:['Villeurbanne','Vaise'],to:['Part-Dieu'],n:260,b:26000,h:8,ban:['metro']},
+{c:'lyon',k:'salon',t:'Salon à Eurexpo',d:'Un grand salon ouvre ses portes à l\u2019est, près de Bron. Les visiteurs arrivent par les gares de la Part-Dieu et de Perrache.',f:['Part-Dieu','Perrache'],to:['Bron'],n:240,b:26000,h:9},
+{c:'lyon',k:'concert',t:'Nuits de Fourvière',d:'Concert au théâtre antique : le public monte au Vieux Lyon depuis la Croix-Rousse, les Brotteaux et la Guillotière.',f:['Croix-Rousse','Brotteaux','Guillotière'],to:['Vieux Lyon'],n:240,b:22000,h:20},
+{c:'lyon',k:'neige',t:'Pluie verglaçante',d:'Les routes glissent, les bus ralentissent. Caluire, la Croix-Rousse et la Duchère partent travailler à la Part-Dieu.',f:['Caluire','Croix-Rousse','La Duchère'],to:['Part-Dieu'],n:200,b:28000,h:7,slow:0.6},
+{c:'marseille',k:'match',t:'Soir de match au Vélodrome',d:'L\u2019OM joue à domicile. Les supporters arrivent par la gare Saint-Charles et le Vieux-Port.',f:['Saint-Charles','Vieux-Port'],to:['Vélodrome'],n:300,b:26000,h:19},
+{c:'marseille',k:'port',t:'Trois paquebots à quai',d:'Les croisiéristes débarquent au port et à la Joliette, direction le Vieux-Port et Notre-Dame de la Garde.',f:['Port de Marseille','La Joliette'],to:['Vieux-Port','Notre-Dame de la Garde'],n:260,b:24000,h:9},
+{c:'marseille',k:'greve',t:'Grève du métro marseillais',d:'Le métro est à l\u2019arrêt. La Rose et Château-Gombert doivent rejoindre Saint-Charles et Castellane.',f:['La Rose','Château-Gombert'],to:['Saint-Charles','Castellane'],n:180,b:30000,h:8,ban:['metro']},
+{c:'marseille',k:'plage',t:'Canicule sur les plages',d:'38 degrés à l\u2019ombre : tout le monde veut rejoindre les plages du Prado.',f:['Castellane','Saint-Barnabé','La Timone'],to:['Plages du Prado'],n:280,b:24000,h:11},
+{c:'marseille',k:'sante',t:'Relève à la Timone',d:'Changement d\u2019équipe au grand hôpital de la Timone. Les soignants arrivent des quartiers est.',f:['Les Chartreux','Saint-Loup','Mazargues'],to:['La Timone'],n:220,b:22000,h:6},
+{c:'marseille',k:'travaux',t:'Mistral et travaux',d:'Le mistral souffle et la Canebière est en travaux. Les quartiers est veulent rejoindre le Vieux-Port.',f:['Les Chartreux','Saint-Barnabé'],to:['Vieux-Port'],n:220,b:22000,h:17,slow:0.65},
+{c:'paris',k:'greve',t:'Grève du métro parisien',d:'Le métro est en grève : rétablis la liaison entre La Défense et Châtelet pour des milliers de salariés.',f:['La Défense'],to:['Châtelet','Opéra'],n:200,b:40000,h:8,ban:['metro']},
+{c:'paris',k:'match',t:'Finale au Stade de France',d:'Soirée de finale à Saint-Denis. Les supporters arrivent par la gare du Nord et Châtelet.',f:['Gare du Nord','Châtelet'],to:['Saint-Denis'],n:260,b:38000,h:19},
+{c:'paris',k:'salon',t:'Salon à la porte de Versailles',d:'Ouverture d\u2019un grand salon au parc des expositions. Les visiteurs arrivent de Montparnasse, de la gare de Lyon et de Saint-Germain.',f:['Montparnasse','Gare de Lyon','Saint-Germain'],to:['Porte de Versailles'],n:300,b:32000,h:9},
+{c:'paris',k:'fete',t:'Fête de la musique',d:'Le 21 juin, Belleville, Nation et Montmartre descendent faire la fête à Bastille, République et Châtelet.',f:['Belleville','Nation','Montmartre'],to:['Bastille','République','Châtelet'],n:260,b:32000,h:20},
+{c:'paris',k:'neige',t:'Neige sur Paris',d:'Paris sous la neige, les bus avancent au ralenti. Boulogne, Neuilly et Levallois doivent rejoindre les tours de La Défense.',f:['Boulogne','Neuilly','Levallois'],to:['La Défense'],n:200,b:36000,h:8,slow:0.6},
+{c:'paris',k:'gare',t:'Départs en vacances',d:'Début des vacances d\u2019été : Bastille, République, Nation et Vincennes partent prendre le train gare de Lyon.',f:['Bastille','République','Nation','Vincennes'],to:['Gare de Lyon'],n:320,b:30000,h:10},
+{c:'paris',k:'marathon',t:'Marathon de Paris',d:'Les rues sont fermées aux bus pour la course. Neuilly et Levallois veulent rejoindre la tour Eiffel et les Invalides.',f:['Neuilly','Levallois'],to:['Tour Eiffel','Invalides'],n:280,b:34000,h:9,ban:['bus']}
 ];
 // Fond de carte réel des villes, généré par tools/geo_build.py — ne pas modifier à la main.
 // Données Overture Maps dérivées d’OpenStreetMap : © contributeurs OpenStreetMap, licence ODbL.
@@ -3515,7 +4140,10 @@ function blank(){
 }
 function newGame(){
   nodes.forEach(function(n){n.q=[];n.served=false;n.acc=0;n.boost=0;n.rate=n.base;n.mult=1;n.dc={};n.gen=0});
-  S=blank();S.sandbox=SB;initX();planCache={};buildLanes();refreshUI();
+  var dd=S&&S.daily?S.daily.n:0;
+  S=blank();S.sandbox=SB;initX();planCache={};buildLanes();
+  if(dd)dailyInit(dailyDef(dd));
+  refreshUI();
 }
 function lineById(id){for(var i=0;i<S.lines.length;i++)if(S.lines[i].id===id)return S.lines[i];return null}
 function buildLegs(l){l.legs=[];for(var k=0;k<l.stops.length-1;k++)l.legs.push(makeLeg(l.stops[k],l.stops[k+1],l.mode))}
@@ -3537,8 +4165,8 @@ function addVeh(l,type){
   l.buses.push({type:type||MODES[l.mode].first,age:0,k:k,dir:Math.random()<.5?1:-1,d:Math.random()*l.legs[k].len*0.8,dwell:0,load:[]});
 }
 function usedColor(){
-  for(var i=0;i<COLORS.length;i++){if(!S.lines.some(function(l){return l.color===COLORS[i]}))return COLORS[i]}
-  return COLORS[0];
+  var P=palette();for(var i=0;i<P.length;i++){if(!S.lines.some(function(l){return l.color===P[i]}))return P[i]}
+  return P[0];
 }
 // usure : un véhicule est « usé » après VLIFE jours ; il roule moins vite et coûte des réparations jusqu'à son renouvellement
 var VLIFE={mini:14,std:18,elec:28,art:20,tram:30,tramL:32,metro:40,metroA:44,train:40,train2:42};
@@ -3572,7 +4200,9 @@ function unlockNeed(m){
   var v=CITY.unl&&CITY.unl[m]!==undefined?CITY.unl[m]:UNL_DEF[m];
   return v===undefined?99:v;
 }
-function unlocked(m){return !!S&&unlockNeed(m)<=openCount()}
+function unlocked(m){if(dailyBan(m))return false;return !!S&&unlockNeed(m)<=openCount()}
+// défi du jour : modes interdits par le scénario (grève, marathon…)
+function dailyBan(m){return !!(S&&S.daily&&S.daily.ban.indexOf(VT[m]&&VT[m].mode!==m?VT[m].mode:m)>=0)}
 function modeOk(m){return !!MODES[m]&&unlocked(m)}
 function vtOk(t){return !!VT[t]&&modeOk(VT[t].mode)&&unlocked(t)}
 function netLv(id){return (S&&S.net&&S.net[id])|0}
@@ -3636,6 +4266,7 @@ function depBuild(){
 function depList(){var a=[],u=vehCount();for(var i=0;i<S.depots;i++)a.push({id:i+1,name:_t('Dépôt {n}',{n:i+1}),cap:DEP.cap,used:Math.max(0,Math.min(DEP.cap,u-i*DEP.cap))});return a}
 function loanState(){var m=loanMax();return{principal:Math.round(S.loan),debt:Math.round(S.loan),max:m,available:Math.max(0,m-Math.round(S.loan)),rate:LOAN.rate,daily:Math.round(S.loan*(LOAN.rate+LOAN.repay))}}
 function loanTake(amount){
+  if(S.daily)return false;
   var m=loanMax(),a=amount>0?Math.floor(amount):Math.round(m/4/500)*500,room=m-S.loan;
   a=Math.min(a,Math.floor(room));if(!(a>0))return false;
   S.loan+=a;S.money+=a;return true;
@@ -3731,7 +4362,7 @@ function checkContracts(){
   var defs=contractDefs(),d=defs[S.cdone];
   if(!d||d.zone<0)return;
   for(var i=0;i<d.c.length;i++)if(!condOk(d.c[i]))return;
-  S.money+=d.rw;S.msGain+=d.rw;S.zopen[d.zone]=1;S.cdone++;
+  S.money+=d.rw;S.msGain+=d.rw;S.zopen[d.zone]=1;S.cdone++;carXP(XPR.contract);
   S.cb={served:S.served,zero:S.zeroN,day:S.day,loss:100};
   syncZones();planCache={};S.netVer++;
   var z=CITY.zones&&CITY.zones[d.zone];
@@ -3846,7 +4477,7 @@ function grumble(){return Math.max(0,S.price-1)*0.8}   // mécontentement par pa
 function satGood(f){f=f||1;S.sat+=(1-S.sat)*SATK*happy()*f-S.sat*SATK*grumble()*f}
 function satBad(){S.sat-=S.sat*SATK}
 // rythme de la journée : deux pointes (≈ 7 h et 18 h), moyenne ≈ 1 sur le cycle
-function dayPhase(){return (S.time%CFG.dayLen)/CFG.dayLen}
+function dayPhase(){if(S&&S.daily){var D=S.daily,f=D.ph==='build'?0:Math.min(1,(S.time-D.t0)/DLY.dur);return ((D.h+2*f)/24)%1}return (S.time%CFG.dayLen)/CFG.dayLen}
 function peakMult(){
   var ph=dayPhase(),g1=(ph-0.3)/0.07,g2=(ph-0.75)/0.07;
   return 0.685+0.9*(Math.exp(-g1*g1/2)+Math.exp(-g2*g2/2));
@@ -3897,7 +4528,7 @@ function arrive(b,l){
     var f=segFare(l.mode,sg.from,sg.to);S.money+=f;S.dayRev+=f;S.dayRevBy[l.mode]+=f;l.rev+=f;l.pax++;l.dayPax=(l.dayPax|0)+1;SFX.coin();
     if(window.FX_ON!==false)fxPop(nodes[n].x,nodes[n].y,f);
     p.si++;
-    if(p.si>=p.segs.length){S.served++;S.dayPax++;if(p.segs.length>1)S.xfers++;satGood(fx.sat)}
+    if(p.si>=p.segs.length){S.served++;S.dayPax++;if(p.ev&&S.daily)S.daily.ok++;if(p.segs.length>1)S.xfers++;satGood(fx.sat)}
     else{p.t=0;var nx=p.segs[p.si]&&p.segs[p.si].line,nl=nx&&nx!==l.id?lineById(nx):null;if(nl){lineInit(l);lineInit(nl);l.xo[nx]=(l.xo[nx]|0)+1;nl.xi[l.id]=(nl.xi[l.id]|0)+1}if(fixPax(p,n))nodes[n].q.push(p)}
   });
   b.load=keep;
@@ -4047,7 +4678,7 @@ function endDay(){
   for(k in S.dayRevBy){by[k]=Math.round(S.dayRevBy[k]);S.dayRevBy[k]=0}
   S.hist.push({d:S.day,rev:Math.round(S.dayRev),wage:w,net:Math.round(S.dayRev+sub-w-mt-intr),maint:mt,ticket:Math.round(S.dayRev),sub:sub,ops:w,interest:intr,repaid:rep,debt:Math.round(S.loan),pax:S.dayPax,lost:S.dayLost,sat:+S.sat.toFixed(3),money:Math.round(S.money),by:by,veh:S.lines.reduce(function(a,l){return a+l.buses.length},0),taxis:S.taxis.length});
   if(S.hist.length>200)S.hist.shift();
-  if(S.lines.length&&S.dayRev+sub-w-mt-intr>0)S.streak++;else S.streak=0;
+  if(S.lines.length&&S.dayRev+sub-w-mt-intr>0){S.streak++;if(!S.sandbox)carXP(XPR.day,true)}else S.streak=0;
   if(S.dayLost===0&&S.dayPax>=20){S.zeroN++;unlockAch('zero')}
   if(S.dayPax+S.dayLost>=30){var lr=Math.round(1000*S.dayLost/(S.dayPax+S.dayLost))/10;if(lr<(S.cb.loss===undefined?100:S.cb.loss))S.cb.loss=lr}
   S.dayRev=0;S.dayPax=0;S.dayLost=0;S.day++;
@@ -4078,13 +4709,13 @@ function step(dt){
 function stepOnce(dt){
   S.time+=dt;
   if((S.sanT=(S.sanT||0)+dt)>1||!(S.price>=0.5&&S.price<=2)||!isFinite(S.sat)){S.sanT=0;sanity()}
-  while(S.time>=CFG.dayLen*S.day)endDay();
+  if(!S.daily)while(S.time>=CFG.dayLen*S.day)endDay();
   if(S.sandbox&&!S.sbInit){S.sbInit=true;S.money=Math.max(S.money,1e9)}
   if(S.sandbox&&!S.zsb){S.zsb=1;openAll()}
   if(S.evt&&S.time>=S.evt.until)S.evt=null;
   if(S.time>=S.nextEvent&&S.day>=3&&!window.__NE){if(S.evt)S.nextEvent=S.evt.until+1;else startEvent()}
   if(S.evt)tickEvent(dt);
-  S.peak=peakMult();
+  S.peak=S.daily?DLY.peak:peakMult();
   if((S.ctick+=dt)>=TRAF.every){S.ctick=0;updateTraffic();sampleFill()}
   var pf=Math.pow(1/S.price,1.4)*S.peak*(0.8+0.4*S.sat),hasTaxi=S.taxis.length>0;
   nodes.forEach(function(n){
@@ -4101,24 +4732,26 @@ function stepOnce(dt){
     n.q.forEach(function(p){
       if(p.ver!==S.netVer&&!fixPax(p,n.i))return;
       p.t+=dt;
-      if(p.t>(p.taxi?TAXI.patience:CFG.patience)){S.lost++;S.dayLost++;if(!p.taxi)satBad()}else rest.push(p);
+      if(p.t>(p.taxi?TAXI.patience:CFG.patience)){S.lost++;S.dayLost++;if(!p.taxi)satBad();if(p.ev&&S.daily)S.daily.miss++}else rest.push(p);
     });
     n.q=rest;
   });
+  if(S.daily)dailyTick(dt);
   S.lines.forEach(function(l){
     var fx=upgFx(l),sp=MODES[l.mode].speed*pxKm*fx.speed,road=l.mode==='bus',strike=evtOn('greve')&&S.evt.line===l.id,pan=evtOn('panne')&&S.evt.line===l.id?S.evt.vi:-1;
     l.buses.forEach(function(b,bi){
       if(b.dwell>0){b.dwell-=dt;return}
       if(strike||bi===pan)return;
       if(!l.legs[b.k]){b.k=0;b.d=0;return}
-      var adv=sp*dt*(road?busSpeedF(b,fx):1);b.d+=adv;S.km+=adv/pxKm;
+      var adv=sp*dt*(road?busSpeedF(b,fx)*(S.daily?S.daily.slow:1):1);b.d+=adv;S.km+=adv/pxKm;
       if(b.d>=l.legs[b.k].len)arrive(b,l);
     });
   });
   S.dtick+=dt;if(S.dtick>0.4){S.dtick=0;dispatchTaxis()}
   S.taxis.forEach(function(tx){moveTaxi(tx,dt)});
   S.sat=Math.max(0,Math.min(1,S.sat));
-  S.mtick+=dt;if(S.mtick>0.5){S.mtick=0;checkMissions()}
+  S.mtick+=dt;if(S.mtick>0.5){S.mtick=0;if(S.daily)checkAch();else checkMissions()}
+  if(S.daily)return;
   if(!S.sandbox&&!S.over&&S.money-debt()<-2000)lose();
   if(!S.sandbox&&!S.won&&!S.over&&S.cdone>=nZones()-1&&goalOk())win();
 }
@@ -4299,6 +4932,7 @@ function newLine(mode,stops,color){
 function lineCheck(mode,stops){
   var i,seen={};
   if(!S||!MODES[mode])return{ok:false,err:'mode'};
+  if(dailyBan(mode))return{ok:false,err:'ban'};
   if(!modeOk(mode))return{ok:false,err:'locked'};
   if(!Array.isArray(stops)||stops.length<2)return{ok:false,err:'stops'};
   for(i=0;i<stops.length;i++){
@@ -4314,7 +4948,7 @@ function lineCheck(mode,stops){
   if(!canPay(cost))return{ok:false,err:'money'};
   return{ok:true,cost:cost};
 }
-var ERR_TXT={mode:'Mode inconnu',locked:'Mode pas encore débloqué : ouvre de nouvelles zones',stops:'Arrêts invalides',zone:'Zone fermée : remplis le contrat municipal pour l\u2019ouvrir',rail:'Ce mode ne dessert que les pôles ferroviaires',max:'Nombre maximal de lignes atteint',depot:'Dépôt plein : construis un nouveau dépôt',money:'Fonds insuffisants'};
+var ERR_TXT={ban:'Indisponible pendant ce défi',mode:'Mode inconnu',locked:'Mode pas encore débloqué : ouvre de nouvelles zones',stops:'Arrêts invalides',zone:'Zone fermée : remplis le contrat municipal pour l\u2019ouvrir',rail:'Ce mode ne dessert que les pôles ferroviaires',max:'Nombre maximal de lignes atteint',depot:'Dépôt plein : construis un nouveau dépôt',money:'Fonds insuffisants'};
 // vérifie et ouvre une ligne ; renvoie {ok:true,line,cost} ou {ok:false,err}
 function buildLine(mode,stops){
   var c=lineCheck(mode,stops);if(!c.ok)return c;
@@ -4343,6 +4977,7 @@ function removeLine(id){
   netChanged();return true;
 }
 function buyTaxi(){
+  if(S.daily)return false;
   if(S.taxis.length>=TAXI.max||!canPay(TAXI.cost))return false;
   S.money-=TAXI.cost;addTaxi();return true;
 }
@@ -4518,8 +5153,138 @@ function win(){
   var stars=S.day<=CITY.par?3:S.day<=Math.round(CITY.par*1.5)?2:1,idx=CITIES.indexOf(CITY),next=CITIES[idx+1];
   PROG.stars[CITY.id]=Math.max(PROG.stars[CITY.id]||0,stars);
   PROG.best[CITY.id]=Math.min(PROG.best[CITY.id]||999,S.day);
-  saveProg();checkAch();save();SFX.win();
+  carXP(XPR.win,true);saveProg();checkAch();save();SFX.win();
   showWin(stars,next);
+}
+
+// ---------- défi du jour (« La ligne du jour ») ----------
+// Un défi par jour, identique pour tous : numéro = jours écoulés depuis le lancement (date locale), scénario tiré d'une permutation fixe.
+// Préparation (simulation à l'arrêt) puis heure de pointe accélérée de DLY.dur secondes ; le flux du scénario (voyageurs marqués p.ev) fait le score.
+var DAILY=window.TM_DAILY||[];
+var DLY={epoch:Date.UTC(2026,11,1),dur:100,gen:0.85,peak:1.35,speed:2,depots:3,flow:2.4};
+function dayKey(d){d=d||new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function dailyNo(d,raw){d=d||new Date();var n=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-DLY.epoch)/864e5)+1;return raw?n:Math.max(1,n)}
+function dailyDate(n){var e=new Date(DLY.epoch+(n-1)*864e5);return new Date(e.getUTCFullYear(),e.getUTCMonth(),e.getUTCDate())}
+function dailyOrder(cyc){
+  var L=DAILY.length,a=[],R=seeded(7919+cyc*104729),i,j,t;
+  for(i=0;i<L;i++)a.push(i);
+  for(i=L-1;i>0;i--){j=Math.floor(R()*(i+1));t=a[i];a[i]=a[j];a[j]=t}
+  // jamais deux fois la même ville deux jours de suite
+  for(i=1;i<L;i++)if(DAILY[a[i]].c===DAILY[a[i-1]].c){for(j=i+1;j<L;j++)if(DAILY[a[j]].c!==DAILY[a[i-1]].c){t=a[i];a[i]=a[j];a[j]=t;break}}
+  return a;
+}
+var DORD={};
+function dailyDef(n){
+  var L=DAILY.length;if(!L)return null;n=Math.max(1,Math.floor(+n)||1);
+  var cyc=Math.floor((n-1)/L),o=DORD[cyc]||(DORD[cyc]=dailyOrder(cyc)),i=o[(n-1)%L];
+  return{n:n,i:i,s:DAILY[i]};
+}
+function dailyCity(s){return CITIES.filter(function(c){return c.id===s.c})[0]||null}
+function dailyInit(df){
+  if(!df)return;var s=df.s;
+  var D={n:df.n,i:df.i,ph:'build',h:s.h|0,t0:0,ok:0,gen:0,miss:0,acc:0,rr:0,budget:s.b,from:[],to:[],ban:(s.ban||[]).slice(),slow:s.slow||1};
+  s.f.forEach(function(nm){var i=nodeByName(nm);if(i>=0)D.from.push(i)});
+  s.to.forEach(function(nm){var i=nodeByName(nm);if(i>=0&&D.from.indexOf(i)<0)D.to.push(i)});
+  S.daily=D;S.sandbox=false;openAll();S.money=s.b;S.depots=DLY.depots;S.speed=DLY.speed;S.time=CFG.dayLen*0.25;
+}
+function dailyGo(){var D=S&&S.daily;if(!D||D.ph!=='build')return false;D.ph='run';D.t0=S.time;if(!(S.speed>0))S.speed=DLY.speed;return true}
+// vague de pointe : monte, culmine au milieu puis retombe (moyenne 1)
+function dailyWave(x){return (0.6+0.8*Math.sin(Math.PI*Math.max(0,Math.min(1,x))))/1.1093}
+function dailyTick(dt){
+  var D=S.daily;if(!D||D.ph!=='run')return;
+  var e=S.time-D.t0,G=DLY.dur*DLY.gen,s=DAILY[D.i];
+  if(e<G&&D.from.length&&D.to.length){D.acc+=s.n*DLY.flow/G*dt*dailyWave(e/G);for(var g=0;D.acc>=1&&g<20;g++){D.acc-=1;dailySpawn()}}
+  if(e>=DLY.dur)dailyEnd();
+}
+function dailySpawn(){
+  var D=S.daily,i=D.from[D.rr++%D.from.length],d=D.to[Math.floor(Math.random()*D.to.length)];
+  if(i===d||i===undefined||d===undefined)return;
+  var n=nodes[i],segs=plan(i,d);D.gen++;n.gen++;n.dc[d]=(n.dc[d]||0)+1;
+  if(!segs||n.q.length>=60){D.miss++;S.lost++;S.dayLost++;if(segs)satBad();return}
+  n.q.push({dest:d,origin:i,t:0,segs:segs,si:0,ver:S.netVer,ev:1});
+}
+function dailyWaiting(){var D=S.daily,w=0;if(!D)return 0;nodes.forEach(function(n){n.q.forEach(function(p){if(p.ev)w++})});S.lines.forEach(function(l){l.buses.forEach(function(b){b.load.forEach(function(p){if(p.ev)w++})})});return w}
+// score sur 100 : le flux servi compte d'abord, la satisfaction et l'argent restant départagent
+function dailyScore(){
+  var D=S.daily,fl=D.gen?D.ok/D.gen:0,m=Math.max(0,Math.min(1,S.money/D.budget)),sat=Math.max(0,Math.min(1,S.sat));
+  var sc=Math.round(100*fl*(0.6+0.15*sat+0.25*m));
+  return{score:Math.max(0,Math.min(100,sc)),flow:fl,ok:D.ok,gen:D.gen,money:Math.round(S.money),sat:sat,lines:S.lines.length,veh:vehCount()};
+}
+var DRATE=[[85,'Exploitation exemplaire'],[70,'Très bon service'],[50,'Service correct'],[30,'Service perturbé'],[0,'Réseau débordé']];
+function dailyRate(sc){for(var i=0;i<DRATE.length;i++)if(sc>=DRATE[i][0])return DRATE[i][1];return DRATE[DRATE.length-1][1]}
+function dailySquares(sc){var f=Math.max(0,Math.min(5,Math.round(sc/20))),t='';for(var i=0;i<5;i++)t+=i<f?'\u25A0':'\u25A1';return t}
+function dailyEnd(){
+  var D=S.daily;if(!D||D.ph==='done')return;
+  D.ph='done';S.over=true;
+  var r=dailyScore();D.res=r;D.rec=dailyRecord(D.n,DAILY[D.i].c,r.score);
+  try{SFX.win()}catch(e){}
+  if(typeof showDailyResult==='function')showDailyResult();
+}
+// ---------- carrière ----------
+var XPR={day:5,contract:60,win:200,daily:50,streak:10};
+var LVXP=[0,100,250,450,700,1000,1400,1900,2500,3200];
+var LVN=['Stagiaire','Agent de ligne','Conducteur confirmé','Régulateur','Chef de dépôt','Responsable d\u2019exploitation','Chef de réseau','Directeur adjoint','Directeur de réseau','Directeur général'];
+// livrées : palettes de couleurs des nouvelles lignes, débloquées par niveau
+var LIV=[
+  {id:'base',lv:1,nm:'Urbanis',c:COLORS},
+  {id:'azur',lv:2,nm:'Azur',c:['#1f6fb2','#17a3b8','#3f8fd6','#0f8a7e','#5a6fd6','#2bb0a0','#2e5fa0','#40a8d8']},
+  {id:'foret',lv:3,nm:'Forêt',c:['#2f8f4e','#7a9a2e','#1e7f6a','#a07a2a','#4f7f3a','#3aa070','#8a6a3a','#5fa040']},
+  {id:'soleil',lv:5,nm:'Soleil',c:['#e0662a','#e09f1f','#d64a4a','#c9a227','#e07a50','#d6537a','#c76a1f','#e0b030']},
+  {id:'nuit',lv:7,nm:'Nuit',c:['#6a5acd','#3f6fd1','#8e5ea2','#2e86ab','#b04a8a','#5a7ad6','#7a4ab0','#4a90c0']},
+  {id:'or',lv:9,nm:'Prestige',c:['#c9a227','#8e2c48','#1f5f8b','#2f6f4e','#b0703a','#5a3a8a','#a03a3a','#3a7a8a']}
+];
+var BADGES=[
+  ['d1','Premier défi','Termine ton premier défi du jour','check'],
+  ['st3','Habitué','Joue 3 défis d\u2019affilée','bolt'],
+  ['st7','Fidèle au poste','Joue 7 défis d\u2019affilée','medal'],
+  ['st30','Pilier du réseau','Joue 30 défis d\u2019affilée','trophy'],
+  ['s90','Exploitation exemplaire','Obtiens 85 % ou plus à un défi','target'],
+  ['all5','Tour de France','Joue un défi dans chacune des 5 villes','city'],
+  ['n10','Dix défis','Termine 10 défis du jour','checklist'],
+  ['lv5','Chef de dépôt','Atteins le niveau 5','depot']
+];
+function carInit(){
+  var c=PROG.car;if(!c||typeof c!=='object')c=PROG.car={};
+  c.xp=Math.max(0,Math.floor(+c.xp||0));if(typeof c.liv!=='string')c.liv='base';if(typeof c.co!=='string')c.co='';c.co=cleanName(c.co);
+  if(!c.bd||typeof c.bd!=='object')c.bd={};var bd={};BADGES.forEach(function(b){if(c.bd[b[0]]===true)bd[b[0]]=true});c.bd=bd;
+  var d=PROG.dly;if(!d||typeof d!=='object')d=PROG.dly={};
+  var res={};if(d.res&&typeof d.res==='object')Object.keys(d.res).slice(-400).forEach(function(k){var n=Math.floor(+k),o=d.res[k];if(n>0&&o&&typeof o==='object'&&typeof o.c==='string')res[n]={s:Math.max(0,Math.min(100,Math.round(+o.s||0))),c:o.c.slice(0,20)}});d.res=res;
+  d.last=Math.max(0,Math.floor(+d.last||0));d.st=Math.max(0,Math.floor(+d.st||0));d.bs=Math.max(d.st,Math.floor(+d.bs||0));
+  return c;
+}
+function cleanName(t){return String(t||'').replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').replace(/^\s+/,'').slice(0,24)}
+function carLevel(xp){if(xp===undefined)xp=carInit().xp;var l=1;for(var i=0;i<LVXP.length;i++)if(xp>=LVXP[i])l=i+1;return l}
+function carInfo(){var c=carInit(),l=carLevel(c.xp),a=LVXP[l-1],b=LVXP[l]!==undefined?LVXP[l]:null;return{xp:c.xp,lv:l,title:LVN[l-1],from:a,to:b,pct:b===null?1:(c.xp-a)/(b-a),max:b===null}}
+function carXP(n,quiet){
+  n=Math.max(0,Math.floor(+n||0));if(!n)return{xp:0,up:false};
+  var c=carInit(),l0=carLevel(c.xp);c.xp+=n;var l1=carLevel(c.xp);
+  if(l1>=5)c.bd.lv5=true;
+  saveProg();
+  if(l1>l0){var nl=LIV.filter(function(v){return v.lv>l0&&v.lv<=l1})[0];
+    try{toast('\u{1F389} '+_t('Niveau {n} : {t}',{n:l1,t:tr(LVN[l1-1])})+(nl?' · '+_t('livrée « {l} » débloquée',{l:tr(nl.nm)}):''),'good');SFX.mission()}catch(e){}}
+  return{xp:n,up:l1>l0,lv:l1};
+}
+function palette(){var c=PROG.car,lv=carLevel(),v=LIV.filter(function(x){return c&&x.id===c.liv&&x.lv<=lv})[0];return (v||LIV[0]).c}
+function setLivery(id){var v=LIV.filter(function(x){return x.id===id})[0];if(!v||v.lv>carLevel())return false;carInit().liv=id;saveProg();return true}
+function streakNow(){var d=PROG.dly;if(!d)return 0;return d.last>=dailyNo()-1?d.st|0:0}
+// enregistre un défi terminé ; renvoie {xp, first, best, prev, streak, up, badges:[nouveaux]}
+function dailyRecord(n,city,score){
+  var c=carInit(),d=PROG.dly,R=d.res,prev=R[n]?R[n].s:-1,first=prev<0,before={};
+  for(var k in c.bd)before[k]=1;
+  R[n]={s:Math.max(prev,score),c:city};
+  if(first){if(d.last===n-1)d.st=(d.st|0)+1;else if(d.last!==n)d.st=1;d.last=Math.max(d.last,n);d.bs=Math.max(d.bs|0,d.st)}
+  var xp=first?XPR.daily+score+XPR.streak*Math.min(7,Math.max(0,d.st-1)):Math.max(0,Math.round((score-prev)/2));
+  var keys=Object.keys(R),cities={};keys.forEach(function(k){cities[R[k].c]=1});
+  c.bd.d1=true;if(d.st>=3)c.bd.st3=true;if(d.st>=7)c.bd.st7=true;if(d.st>=30)c.bd.st30=true;if(score>=85)c.bd.s90=true;
+  if(CITIES.every(function(x){return cities[x.id]}))c.bd.all5=true;if(keys.length>=10)c.bd.n10=true;
+  var g=carXP(xp,true),nb=[];BADGES.forEach(function(b){if(c.bd[b[0]]&&!before[b[0]])nb.push(b[0])});
+  saveProg();
+  return{xp:g.xp,first:first,best:R[n].s,prev:prev,streak:d.st,up:g.up,lv:g.lv,badges:nb};
+}
+var SHARE_URL='https://contactalexjuanofficiel-eng.github.io/urbanis/';
+function dailyShareText(n){
+  var df=dailyDef(n),r=PROG.dly&&PROG.dly.res[n];if(!df||!r)return '';var c=dailyCity(df.s),st=PROG.dly.last===n?PROG.dly.st:0;
+  return _t('Urbanis · Défi n°{n} · {c}',{n:n,c:c?c.name:df.s.c})+'\n'+dailySquares(r.s)+' '+r.s+' %\n'+tr(df.s.t)+(st>1?' · '+_t('série de {d} jours',{d:st}):'')+'\n'+SHARE_URL;
 }
 
 // ---------- rendu ----------
@@ -5380,7 +6145,13 @@ var SVG={
   depot:'<path d="M4 20V10l8-5 8 5v10M4 20h16M8 20v-6h8v6"/>',
   compass:'<circle cx="12" cy="12" r="9.5"/><path d="M12 5.5l2.4 6.5H9.6z" fill="#e5483d" stroke="none"/><path d="M12 18.5l-2.4-6.5h4.8z" fill="currentColor" stroke="none" opacity=".75"/>',
   medal:'<circle cx="12" cy="15" r="5.5"/><path d="M8.5 10.5L6.5 3h4l1.5 4 1.5-4h4l-2 7.5"/>',
-  bolt:'<path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z"/>'
+  bolt:'<path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z"/>',
+  snow:'<path d="M12 2.5v19M3.8 7.25l16.4 9.5M20.2 7.25L3.8 16.75M9.2 3.8L12 6l2.8-2.2M9.2 20.2L12 18l2.8 2.2"/>',
+  music:'<path d="M9 18V5.5l11-2V16"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  cone:'<path d="M9.6 3h4.8l4.9 17H4.7z"/><path d="M3 21h18M7.7 10h8.6M6.3 15h11.4"/>',
+  flag:'<path d="M5.5 21.5V3.5M5.5 4h12l-2.5 4.5L17.5 13h-12"/>',
+  flame:'<path d="M12 22c4 0 7-2.8 7-7 0-3.4-2.3-5.9-3.8-7.9-.5 1.9-1.5 2.9-3 2.9 0-3-1-5.5-3.5-8 .3 3-1.4 5.2-2.6 7A8 8 0 0 0 5 15c0 4.2 3 7 7 7z"/>',
+  share:'<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/>'
 };
 var FILLED={star:1,play:1,ff:1};
 function ic(n){return '<span class="ic'+(FILLED[n]?' fill':'')+'" aria-hidden="true"><svg viewBox="0 0 24 24">'+(SVG[n]||'')+'</svg></span>'}
@@ -5562,17 +6333,19 @@ function homeCredits(b){
   b.appendChild(homeBack('main','Crédits'));
   var c=el('div','hcred');
   [['Urbanis','Jeu de gestion de transports en commun.'],['Conception et développement','Équipe Urbanis'],['Cartes','Fond de carte © contributeurs OpenStreetMap, licence ODbL (données Overture Maps). Quartiers et réseau simplifiés pour le jeu.'],['Sons et graphismes','Générés dans le jeu, aucune ressource externe.']].forEach(function(r){var d=el('div','cr');d.appendChild(el('b','',r[0]));d.appendChild(el('span','',r[1]));c.appendChild(d)});
-  b.appendChild(c);b.appendChild(el('div','hver','Urbanis · v1.7'));
+  b.appendChild(c);b.appendChild(el('div','hver','Urbanis · v1.8'));
 }
 function showHome(){
   var b=$('#homeBody');clear(b);var v=UI.hv||'main';
   if(v==='credits')return homeCredits(b);
+  if(v==='career')return homeCareer(b);
   b.appendChild(langRow());
   var lg=el('div','hlogo sm');
   lg.innerHTML='<svg viewBox="0 0 300 40" aria-hidden="true"><path d="M8 24H92a10 10 0 0 0 10-10V8h80" fill="none" stroke="#3fb56d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 34h120l14-14h110" fill="none" stroke="#4aa3e0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="24" r="5" fill="#fff"/><circle cx="182" cy="8" r="5" fill="#fff"/><circle cx="30" cy="34" r="5" fill="#fff"/><circle cx="274" cy="20" r="5" fill="#fff"/></svg>';
   lg.appendChild(el('h1','','Urbanis'));lg.appendChild(el('p','','Réseaux de transports · 5 villes de France'));b.appendChild(lg);
+  homeDaily(b);homeCareerRow(b);
   // reprendre la dernière partie
-  var running=S&&(S.day>1||S.lines.length||S.taxis.length),inf=running?{day:S.day,money:S.money}:null;
+  var running=S&&!S.daily&&(S.day>1||S.lines.length||S.taxis.length),inf=running?{day:S.day,money:S.money}:null;
   if(inf){
     var cc=el('button','hcont');cc.type='button';var c1=el('span','hc1');
     c1.appendChild(el('small','','Continuer'));c1.appendChild(el('b','',CITY.name+(S.sandbox?' · '+tr('bac à sable'):'')));
@@ -5625,9 +6398,181 @@ function showHome(){
   var r4=el('div','hrow4');
   [['Succès','medal',function(){UI.menuTab='scores';UI.achFocus=1;openMenu()}],['Scores','trophy',function(){UI.menuTab='scores';openMenu()}],['Paramètres','gear',function(){UI.menuTab='reglages';openMenu()}],['Crédits','users',function(){UI.hv='credits';showHome()}]].forEach(function(x){var q=el('button');q.type='button';q.appendChild(icEl(x[1]));q.appendChild(el('span','',x[0]));q.onclick=function(){unlockAudio();SFX.click();x[2]()};r4.appendChild(q)});
   b.appendChild(r4);
-  b.appendChild(el('div','hver','Urbanis · v1.7'));
+  b.appendChild(el('div','hver','Urbanis · v1.8'));
 }
 function showWelcome(){openHome()}
+
+// ---------- défi du jour : interface ----------
+var DKIND={match:'trophy',greve:'alert',neige:'snow',sante:'plus',concert:'music',travaux:'cone',fete:'party',rentree:'users',gare:'train',port:'pin',plage:'sun',salon:'bag',marathon:'flag'};
+function startDaily(n){
+  var df=dailyDef(n||dailyNo());if(!df)return false;var c=dailyCity(df.s);if(!c)return false;
+  if(S&&CITY&&!S.daily)save();
+  SB=false;CITY=c;KEY='tm4-daily';scaleMissions();
+  S=null;genCity(c);newGame();resetView();dailyInit(df);
+  UI.hudC={};closeMenu();hideOverlay();closeHome();uiReset();refreshUI();updateSpeedUI();
+  dailyBrief();return true;
+}
+function dailyRules(s){
+  var r=[['users',_t('Départ : {l}',{l:s.f.join(', ')})],['target',_t('Destination : {l}',{l:s.to.join(', ')})],['euro',_t('Budget : {m}',{m:fmt(s.b)})],['clock',_t('Heure de pointe : {a} h – {b} h',{a:s.h,b:(s.h+2)%24})]];
+  (s.ban||[]).forEach(function(m){r.push(['alert',_t('{m} indisponible',{m:modeLabel(m)})])});
+  if(s.slow&&s.slow<1)r.push(['alert',_t('Bus ralentis : vitesse −{p} %',{p:Math.round((1-s.slow)*100)})]);
+  r.push(['alert','Pas de taxis pendant le défi du jour']);
+  return r;
+}
+function dsq(sc){var q=el('span','dsq'),f=Math.round(sc/20);q.setAttribute('aria-hidden','true');for(var i=0;i<5;i++)q.appendChild(el('i',i<f?'f':''));return q}
+function xpBar(ci){var w=el('div','xpw'),b=el('div','xpb'),i=el('i');i.style.width=Math.round(Math.max(0,Math.min(1,ci.pct))*100)+'%';b.appendChild(i);w.appendChild(b);
+  w.appendChild(el('small','',ci.max?_t('{x} XP · niveau maximal',{x:nfmt(ci.xp)}):_t('{x} / {y} XP',{x:nfmt(ci.xp),y:nfmt(ci.to)})));return w}
+function dailyBrief(){
+  var D=S&&S.daily;if(!D)return;var s=DAILY[D.i],c=$('#ovBody');clear(c);
+  var hero=el('div','hero dly');var lg=el('div','logo');lg.appendChild(icEl(DKIND[s.k]||'bolt'));hero.appendChild(lg);
+  hero.appendChild(el('p','sub',_t('Défi n°{n} · {c}',{n:D.n,c:CITY.name})));
+  hero.appendChild(el('h2','',s.t));
+  hero.appendChild(el('p','dlyd',s.d));
+  var ul=el('ul','dlyr');dailyRules(s).forEach(function(r){var li=el('li');li.appendChild(icEl(r[0]));li.appendChild(el('span','',r[1]));ul.appendChild(li)});hero.appendChild(ul);
+  hero.appendChild(el('p','note','Trace tes lignes et achète tes véhicules, puis lance l\u2019heure de pointe. Le score compte d\u2019abord les voyageurs arrivés à destination, puis la satisfaction et l\u2019argent restant.'));
+  c.appendChild(hero);
+  var col=el('div','col');
+  col.appendChild(mbtn(D.ph==='build'?'Préparer le réseau':'Reprendre','route','pri',function(){unlockAudio();hideOverlay();refreshUI()}));
+  col.appendChild(mbtn('Retour à l\u2019accueil','city','',function(){hideOverlay();openHome()}));
+  c.appendChild(col);openOv();
+}
+function dailyLaunch(){
+  unlockAudio();
+  if(!S.lines.length){err(tr('Trace au moins une ligne avant de lancer l\u2019heure de pointe'));return}
+  if(S.build){err(tr('Valide ou annule la ligne en cours de tracé'));return}
+  if(dailyGo()){SFX.click();toast(tr('C\u2019est parti : l\u2019heure de pointe commence !'),'good');updateSpeedUI();refreshUI()}
+}
+// barre du défi (préparation : bouton de lancement ; pointe : flux servi et temps restant)
+function dailyBar(){
+  var b=$('#dlybar');if(!b)return;var D=S&&S.daily;
+  if(!D||D.ph==='done'){if(b.dataset.v){b.dataset.v='';clear(b);b.classList.remove('show');dailyRefit()}return}
+  var s=DAILY[D.i];
+  if(D.ph==='build'){
+    if(b.dataset.v!=='b'+D.n+LANG){b.dataset.v='b'+D.n+LANG;clear(b);
+      var t=el('button','dbt');t.type='button';t.appendChild(icEl(DKIND[s.k]||'bolt'));var tx=el('span','dtx');tx.appendChild(el('b','',_t('Défi n°{n} · préparation',{n:D.n})));tx.appendChild(el('small','',s.t));t.appendChild(tx);
+      t.setAttribute('aria-label',tr('Revoir le défi'));t.onclick=function(){SFX.click();dailyBrief()};b.appendChild(t);
+      b.appendChild(mbtn('Lancer la pointe','play','pri sm dgo',dailyLaunch,'Lancer l\u2019heure de pointe'));
+    }
+  }else{
+    var e=Math.min(1,(S.time-D.t0)/DLY.dur),pc=D.gen?Math.round(100*D.ok/D.gen):0,key='r'+D.n+LANG;
+    if(b.dataset.v!==key){b.dataset.v=key;clear(b);
+      var h=el('div','drun');var l1=el('div','dl1');l1.appendChild(icEl(DKIND[s.k]||'bolt'));l1.appendChild(el('b','dpc'));l1.appendChild(el('span','dcnt'));h.appendChild(l1);
+      var bar=el('div','dpb');bar.appendChild(el('i'));h.appendChild(bar);b.appendChild(h);b.setAttribute('aria-label',tr('Heure de pointe en cours'))}
+    var pcs=_t('Flux servi : {p} %',{p:pc}),cnt=_t('{a} / {b} voyageurs',{a:D.ok,b:D.gen}),q=b.querySelector('.dpc');
+    if(q.textContent!==pcs)q.textContent=pcs;q=b.querySelector('.dcnt');if(q.textContent!==cnt)q.textContent=cnt;
+    var w=(e*100).toFixed(1)+'%',bi=b.querySelector('.dpb i');if(bi.style.width!==w)bi.style.width=w;
+  }
+  if(!b.classList.contains('show')){b.classList.add('show');dailyRefit()}
+}
+function dailyRefit(){fit();if(!UI.moved){UI.vt=null;UI.fit=false;resetView()}}
+// repères sur la carte : départs du flux (vert) et destinations (rose)
+var dmk=[];
+function dailyMarks(box,k){
+  var D=S.daily,list=D&&D.ph!=='done'&&!S.modal?D.from.map(function(i){return[i,'o']}).concat(D.to.map(function(i){return[i,'d']})):[],i;
+  for(i=0;i<list.length;i++){
+    var m=dmk[i];if(!m){m=el('div','dlm');box.appendChild(m);dmk[i]=m}
+    var cls='dlm '+list[i][1];if(m.className!==cls){m.className=cls;clear(m);m.appendChild(icEl(list[i][1]==='o'?'users':'target'))}
+    var n=nodes[list[i][0]],w=0;if(list[i][1]==='o'){n.q.forEach(function(p){if(p.ev)w++})}
+    var lb=w?String(w):'';if(m.dataset.w!==lb){m.dataset.w=lb;var sp=m.querySelector('b');if(lb){if(!sp){sp=el('b');m.appendChild(sp)}sp.textContent=lb}else if(sp)sp.remove()}
+    m.style.display='';m.style.transform='translate('+(ox+view.px+n.x*k).toFixed(1)+'px,'+(oy+view.py+n.y*k).toFixed(1)+'px)';
+  }
+  for(;i<dmk.length;i++)dmk[i].style.display='none';
+}
+function showDailyResult(){
+  var D=S&&S.daily;if(!D||!D.res)return;var r=D.res,x=D.rec||{},c=$('#ovBody');clear(c);clearToasts();
+  var hero=el('div','hero dly done');
+  hero.appendChild(el('p','sub',_t('Défi n°{n} · {c}',{n:D.n,c:CITY.name})));
+  hero.appendChild(el('h2','',dailyRate(r.score)));
+  var big=el('div','dsc');big.appendChild(el('b','',r.score+' %'));big.appendChild(dsq(r.score));hero.appendChild(big);
+  if(!x.first&&x.prev>=0)hero.appendChild(el('p','note',r.score>x.prev?_t('Nouveau record du jour (avant : {p} %)',{p:x.prev}):_t('Ton meilleur score du jour reste {p} %',{p:x.best})));
+  hero.appendChild(statGrid([['Flux servi',nfmt(r.ok)+' / '+nfmt(r.gen)],['Satisfaction',Math.round(r.sat*100)+' %'],['Caisse',fmt(r.money)],['Lignes',String(r.lines)]]));
+  var ci=carInfo(),cr=el('div','dxp');
+  var top=el('div','dxt');top.appendChild(el('b','',x.xp?'+'+nfmt(x.xp)+' XP':tr('Pas d\u2019XP en plus')));top.appendChild(el('span','',_t('Niveau {n} · {t}',{n:ci.lv,t:tr(ci.title)})));cr.appendChild(top);
+  cr.appendChild(xpBar(ci));
+  var st=el('div','dst');st.appendChild(icEl('flame'));st.appendChild(el('span','',_t('Série : {d} jour{d#|s} d\u2019affilée',{d:streakNow()})));cr.appendChild(st);
+  if(x.up)cr.appendChild(el('p','dup',_t('Niveau supérieur : {t} !',{t:tr(ci.title)})));
+  (x.badges||[]).forEach(function(id){var b=BADGES.filter(function(q){return q[0]===id})[0];if(b){var p=el('p','dbd');p.appendChild(icEl(b[3]));p.appendChild(el('span','',_t('Badge obtenu : {b}',{b:tr(b[1])})));cr.appendChild(p)}});
+  hero.appendChild(cr);c.appendChild(hero);
+  var col=el('div','col');
+  col.appendChild(mbtn('Partager le résultat','share','pri',function(){dailyShare(D.n,col)}));
+  col.appendChild(mbtn('Rejouer le défi','refresh','',function(){hideOverlay();startDaily(D.n)}));
+  col.appendChild(mbtn('Retour à l\u2019accueil','city','',function(){hideOverlay();openHome()}));
+  c.appendChild(col);openOv();
+}
+// partage : feuille de partage du téléphone, sinon presse-papiers, sinon texte à sélectionner (aucun accès réseau)
+function dailyShare(n,box){
+  var t=dailyShareText(n);if(!t)return;try{SFX.click()}catch(e){}
+  function shown(){var ta=box.querySelector('textarea.dsh');if(!ta){ta=document.createElement('textarea');ta.className='dsh';ta.readOnly=true;ta.rows=4;ta.setAttribute('aria-label',tr('Résultat à partager'));box.appendChild(ta)}ta.value=t;try{ta.focus();ta.select()}catch(e){}toast(tr('Sélectionne le texte pour le copier'))}
+  function copied(){toast(tr('Résultat copié : colle-le dans tes messages'),'good')}
+  function copy(){try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(copied,shown);return}}catch(e){}shown()}
+  try{if(navigator.share&&('ontouchstart' in window)){navigator.share({text:t}).catch(function(e){if(!e||e.name!=='AbortError')copy()});return}}catch(e){}
+  copy();
+}
+function untilMidnight(){var d=new Date(),m=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1),s=Math.max(1,Math.ceil((m-d)/60000)),h=Math.floor(s/60),mi=s%60;return h?_t('{h} h {m} min',{h:h,m:mi}):_t('{m} min',{m:mi})}
+function homeDaily(b){
+  var n=dailyNo(),df=dailyDef(n);if(!df)return;carInit();
+  var s=df.s,c=dailyCity(s),r=PROG.dly.res[n],cur=!!(S&&S.daily&&S.daily.n===n&&S.daily.ph!=='done');
+  var card=el('section','hdly');card.setAttribute('aria-label',_t('Défi du jour · n°{n}',{n:n}));
+  var top=el('div','hdt');var k=el('span','hdk');k.appendChild(icEl(DKIND[s.k]||'bolt'));k.appendChild(document.createTextNode(_t('Défi du jour · n°{n}',{n:n})));top.appendChild(k);
+  var sk=streakNow(),se=el('span','hds'+(sk?' on':''));se.appendChild(icEl('flame'));se.appendChild(document.createTextNode(_t('{d} jour{d#|s}',{d:sk})));se.title=_t('Série : {d} jour{d#|s} d\u2019affilée',{d:sk});top.appendChild(se);card.appendChild(top);
+  card.appendChild(el('b','hdn',s.t));
+  var cc=el('small','hdc');cc.appendChild(el('b','',c?c.name:''));cc.appendChild(document.createTextNode(' · '+tr(s.d)));card.appendChild(cc);
+  if(r){var rs=el('div','hdr');rs.appendChild(el('b','',r.s+' %'));rs.appendChild(dsq(r.s));rs.appendChild(el('span','',dailyRate(r.s)));card.appendChild(rs)}
+  var row=el('div','hdb');
+  row.appendChild(mbtn(cur?'Reprendre le défi':r?'Rejouer':'Jouer le défi',cur||!r?'play':'refresh',r&&!cur?'':'pri',function(){unlockAudio();PROG.seen=true;saveProg();if(cur){closeHome();if(S.daily.ph==='build'&&!S.lines.length)dailyBrief();return}startDaily(n)}));
+  if(r)row.appendChild(mbtn('Partager','share','pri',function(){dailyShare(n,card)}));
+  card.appendChild(row);
+  card.appendChild(el('small','hdnx',r?_t('Prochain défi dans {t}',{t:untilMidnight()}):_t('Encore {t} pour le jouer',{t:untilMidnight()})));
+  b.appendChild(card);
+}
+function homeCareerRow(b){
+  var ci=carInfo(),co=PROG.car.co,bt=el('button','hcar');bt.type='button';
+  bt.appendChild(el('span','hlv',String(ci.lv)));
+  var tx=el('span','hct');var tl=el('b');tl.textContent=(co?co+' · ':'')+tr(ci.title);tx.appendChild(tl);tx.appendChild(xpBar(ci));bt.appendChild(tx);
+  var ch=icEl('chevr');ch.classList.add('ch');bt.appendChild(ch);
+  bt.setAttribute('aria-label',_t('Carrière : niveau {n}, {t}',{n:ci.lv,t:tr(ci.title)}));
+  bt.onclick=function(){SFX.click();UI.hv='career';showHome()};b.appendChild(bt);
+}
+function calendarEl(){
+  var now=new Date(),y=now.getFullYear(),m=now.getMonth(),first=new Date(y,m,1),days=new Date(y,m+1,0).getDate(),off=(first.getDay()+6)%7,w=el('div','cal'),i,t='';
+  try{t=first.toLocaleDateString(LANG,{month:'long',year:'numeric'})}catch(e){t=(m+1)+'/'+y}
+  w.appendChild(el('div','calh',t.charAt(0).toUpperCase()+t.slice(1)));
+  var g=el('div','calg');
+  for(i=0;i<7;i++){var wd='';try{wd=new Date(2024,0,1+i).toLocaleDateString(LANG,{weekday:'narrow'})}catch(e){wd='LMMJVSD'.charAt(i)}g.appendChild(el('span','cwd',wd))}
+  for(i=0;i<off;i++)g.appendChild(el('span','cd e'));
+  for(var d=1;d<=days;d++){
+    var dt=new Date(y,m,d),n=dailyNo(dt,true),r=n>0?PROG.dly.res[n]:null,cls='cd'+(r?' s'+Math.max(1,Math.round(r.s/20)):'')+(d===now.getDate()?' t':'')+(d>now.getDate()?' f':'');
+    var c=el('span',cls,String(d));if(r){c.title=_t('Défi n°{n} : {s} %',{n:n,s:r.s});c.setAttribute('aria-label',d+' · '+r.s+' %')}g.appendChild(c);
+  }
+  w.appendChild(g);return w;
+}
+function homeCareer(b){
+  b.appendChild(homeBack('main','Carrière'));
+  var ci=carInfo(),c=carInit(),d=PROG.dly,box=el('div','hcarv');
+  var lv=el('div','cvl');lv.appendChild(el('span','hlv big',String(ci.lv)));var t=el('div','cvt');t.appendChild(el('b','',ci.title));t.appendChild(xpBar(ci));
+  t.appendChild(el('small','',ci.max?tr('Niveau maximal atteint'):_t('Encore {a} XP pour devenir {t}',{a:nfmt(ci.to-ci.xp),t:lcm(tr(LVN[ci.lv]))})));lv.appendChild(t);box.appendChild(lv);
+  var lb=el('label','cvn');lb.appendChild(el('span','','Nom de ta compagnie'));var inp=document.createElement('input');inp.type='text';inp.maxLength=24;inp.value=c.co;inp.placeholder=tr('Ex. : Transports du Vieux-Port');inp.autocomplete='off';inp.spellcheck=false;
+  inp.oninput=function(){c.co=cleanName(inp.value);saveProg()};lb.appendChild(inp);box.appendChild(lb);
+  var keys=Object.keys(d.res),avg=keys.length?Math.round(keys.reduce(function(a,k){return a+d.res[k].s},0)/keys.length):0;
+  box.appendChild(statGrid([['Défis joués',String(keys.length)],['Série actuelle',_t('{d} j',{d:streakNow()})],['Meilleure série',_t('{d} j',{d:d.bs|0})],['Score moyen',keys.length?avg+' %':'\u2013']]));
+  box.appendChild(el('h3','','Calendrier des défis'));box.appendChild(calendarEl());
+  box.appendChild(el('h3','','Livrées'));box.appendChild(el('p','note','La livrée donne ses couleurs à tes nouvelles lignes, dans toutes les villes.'));
+  var lg=el('div','livg'),cur=LIV.filter(function(v){return v.id===c.liv&&v.lv<=ci.lv})[0]||LIV[0];
+  LIV.forEach(function(v){
+    var lock=v.lv>ci.lv,on=v===cur,bt=el('button','liv'+(on?' on':'')+(lock?' locked':''));bt.type='button';
+    var sw=el('span','lsw');v.c.slice(0,6).forEach(function(col){var i=el('i');i.style.background=col;sw.appendChild(i)});bt.appendChild(sw);
+    bt.appendChild(el('b','',v.nm));bt.appendChild(el('small','',lock?_t('Niveau {n}',{n:v.lv}):on?tr('Utilisée'):tr('Choisir')));
+    bt.setAttribute('aria-pressed',on?'true':'false');
+    bt.onclick=function(){if(lock){err(_t('Se débloque au niveau {n}',{n:v.lv}));return}SFX.click();setLivery(v.id);showHome()};lg.appendChild(bt);
+  });
+  box.appendChild(lg);
+  box.appendChild(el('h3','',tr('Badges')+' · '+Object.keys(c.bd).length+'/'+BADGES.length));
+  var g=el('div','achg');BADGES.forEach(function(x){var on=!!c.bd[x[0]],e=el('div','ach'+(on?' on':''));var ic=el('span','ai');ic.appendChild(icEl(on?x[3]:'lock'));e.appendChild(ic);e.appendChild(el('b','',x[1]));e.appendChild(el('small','',x[2]));e.setAttribute('aria-label',tr(x[1])+' · '+tr(on?'débloqué':'verrouillé'));g.appendChild(e)});
+  box.appendChild(g);
+  box.appendChild(el('h3','','Gagner de l\u2019expérience'));
+  var ul=el('ul','tipl');[['bolt',_t('Défi du jour : {a} XP + ton score, avec un bonus de série',{a:XPR.daily})],['contract',_t('Mode Ville : {a} XP par contrat rempli',{a:XPR.contract})],['trophy',_t('Mode Ville : {a} XP par plan de mobilité réalisé',{a:XPR.win})],['euro',_t('Mode Ville : {a} XP par journée bénéficiaire',{a:XPR.day})]].forEach(function(r){var li=el('li');li.appendChild(icEl(r[0]));li.appendChild(el('span','',r[1]));ul.appendChild(li)});
+  box.appendChild(ul);b.appendChild(box);
+}
 
 
 // --- didacticiel guidé ---
@@ -5710,7 +6655,7 @@ function viewNow(){
   return v;
 }
 function startBuild(m){
-  var lk0=modeLock(m);if(lk0){err(lockText(lk0));if(zonesRaw()){UI.sheet='con';refreshUI()}return}
+  var lk0=modeLock(m);if(lk0){err(lockText(lk0));if(zonesRaw()&&!lk0.ban){UI.sheet='con';refreshUI()}return}
   var min=MODES[m].stop*2+firstCost(m);
   if(S.lines.length>=CFG.maxLines){err(_t('{n} lignes maximum',{n:CFG.maxLines}));return}
   if(S.money<min){err(_t('Il manque {m} pour une ligne de {t}',{m:fmt(min-S.money),t:lcm(modeLabel(m))}));return}
@@ -5964,7 +6909,7 @@ function taxisPanel(box){
   var short=TAXI.cost-S.money,full=nT>=TAXI.max;
   var a=mbtn(_t('Ajouter un taxi · {m}',{m:fmt(TAXI.cost)}),'plus','pri block',function(){
     if(full){err(_t('{n} taxis maximum',{n:TAXI.max}));return}
-    if(!buyTaxi()){err(!canPay(TAXI.cost)?_t('Il manque {m}',{m:fmt(Math.max(0,TAXI.cost-S.money))}):_t('{n} taxis maximum',{n:TAXI.max}));return}
+    if(!buyTaxi()){err(S.daily?tr('Pas de taxis pendant le défi du jour'):!canPay(TAXI.cost)?_t('Il manque {m}',{m:fmt(Math.max(0,TAXI.cost-S.money))}):_t('{n} taxis maximum',{n:TAXI.max}));return}
     SFX.honk();refreshUI();save();
   });setDisabled(a,full||short>0);a.style.marginTop='8px';box.appendChild(a);
   if(full)box.appendChild(el('div','why','Flotte au maximum.'));else if(short>0)box.appendChild(el('div','why',_t('Il manque {m}',{m:fmt(short)})));
@@ -6046,6 +6991,8 @@ function renderHint(){
   if(UI.tut>=0)txt='';
   else if(S.build){var md=MODES[S.build.mode],n=S.build.stops.length;
     txt=n<2?tr('Touche les quartiers dans l\u2019ordre pour poser les arrêts.')+(md.rail?' '+tr('Pôles d\u2019affaires uniquement (cercles violets).'):md.road?'':' '+tr('Tracé direct, sous terre.')):tr('Continue de toucher des quartiers, ou valide la ligne.')}
+  else if(S.daily&&S.daily.ph==='build'&&!S.lines.length)txt=tr('Relie les départs (repères verts) aux destinations (repères roses), puis lance la pointe.');
+  else if(S.daily)txt='';
   else if(!S.lines.length&&!S.taxis.length)txt=(S.sandbox?CITY.name+' · '+tr('bac à sable, argent illimité.')+' ':'')+tr('Touche « Lignes » puis « Nouvelle ligne » pour tracer ta première ligne.');
   h.textContent=txt;h.classList.toggle('show',!!txt);
 }
@@ -6184,9 +7131,10 @@ function menuSettings(m){
   toggleRow(m,'Astuces','Conseils dans le résumé de fin de journée',PROG.tips!==false,function(){PROG.tips=PROG.tips===false;saveProg()});
   m.appendChild(el('h3','','Partie'));
   var armed=UI.arm==='reset';
+  if(S.daily){var dr=mbtn('Recommencer le défi','refresh','warn block',function(){closeMenu();startDaily(S.daily.n)});m.appendChild(dr);m.appendChild(el('p','note','Le défi repart de zéro, avec le même budget. Ta partie en mode Ville n\u2019est pas touchée.'));return}
   var rst=mbtn(armed?_t('Confirmer : tout effacer à {c} ?',{c:CITY.name}):_t('Recommencer {c}',{c:CITY.name}),'trash','warn block'+(armed?' arm':''),function(){
     if(!armed){UI.arm='reset';clearTimeout(armT);armT=setTimeout(function(){UI.arm=null;if(S.modal&&UI.menuTab==='reglages')renderMenu()},5000);renderMenu();return}
-    clearTimeout(armT);UI.arm=null;clearSave();closeMenu();newGame();UI.sheet=null;refreshUI();toast(_t('Nouvelle partie à {c}',{c:CITY.name}))
+    clearTimeout(armT);UI.arm=null;if(S.daily){closeMenu();startDaily(S.daily.n);return}clearSave();closeMenu();newGame();UI.sheet=null;refreshUI();toast(_t('Nouvelle partie à {c}',{c:CITY.name}))
   });m.appendChild(rst);
   m.appendChild(el('p','note',armed?'Touche encore pour confirmer : la partie de cette ville sera perdue (tes mentions et records sont conservés).':'Efface la partie en cours de cette ville. Les autres villes, tes mentions et tes records sont conservés.'));
 }
@@ -6257,7 +7205,7 @@ function setSpeed(v){
 }
 // pointe / jour-nuit dans le HUD
 function hudExtra(c){
-  var pm=peakMult(),lv=pm>1.35?2:pm>1.02?1:0,nt=darkness()>0.5?1:0;
+  var pm=S.daily?(S.daily.ph==='run'?1.5:1):peakMult(),lv=pm>1.35?2:pm>1.02?1:0,nt=darkness()>0.5?1:0;
   if(c.pk!==lv){c.pk=lv;var p=$('#peak');p.hidden=!lv;p.textContent=tr('Pointe');p.classList.toggle('hi',lv===2);p.title=_t('Heure de pointe : affluence ×{x}',{x:nfmt(pm,{maximumFractionDigits:1})});p.setAttribute('aria-label',tr('Heure de pointe'))}
   if(c.nt!==nt){c.nt=nt;var f=$('#phi');clear(f);f.appendChild(icEl(nt?'moon':'sun'));f.classList.toggle('night',!!nt);f.title=nt?'Nuit':'Jour'}
 }
@@ -6316,7 +7264,7 @@ function uiFrame(){
     if(calm||(Math.abs(T.z-view.z)<0.004&&Math.abs(T.px-view.px)<0.6&&Math.abs(T.py-view.py)<0.6)){view.z=T.z;view.px=T.px;view.py=T.py;UI.vt=null}
     else{view.z+=(T.z-view.z)*0.25;view.px+=(T.px-view.px)*0.25;view.py+=(T.py-view.py)*0.25}
   }
-  evFrame(k);tutTick();alertFrame();
+  evFrame(k);dailyMarks(box,k);dailyBar();tutTick();alertFrame();
   UI.sigT+=1;
   if(UI.sigT>=15){UI.sigT=0;achScan();var ae=document.activeElement,typing=ae&&ae.tagName==='INPUT'&&ae.type==='search';if(!typing&&(!S.modal&&!S.ovl||UI.tut>=0)){var s=sheetSig();if(s!==UI.sig)renderSheet()}var bal=UI.sheet==='fin'&&!S.sandbox&&document.querySelector('#sheet .bal');if(bal){var bt=fmt(S.money);if(bal.textContent!==bt)bal.textContent=bt}updateSpeedUI();if(UI.card==='obj'&&(UI.objT=(UI.objT|0)+1)%6===0)renderObj()}
 }
@@ -6485,14 +7433,15 @@ function hudNew(){
   var c=UI.hudC,t,sb=!!S.sandbox;
   t=gmClock();if(c.ck!==t){c.ck=t;$('#clock').textContent=t}
   t=sb?'\u221E':fmt(S.money);if(c.m!==t){c.m=t;var m=$('#money');m.textContent=t;m.classList.toggle('neg',!sb&&S.money<0)}
-  t=sb?_t('Bac à sable · J{d}',{d:S.day}):_t('Jour {d}',{d:S.day});if(c.d!==t){c.d=t;$('#dayLbl').textContent=t}
-  var df=Math.max(0,Math.min(1,dayPhase())),dp=Math.round(df*200)/2;if(c.dp!==dp){c.dp=dp;$('#dayBar').style.width=dp+'%'}
+  t=sb?_t('Bac à sable · J{d}',{d:S.day}):S.daily?_t('Défi n°{n}',{n:S.daily.n}):_t('Jour {d}',{d:S.day});if(c.d!==t){c.d=t;$('#dayLbl').textContent=t}
+  var df=S.daily?(S.daily.ph==='build'?0:Math.min(1,(S.time-S.daily.t0)/DLY.dur)):Math.max(0,Math.min(1,dayPhase())),dp=Math.round(df*200)/2;if(c.dp!==dp){c.dp=dp;$('#dayBar').style.width=dp+'%'}
   var sp=Math.round(S.sat*100);
   if(c.s!==sp){c.s=sp;var f=faceOf(sp),sf=$('#satf');clear(sf);sf.appendChild(icEl(f[0]));sf.className='satf '+f[1];var se=$('#sat');se.textContent=sp+' %';se.className=sp>=65?'good':sp>=40?'mid':'low'}
   var zl=zonesRaw(),zc=zl?zl.filter(function(z){return z.open}).length+'/'+zl.length:'',zp=$('#zonesP');
   if(c.zp!==zc){c.zp=zc;zp.hidden=!zl;clear(zp);if(zl){zp.appendChild(icEl('lock'));zp.appendChild(document.createTextNode(' '+zc));zp.setAttribute('aria-label',_t('Zones ouvertes : {z}',{z:zc}))}}
   zoneWatch();
   hudExtra(c);
+  var dl=!!S.daily,db=!!(S.daily&&S.daily.ph==='build');if(c.dl!==dl||c.db!==db){c.dl=dl;c.db=db;var ap=$('#app');ap.classList.toggle('daily',dl);ap.classList.toggle('dbuild',db)}
   if(c.ob!==S.sandbox){c.ob=S.sandbox;var bo=$('#bObj');bo.classList.toggle('sbx',!!S.sandbox)}
 }
 function updateSpeedUI(){
@@ -6954,6 +7903,7 @@ function lockedTap(i){
 }
 // verrou d'un mode : renvoie null si utilisable, sinon {zone,contract}
 function modeLock(m){
+  if(dailyBan(m))return{ban:1};
   if(!m||!X()||typeof X().unlocked!=='function')return null;
   var ok=xcall('unlocked',true,m);if(ok!==false)return null;
   var L=zoneInfo().list||[],f=null,g=null;
@@ -6961,6 +7911,7 @@ function modeLock(m){
   var z=f||g;return{zone:z||null,contract:z&&z.contract||null};
 }
 function lockText(lk){
+  if(lk&&lk.ban)return tr('Indisponible pendant ce défi');
   if(!lk||!lk.zone)return _t('Verrouillé : accomplis un contrat pour le débloquer.');
   return _t('Débloqué par le contrat « {c} » ({z})',{c:lk.contract?ctTitle(lk.contract):zoneName(lk.zone),z:zoneName(lk.zone)});
 }
@@ -7023,10 +7974,11 @@ function loadProg(){
   PROG.unlocked=CITIES.length;if(!PROG.stars||typeof PROG.stars!=='object')PROG.stars={};if(!PROG.best||typeof PROG.best!=='object')PROG.best={};
   var ac={};if(PROG.ach&&typeof PROG.ach==='object')ACH.forEach(function(a){if(PROG.ach[a[0]]===true)ac[a[0]]=true});PROG.ach=ac;
   var ek={};if(PROG.evk&&typeof PROG.evk==='object')EVK.forEach(function(k){if(PROG.evk[k]===true)ek[k]=true});PROG.evk=ek;
+  carInit();
 }
 function save(){
   try{
-    if(!S||S.over)return;
+    if(!S||S.over||S.daily)return;
     localStorage.setItem(KEY,JSON.stringify({v:6,dpx:S.dayPax|0,dl:S.dayLost|0,drb:S.dayRevBy,lm:S.lastMaint|0,m:S.money,t:S.time,d:S.day,s:S.sat,sv:S.served,ls:S.lost,pr:S.price,seq:S.lineSeq,done:S.done,ne:S.nextEvent,lr:S.lastRev,lw:S.lastWage,dr:S.dayRev,won:S.won,tx:S.taxis.length,tr:S.taxiRev,tt:S.taxiTrips,nr:S.noRoute,hist:S.hist.slice(-60),zo:Object.keys(S.zopen).filter(function(k){return S.zopen[k]}).map(Number),cd:S.cdone,cbs:S.cb,sk:S.streak,zn:S.zeroN,net:S.net,dp:S.depots,ln:Math.round(S.loan),msd:Object.keys(S.ms),km:S.km,sb:S.sandbox?1:0,sbi:S.sbInit?1:0,xf:S.xfers,en:S.evn,evt:S.evt,evts:S.evts.slice(-20),
       rates:nodes.map(function(n){return n.rate}),
       lines:S.lines.map(function(l){return{id:l.id,md:l.mode,c:l.color,st:l.stops,b:l.buses.map(function(b){return b.type}),a:l.buses.map(function(b){return b.age|0}),rp:l.revPrev,px:l.pax,pp:l.paxPrev|0,r:Math.round((l.rev||0)*100)/100,dp:l.dayPax|0,wp:l.wPrev,mp:l.mPrev,lh:l.lh||[],fs:l.fS||0,fn:l.fN||0,rf:l.dRef|0,xo:l.xo||{},xi:l.xi||{},u:Object.keys(l.upg||{}).filter(function(k){return l.upg[k]})}})}));
@@ -7132,7 +8084,7 @@ function startCity(id,sb,fresh){
 var last=0,saveT=0;
 function frame(ts){
   var dt=Math.min(0.1,(ts-last)/1000||0);last=ts;
-  var sim=(S.modal||S.ovl)?0:dt*S.speed;
+  var sim=(S.modal||S.ovl||(S.daily&&S.daily.ph!=='run'))?0:dt*S.speed;
   if(!S.over&&sim>0){while(sim>0){var d=Math.min(0.05,sim);step(d);sim-=d}}
   saveT+=dt;if(saveT>5){saveT=0;save()}
   draw();hudNew();uiFrame();
