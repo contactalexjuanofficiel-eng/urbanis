@@ -469,8 +469,8 @@ test('défi du jour : tirage, règles, score, série',()=>{
   const h=fresh('lyon',{empty:true,real:true},61);
   ok(h.dailyNo(new Date(2026,11,1))===1&&h.dailyNo(new Date(2026,11,22))===22&&h.dailyNo(new Date(2027,0,1))===32,'numéro du défi selon la date');
   ok(h.dailyNo(new Date(2020,0,1))===1&&h.dailyNo(new Date(2020,0,1),true)<1,'date antérieure au lancement');
-  const L=h.DAILY.length,seen={};let same=0;
-  for(let n=1;n<=L;n++){const d=h.dailyDef(n);seen[d.i]=1;if(n>1&&h.dailyDef(n-1).s.c===d.s.c)same++;ok(h.dailyDef(n).i===d.i,'tirage déterministe '+n)}
+  const L=h.DBASE.length,seen={};let same=0;const n0=h.dailyNo(new Date(2027,1,1)),nS=Math.ceil((n0-1)/L)*L+1;
+  for(let n=nS;n<nS+L;n++){const d=h.dailyDef(n);ok(!h.DAILY[d.i].x,'défi ordinaire hors fêtes '+n);seen[d.i]=1;if(n>nS&&h.dailyDef(n-1).s.c===d.s.c)same++;ok(h.dailyDef(n).i===d.i,'tirage déterministe '+n)}
   ok(Object.keys(seen).length===L,'chaque scénario une fois par cycle ('+Object.keys(seen).length+'/'+L+')');
   ok(same===0,'jamais la même ville deux jours de suite ('+same+')');
   h.DAILY.forEach((s,i)=>{const c=h.CITIES.find(x=>x.id===s.c);ok(!!c,'ville du scénario '+i);
@@ -532,6 +532,32 @@ test('carrière : niveaux, livrées, XP du mode Ville',()=>{
   const x0=P.car.xp;h.S.money=1e5;let got=false;for(let d=0;d<6&&!got;d++){run(h,60);if(P.car.xp>x0)got=true}
   ok(got,'XP gagnée en mode Ville');
   const sb=fresh('lille',{},63);sb.setSandbox(true);const x1=P.car.xp;run(sb,180);ok(P.car.xp===x1,'pas d\u2019XP en bac à sable');
+});
+
+test('événement de Noël : défis, dates, livrée',()=>{
+  const h=fresh('lille',{},64);const D=h.DAILY;
+  ok(h.DXMAS.length>=6&&h.DXMAS.every(i=>D[i].x),'défis de Noël présents ('+h.DXMAS.length+')');
+  ok(h.xmasOn(new Date(2026,11,25))&&h.xmasOn(new Date(2027,0,6))&&h.xmasOn(new Date(2027,11,18))&&!h.xmasOn(new Date(2027,0,7))&&!h.xmasOn(new Date(2027,11,17))&&!h.xmasOn(new Date(2027,6,14)),'période du 18 décembre au 6 janvier');
+  for(let n=1;n<25;n++)ok(!D[h.dailyDef(n).i].x,'défi déjà joué inchangé '+n);
+  const nd=d=>h.dailyNo(d);
+  ok(h.dailyDef(nd(new Date(2026,11,25))).s.on==='12-25','Noël : défi du 25 décembre');
+  ok(h.dailyDef(nd(new Date(2026,11,31))).s.on==='12-31'&&h.dailyDef(nd(new Date(2027,11,24))).s.on==='12-24','Saint-Sylvestre et réveillon');
+  for(let d=26;d<=30;d++){const x=h.dailyDef(nd(new Date(2026,11,d)));ok(D[x.i].x&&!x.s.on,'défi de Noël tournant le '+d)}
+  ok(D[h.dailyDef(nd(new Date(2027,0,3))).i].x&&!D[h.dailyDef(nd(new Date(2027,0,7))).i].x,'retour aux défis ordinaires le 7 janvier');
+  ok(h.xmasEnd(new Date(2026,11,25)).getFullYear()===2027,'fin de l\u2019événement en janvier');
+  // livrée exclusive : verrouillée, puis gagnée avec un défi de Noël
+  h.carInit();delete h.PROG.car.bd.noel;
+  const noel=h.LIV.find(v=>v.id==='noel');ok(noel&&!h.livOk(noel)&&!h.setLivery('noel'),'livrée Noël verrouillée');
+  const n25=nd(new Date(2026,11,25)),rec=h.dailyRecord(n25,'paris',70);
+  ok(rec.badges.indexOf('noel')>=0&&h.PROG.car.bd.noel===true,'badge Esprit de Noël');
+  ok(h.setLivery('noel')&&h.palette()[0]===noel.c[0],'livrée Noël utilisable');
+  h.setLivery('base');
+  // un défi de Noël se joue comme un défi ordinaire
+  ok(h.startDaily(nd(new Date(2026,11,31))),'lancement du défi de la Saint-Sylvestre');h.hideOverlay();
+  ok(!h.modeOk('bus')&&h.S.daily.h===22,'bus déviés, soirée');
+  h.S.daily.from.forEach(f=>{const r=h.buildLine('tram',[f].concat(h.S.daily.to));ok(r.ok,'ligne de tram')});
+  h.dailyGo();for(let i=0;i<20*(h.DLY.dur+2)&&h.S.daily.ph!=='done';i++)h.step(0.05);
+  ok(h.S.daily.ph==='done'&&h.S.daily.ok>0,'défi terminé ('+h.S.daily.ok+'/'+h.S.daily.gen+')');
 });
 
 console.log('\n'+passes+' vérifications réussies, '+fails+' échec(s)');

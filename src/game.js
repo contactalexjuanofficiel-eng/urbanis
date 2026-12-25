@@ -1267,9 +1267,10 @@ var DLY={epoch:Date.UTC(2026,11,1),dur:100,gen:0.85,peak:1.35,speed:2,depots:3,f
 function dayKey(d){d=d||new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function dailyNo(d,raw){d=d||new Date();var n=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-DLY.epoch)/864e5)+1;return raw?n:Math.max(1,n)}
 function dailyDate(n){var e=new Date(DLY.epoch+(n-1)*864e5);return new Date(e.getUTCFullYear(),e.getUTCMonth(),e.getUTCDate())}
+// défis ordinaires (hors événement) : leur ordre ne dépend pas des défis d'événement ajoutés à la fin de la liste
+var DBASE=[],DXMAS=[];DAILY.forEach(function(s,i){(s.x?DXMAS:DBASE).push(i)});
 function dailyOrder(cyc){
-  var L=DAILY.length,a=[],R=seeded(7919+cyc*104729),i,j,t;
-  for(i=0;i<L;i++)a.push(i);
+  var L=DBASE.length,a=DBASE.slice(),R=seeded(7919+cyc*104729),i,j,t;
   for(i=L-1;i>0;i--){j=Math.floor(R()*(i+1));t=a[i];a[i]=a[j];a[j]=t}
   // jamais deux fois la même ville deux jours de suite
   for(i=1;i<L;i++)if(DAILY[a[i]].c===DAILY[a[i-1]].c){for(j=i+1;j<L;j++)if(DAILY[a[j]].c!==DAILY[a[i-1]].c){t=a[i];a[i]=a[j];a[j]=t;break}}
@@ -1277,10 +1278,22 @@ function dailyOrder(cyc){
 }
 var DORD={};
 function dailyDef(n){
-  var L=DAILY.length;if(!L)return null;n=Math.max(1,Math.floor(+n)||1);
+  var L=DBASE.length;if(!L)return null;n=Math.max(1,Math.floor(+n)||1);
+  var x=xmasDef(n);if(x)return x;
   var cyc=Math.floor((n-1)/L),o=DORD[cyc]||(DORD[cyc]=dailyOrder(cyc)),i=o[(n-1)%L];
   return{n:n,i:i,s:DAILY[i]};
 }
+// ---------- événement de Noël : du 18 décembre au 6 janvier (à partir du défi n°25, les défis déjà joués ne changent pas) ----------
+var XMAS={from:[11,18],to:[0,6],first:25};
+function xmasOn(d){d=d||new Date();var m=d.getMonth(),j=d.getDate();return (m===XMAS.from[0]&&j>=XMAS.from[1])||(m===XMAS.to[0]&&j<=XMAS.to[1])}
+function xmasDef(n){
+  if(n<XMAS.first||!DXMAS.length)return null;var d=dailyDate(n);if(!xmasOn(d))return null;
+  var md=('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),i,rot=[];
+  for(i=0;i<DXMAS.length;i++){var s=DAILY[DXMAS[i]];if(s.on===md)return{n:n,i:DXMAS[i],s:s,x:1};if(!s.on)rot.push(DXMAS[i])}
+  if(!rot.length)return null;var k=rot[n%rot.length];return{n:n,i:k,s:DAILY[k],x:1};
+}
+// fin de l'événement en cours (pour l'affichage) : 6 janvier
+function xmasEnd(d){d=d||new Date();var y=d.getFullYear()+(d.getMonth()===11?1:0);return new Date(y,XMAS.to[0],XMAS.to[1])}
 function dailyCity(s){return CITIES.filter(function(c){return c.id===s.c})[0]||null}
 function dailyInit(df){
   if(!df)return;var s=df.s;
@@ -1333,7 +1346,9 @@ var LIV=[
   {id:'foret',lv:3,nm:'Forêt',c:['#2f8f4e','#7a9a2e','#1e7f6a','#a07a2a','#4f7f3a','#3aa070','#8a6a3a','#5fa040']},
   {id:'soleil',lv:5,nm:'Soleil',c:['#e0662a','#e09f1f','#d64a4a','#c9a227','#e07a50','#d6537a','#c76a1f','#e0b030']},
   {id:'nuit',lv:7,nm:'Nuit',c:['#6a5acd','#3f6fd1','#8e5ea2','#2e86ab','#b04a8a','#5a7ad6','#7a4ab0','#4a90c0']},
-  {id:'or',lv:9,nm:'Prestige',c:['#c9a227','#8e2c48','#1f5f8b','#2f6f4e','#b0703a','#5a3a8a','#a03a3a','#3a7a8a']}
+  {id:'or',lv:9,nm:'Prestige',c:['#c9a227','#8e2c48','#1f5f8b','#2f6f4e','#b0703a','#5a3a8a','#a03a3a','#3a7a8a']},
+  // livrée d'événement : gagnée en terminant un défi de Noël (badge « noel »), quel que soit le niveau
+  {id:'noel',lv:1,ev:'noel',nm:'Noël',c:['#c0392b','#1e7d46','#d4a017','#9b2335','#2e8b57','#b8860b','#7a1f2b','#3d8f5f']}
 ];
 var BADGES=[
   ['d1','Premier défi','Termine ton premier défi du jour','check'],
@@ -1343,7 +1358,8 @@ var BADGES=[
   ['s90','Exploitation exemplaire','Obtiens 85 % ou plus à un défi','target'],
   ['all5','Tour de France','Joue un défi dans chacune des 5 villes','city'],
   ['n10','Dix défis','Termine 10 défis du jour','checklist'],
-  ['lv5','Chef de dépôt','Atteins le niveau 5','depot']
+  ['lv5','Chef de dépôt','Atteins le niveau 5','depot'],
+  ['noel','Esprit de Noël','Termine un défi de l\u2019événement de Noël','gift']
 ];
 function carInit(){
   var c=PROG.car;if(!c||typeof c!=='object')c=PROG.car={};
@@ -1366,8 +1382,9 @@ function carXP(n,quiet){
     try{toast('\u{1F389} '+_t('Niveau {n} : {t}',{n:l1,t:tr(LVN[l1-1])})+(nl?' · '+_t('livrée « {l} » débloquée',{l:tr(nl.nm)}):''),'good');SFX.mission()}catch(e){}}
   return{xp:n,up:l1>l0,lv:l1};
 }
-function palette(){var c=PROG.car,lv=carLevel(),v=LIV.filter(function(x){return c&&x.id===c.liv&&x.lv<=lv})[0];return (v||LIV[0]).c}
-function setLivery(id){var v=LIV.filter(function(x){return x.id===id})[0];if(!v||v.lv>carLevel())return false;carInit().liv=id;saveProg();return true}
+function livOk(v){return v.lv<=carLevel()&&(!v.ev||!!(PROG.car&&PROG.car.bd&&PROG.car.bd[v.ev]))}
+function palette(){var c=PROG.car,v=LIV.filter(function(x){return c&&x.id===c.liv&&livOk(x)})[0];return (v||LIV[0]).c}
+function setLivery(id){var v=LIV.filter(function(x){return x.id===id})[0];if(!v||!livOk(v))return false;carInit().liv=id;saveProg();return true}
 function streakNow(){var d=PROG.dly;if(!d)return 0;return d.last>=dailyNo()-1?d.st|0:0}
 // enregistre un défi terminé ; renvoie {xp, first, best, prev, streak, up, badges:[nouveaux]}
 function dailyRecord(n,city,score){
@@ -1378,6 +1395,7 @@ function dailyRecord(n,city,score){
   var xp=first?XPR.daily+score+XPR.streak*Math.min(7,Math.max(0,d.st-1)):Math.max(0,Math.round((score-prev)/2));
   var keys=Object.keys(R),cities={};keys.forEach(function(k){cities[R[k].c]=1});
   c.bd.d1=true;if(d.st>=3)c.bd.st3=true;if(d.st>=7)c.bd.st7=true;if(d.st>=30)c.bd.st30=true;if(score>=85)c.bd.s90=true;
+  if(DAILY[dailyDef(n).i].x)c.bd.noel=true;
   if(CITIES.every(function(x){return cities[x.id]}))c.bd.all5=true;if(keys.length>=10)c.bd.n10=true;
   var g=carXP(xp,true),nb=[];BADGES.forEach(function(b){if(c.bd[b[0]]&&!before[b[0]])nb.push(b[0])});
   saveProg();
@@ -2253,6 +2271,8 @@ var SVG={
   cone:'<path d="M9.6 3h4.8l4.9 17H4.7z"/><path d="M3 21h18M7.7 10h8.6M6.3 15h11.4"/>',
   flag:'<path d="M5.5 21.5V3.5M5.5 4h12l-2.5 4.5L17.5 13h-12"/>',
   flame:'<path d="M12 22c4 0 7-2.8 7-7 0-3.4-2.3-5.9-3.8-7.9-.5 1.9-1.5 2.9-3 2.9 0-3-1-5.5-3.5-8 .3 3-1.4 5.2-2.6 7A8 8 0 0 0 5 15c0 4.2 3 7 7 7z"/>',
+  gift:'<rect x="3.5" y="8" width="17" height="4.5" rx="1"/><path d="M5 12.5V20.5h14v-8M12 8v12.5M12 8c-1.5-3.5-5.5-4.5-6-2s3 2 6 2zM12 8c1.5-3.5 5.5-4.5 6-2s-3 2-6 2z"/>',
+  tree:'<path d="M12 2.5l4.5 6h-2.5l4 5.5h-2.5l4 5.5H4.5l4-5.5H6l4-5.5H7.5z"/><path d="M12 19.5v2.5"/>',
   share:'<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/>'
 };
 var FILLED={star:1,play:1,ff:1};
@@ -2435,7 +2455,7 @@ function homeCredits(b){
   b.appendChild(homeBack('main','Crédits'));
   var c=el('div','hcred');
   [['Urbanis','Jeu de gestion de transports en commun.'],['Conception et développement','Équipe Urbanis'],['Cartes','Fond de carte © contributeurs OpenStreetMap, licence ODbL (données Overture Maps). Quartiers et réseau simplifiés pour le jeu.'],['Sons et graphismes','Générés dans le jeu, aucune ressource externe.']].forEach(function(r){var d=el('div','cr');d.appendChild(el('b','',r[0]));d.appendChild(el('span','',r[1]));c.appendChild(d)});
-  b.appendChild(c);b.appendChild(el('div','hver','Urbanis · v1.8'));
+  b.appendChild(c);b.appendChild(el('div','hver','Urbanis · v1.9'));
 }
 function showHome(){
   var b=$('#homeBody');clear(b);var v=UI.hv||'main';
@@ -2445,7 +2465,7 @@ function showHome(){
   var lg=el('div','hlogo sm');
   lg.innerHTML='<svg viewBox="0 0 300 40" aria-hidden="true"><path d="M8 24H92a10 10 0 0 0 10-10V8h80" fill="none" stroke="#3fb56d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 34h120l14-14h110" fill="none" stroke="#4aa3e0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="24" r="5" fill="#fff"/><circle cx="182" cy="8" r="5" fill="#fff"/><circle cx="30" cy="34" r="5" fill="#fff"/><circle cx="274" cy="20" r="5" fill="#fff"/></svg>';
   lg.appendChild(el('h1','','Urbanis'));lg.appendChild(el('p','','Réseaux de transports · 5 villes de France'));b.appendChild(lg);
-  homeDaily(b);homeCareerRow(b);
+  homeXmas(b);homeDaily(b);homeCareerRow(b);
   // reprendre la dernière partie
   var running=S&&!S.daily&&(S.day>1||S.lines.length||S.taxis.length),inf=running?{day:S.day,money:S.money}:null;
   if(inf){
@@ -2500,12 +2520,12 @@ function showHome(){
   var r4=el('div','hrow4');
   [['Succès','medal',function(){UI.menuTab='scores';UI.achFocus=1;openMenu()}],['Scores','trophy',function(){UI.menuTab='scores';openMenu()}],['Paramètres','gear',function(){UI.menuTab='reglages';openMenu()}],['Crédits','users',function(){UI.hv='credits';showHome()}]].forEach(function(x){var q=el('button');q.type='button';q.appendChild(icEl(x[1]));q.appendChild(el('span','',x[0]));q.onclick=function(){unlockAudio();SFX.click();x[2]()};r4.appendChild(q)});
   b.appendChild(r4);
-  b.appendChild(el('div','hver','Urbanis · v1.8'));
+  b.appendChild(el('div','hver','Urbanis · v1.9'));
 }
 function showWelcome(){openHome()}
 
 // ---------- défi du jour : interface ----------
-var DKIND={match:'trophy',greve:'alert',neige:'snow',sante:'plus',concert:'music',travaux:'cone',fete:'party',rentree:'users',gare:'train',port:'pin',plage:'sun',salon:'bag',marathon:'flag'};
+var DKIND={noel:'gift',match:'trophy',greve:'alert',neige:'snow',sante:'plus',concert:'music',travaux:'cone',fete:'party',rentree:'users',gare:'train',port:'pin',plage:'sun',salon:'bag',marathon:'flag'};
 function startDaily(n){
   var df=dailyDef(n||dailyNo());if(!df)return false;var c=dailyCity(df.s);if(!c)return false;
   if(S&&CITY&&!S.daily)save();
@@ -2531,6 +2551,7 @@ function dailyBrief(){
   hero.appendChild(el('h2','',s.t));
   hero.appendChild(el('p','dlyd',s.d));
   var ul=el('ul','dlyr');dailyRules(s).forEach(function(r){var li=el('li');li.appendChild(icEl(r[0]));li.appendChild(el('span','',r[1]));ul.appendChild(li)});hero.appendChild(ul);
+  if(DAILY[D.i].x){var xr=el('p','dxr');xr.appendChild(icEl('gift'));xr.appendChild(el('span','','Défi de Noël : termine-le pour gagner la livrée « Noël » et le badge « Esprit de Noël ».'));hero.appendChild(xr)}
   hero.appendChild(el('p','note','Trace tes lignes et achète tes véhicules, puis lance l\u2019heure de pointe. Le score compte d\u2019abord les voyageurs arrivés à destination, puis la satisfaction et l\u2019argent restant.'));
   c.appendChild(hero);
   var col=el('div','col');
@@ -2593,6 +2614,7 @@ function showDailyResult(){
   cr.appendChild(xpBar(ci));
   var st=el('div','dst');st.appendChild(icEl('flame'));st.appendChild(el('span','',_t('Série : {d} jour{d#|s} d\u2019affilée',{d:streakNow()})));cr.appendChild(st);
   if(x.up)cr.appendChild(el('p','dup',_t('Niveau supérieur : {t} !',{t:tr(ci.title)})));
+  if((x.badges||[]).indexOf('noel')>=0){var lv=el('p','dup');lv.textContent=tr('Livrée « Noël » débloquée : choisis-la dans ta carrière.');cr.appendChild(lv)}
   (x.badges||[]).forEach(function(id){var b=BADGES.filter(function(q){return q[0]===id})[0];if(b){var p=el('p','dbd');p.appendChild(icEl(b[3]));p.appendChild(el('span','',_t('Badge obtenu : {b}',{b:tr(b[1])})));cr.appendChild(p)}});
   hero.appendChild(cr);c.appendChild(hero);
   var col=el('div','col');
@@ -2611,11 +2633,21 @@ function dailyShare(n,box){
   copy();
 }
 function untilMidnight(){var d=new Date(),m=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1),s=Math.max(1,Math.ceil((m-d)/60000)),h=Math.floor(s/60),mi=s%60;return h?_t('{h} h {m} min',{h:h,m:mi}):_t('{m} min',{m:mi})}
+function homeXmas(b){
+  if(!xmasOn())return;carInit();
+  var got=!!PROG.car.bd.noel,e=xmasEnd(),d='';try{d=e.toLocaleDateString(LANG,{day:'numeric',month:'long'})}catch(x){d='6/1'}
+  var bx=el('section','hxm');bx.setAttribute('aria-label',tr('Événement de Noël'));
+  var ic=el('span','hxi');ic.appendChild(icEl('tree'));bx.appendChild(ic);
+  var t=el('div','hxt');t.appendChild(el('b','','Événement de Noël'));
+  t.appendChild(el('small','',_t('Jusqu\u2019au {d} : défis de fêtes dans les 5 villes, neige sur les cartes et une livrée exclusive.',{d:d})));
+  var g=el('span','hxg'+(got?' ok':''));g.appendChild(icEl(got?'check':'gift'));g.appendChild(document.createTextNode(tr(got?'Livrée « Noël » gagnée : choisis-la dans ta carrière':'Termine le défi de Noël pour gagner la livrée « Noël »')));t.appendChild(g);
+  bx.appendChild(t);b.appendChild(bx);
+}
 function homeDaily(b){
   var n=dailyNo(),df=dailyDef(n);if(!df)return;carInit();
   var s=df.s,c=dailyCity(s),r=PROG.dly.res[n],cur=!!(S&&S.daily&&S.daily.n===n&&S.daily.ph!=='done');
-  var card=el('section','hdly');card.setAttribute('aria-label',_t('Défi du jour · n°{n}',{n:n}));
-  var top=el('div','hdt');var k=el('span','hdk');k.appendChild(icEl(DKIND[s.k]||'bolt'));k.appendChild(document.createTextNode(_t('Défi du jour · n°{n}',{n:n})));top.appendChild(k);
+  var card=el('section','hdly'+(df.x?' xm':''));card.setAttribute('aria-label',_t('Défi du jour · n°{n}',{n:n}));
+  var top=el('div','hdt');var k=el('span','hdk');k.appendChild(icEl(DKIND[s.k]||'bolt'));k.appendChild(document.createTextNode(df.x?_t('Défi de Noël · n°{n}',{n:n}):_t('Défi du jour · n°{n}',{n:n})));top.appendChild(k);
   var sk=streakNow(),se=el('span','hds'+(sk?' on':''));se.appendChild(icEl('flame'));se.appendChild(document.createTextNode(_t('{d} jour{d#|s}',{d:sk})));se.title=_t('Série : {d} jour{d#|s} d\u2019affilée',{d:sk});top.appendChild(se);card.appendChild(top);
   card.appendChild(el('b','hdn',s.t));
   var cc=el('small','hdc');cc.appendChild(el('b','',c?c.name:''));cc.appendChild(document.createTextNode(' · '+tr(s.d)));card.appendChild(cc);
@@ -2659,13 +2691,13 @@ function homeCareer(b){
   box.appendChild(statGrid([['Défis joués',String(keys.length)],['Série actuelle',_t('{d} j',{d:streakNow()})],['Meilleure série',_t('{d} j',{d:d.bs|0})],['Score moyen',keys.length?avg+' %':'\u2013']]));
   box.appendChild(el('h3','','Calendrier des défis'));box.appendChild(calendarEl());
   box.appendChild(el('h3','','Livrées'));box.appendChild(el('p','note','La livrée donne ses couleurs à tes nouvelles lignes, dans toutes les villes.'));
-  var lg=el('div','livg'),cur=LIV.filter(function(v){return v.id===c.liv&&v.lv<=ci.lv})[0]||LIV[0];
+  var lg=el('div','livg'),cur=LIV.filter(function(v){return v.id===c.liv&&livOk(v)})[0]||LIV[0];
   LIV.forEach(function(v){
-    var lock=v.lv>ci.lv,on=v===cur,bt=el('button','liv'+(on?' on':'')+(lock?' locked':''));bt.type='button';
+    var lock=!livOk(v),on=v===cur,bt=el('button','liv'+(on?' on':'')+(lock?' locked':''));bt.type='button';
     var sw=el('span','lsw');v.c.slice(0,6).forEach(function(col){var i=el('i');i.style.background=col;sw.appendChild(i)});bt.appendChild(sw);
-    bt.appendChild(el('b','',v.nm));bt.appendChild(el('small','',lock?_t('Niveau {n}',{n:v.lv}):on?tr('Utilisée'):tr('Choisir')));
+    bt.appendChild(el('b','',v.nm));bt.appendChild(el('small','',lock?(v.ev?tr('Événement de Noël'):_t('Niveau {n}',{n:v.lv})):on?tr('Utilisée'):tr('Choisir')));
     bt.setAttribute('aria-pressed',on?'true':'false');
-    bt.onclick=function(){if(lock){err(_t('Se débloque au niveau {n}',{n:v.lv}));return}SFX.click();setLivery(v.id);showHome()};lg.appendChild(bt);
+    bt.onclick=function(){if(lock){err(v.ev?tr('Termine un défi de Noël pour gagner cette livrée'):_t('Se débloque au niveau {n}',{n:v.lv}));return}SFX.click();setLivery(v.id);showHome()};lg.appendChild(bt);
   });
   box.appendChild(lg);
   box.appendChild(el('h3','',tr('Badges')+' · '+Object.keys(c.bd).length+'/'+BADGES.length));
@@ -3326,7 +3358,7 @@ var evEl=null;
 function evLabel(ev){
   if(!ev)return '';var k=ev.kind||ev.type,nm=function(i){return nodes[i]?nodes[i].name:''},l=ev.line!=null?lineById(ev.line):null;
   switch(k){
-    case 'pic':return _t('{e} à {n} : affluence ×3',{e:tid('evt.'+ev.type,tr(EVT[ev.type]||'Événement')),n:nm(ev.node)});
+    case 'pic':return _t('{e} à {n} : affluence ×3',{e:xmasOn()&&ev.type==='com'?tr('Marché de Noël'):tid('evt.'+ev.type,tr(EVT[ev.type]||'Événement')),n:nm(ev.node)});
     case 'match':return ev.ph?_t('Fin du match à {n} : retour massif vers {d}',{n:nm(ev.node),d:nm(ev.dest)}):_t('Match au stade de {n} : afflux de supporters',{n:nm(ev.node)});
     case 'greve':return _t('Grève : {l} à l\u2019arrêt',{l:l?lineLabel(l):String(ev.line)});
     case 'travaux':return _t('Travaux entre {a} et {b} : vitesse /2',{a:nm(ev.a),b:nm(ev.b)});
@@ -3543,6 +3575,7 @@ function hudNew(){
   if(c.zp!==zc){c.zp=zc;zp.hidden=!zl;clear(zp);if(zl){zp.appendChild(icEl('lock'));zp.appendChild(document.createTextNode(' '+zc));zp.setAttribute('aria-label',_t('Zones ouvertes : {z}',{z:zc}))}}
   zoneWatch();
   hudExtra(c);
+  var xm=xmasOn()&&!PROG.calm&&GFX.fx!==false;if(c.xm!==xm){c.xm=xm;$('#app').classList.toggle('xmas',xm)}
   var dl=!!S.daily,db=!!(S.daily&&S.daily.ph==='build');if(c.dl!==dl||c.db!==db){c.dl=dl;c.db=db;var ap=$('#app');ap.classList.toggle('daily',dl);ap.classList.toggle('dbuild',db)}
   if(c.ob!==S.sandbox){c.ob=S.sandbox;var bo=$('#bObj');bo.classList.toggle('sbx',!!S.sandbox)}
 }
@@ -4207,5 +4240,5 @@ function boot(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.__TM_HOOK=function(){return{setLang:setLang,openHome:openHome,closeHome:closeHome,toggleCard:toggleCard,renderObj:renderObj,centerOn:centerOn,X:X,refreshUI:refreshUI,nodeScreen:nodeScreen,tap:tap,UI:UI,openMenu:openMenu,openTab:openTab,startTutorial:startTutorial,endTutorial:endTutorial,startBuild:startBuild,showWin:showWin,showLose:showLose,dayCard:dayCard,toast:toast,hideOverlay:hideOverlay,draw:draw,fxPop:fxPop,fxPing:fxPing,get view(){return view},get gfx(){return window.GFX},get S(){return S},get nodes(){return nodes},get edges(){return edges},startCity:startCity,step:step,buildLegs:buildLegs,netChanged:netChanged,addVeh:addVeh,addTaxi:addTaxi,get CITY(){return CITY},MODES:MODES,VT:VT,
   TAXI:TAXI,CFG:CFG,MISSIONS:MISSIONS,CITIES:CITIES,plan:plan,planFrom:planFrom,arrive:arrive,dropLine:dropLine,dispatchTaxis:dispatchTaxis,moveTaxi:moveTaxi,save:save,load:load,layout:layout,genCity:genCity,blank:blank,newGame:newGame,lineById:lineById,wagesOf:wagesOf,taxiWage:taxiWage,endDay:endDay,segsOk:segsOk,fixPax:fixPax,checkMissions:checkMissions,sanity:sanity,
-  buildLine:buildLine,routeGeom:routeGeom,routeGraph:routeGraph,nearV:nearV,dijkstra:dijkstra,baseMs:function(){return baseT},linkTargets:linkTargets,renewLine:renewLine,wornN:wornN,upkeepOf:upkeepOf,VLIFE:VLIFE,lineCheck:lineCheck,GOAL:GOAL,goalOk:goalOk,canPay:canPay,devAll:devAll,coverage:coverage,milestones:milestones,checkMilestones:checkMilestones,subPct:subPct,loanMax:loanMax,depCap:depCap,vcost:vcost,modeOk:modeOk,unlocked:unlocked,vtOk:vtOk,MS:MS,NETU:NETU,CT:CT,DEP:DEP,LOAN:LOAN,SUB:SUB,netLv:netLv,openAll:openAll,openCount:openCount,nodeOpen:nodeOpen,syncZones:syncZones,contracts:contracts,contractDefs:contractDefs,checkContracts:checkContracts,zonesList:zonesList,condValue:condValue,networkList:networkList,buyNetwork:buyNetwork,depBuild:depBuild,depCost:depCost,loanTake:loanTake,loanRepay:loanRepay,loanState:loanState,subsidy:subsidy,vehCount:vehCount,initX:initX,upgFx:upgFx,capOf:capOf,UPG:UPG,TRAF:TRAF,updateTraffic:updateTraffic,startEvent:startEvent,evtOn:evtOn,edgeKey:edgeKey,checkAch:checkAch,unlockAch:unlockAch,setSandbox:setSandbox,ACH:ACH,EVK:EVK,loadEvents:loadEvents,buyVehicle:buyVehicle,buySim:buySim,ZP:function(){return ZP},vtOk:vtOk,sideSVG:sideSVG,unlockNeed:unlockNeed,advisor:advisor,lineAnalysis:lineAnalysis,linePartners:linePartners,feederValue:feederValue,sellGain:sellGain,fleetNow:fleetNow,lineProfit:lineProfit,lineWait:lineWait,waitAt:waitAt,lineEarly:lineEarly,lineFill:lineFill,lineSatV:lineSatV,alertsList:alertsList,sellVehicle:sellVehicle,removeLine:removeLine,buyTaxi:buyTaxi,sellTaxi:sellTaxi,lineCost:lineCost,lineStats:lineStats,topDest:topDest,cityStats:cityStats,peakMult:peakMult,dayPhase:dayPhase,pxKm:function(){return pxKm},get KEY(){return KEY},get PROG(){return PROG},loadProg:loadProg,win:win,lose:lose,startDaily:startDaily,dailyDef:dailyDef,dailyNo:dailyNo,dailyGo:dailyGo,dailyEnd:dailyEnd,dailyScore:dailyScore,dailyRecord:dailyRecord,dailyShareText:dailyShareText,dailyOrder:dailyOrder,DAILY:DAILY,DLY:DLY,carInfo:carInfo,carXP:carXP,carInit:carInit,carLevel:carLevel,palette:palette,setLivery:setLivery,streakNow:streakNow,LIV:LIV,LVXP:LVXP,BADGES:BADGES,XPR:XPR,cleanName:cleanName,dailyBrief:dailyBrief,showDailyResult:showDailyResult,dayKey:dayKey}};
+  buildLine:buildLine,routeGeom:routeGeom,routeGraph:routeGraph,nearV:nearV,dijkstra:dijkstra,baseMs:function(){return baseT},linkTargets:linkTargets,renewLine:renewLine,wornN:wornN,upkeepOf:upkeepOf,VLIFE:VLIFE,lineCheck:lineCheck,GOAL:GOAL,goalOk:goalOk,canPay:canPay,devAll:devAll,coverage:coverage,milestones:milestones,checkMilestones:checkMilestones,subPct:subPct,loanMax:loanMax,depCap:depCap,vcost:vcost,modeOk:modeOk,unlocked:unlocked,vtOk:vtOk,MS:MS,NETU:NETU,CT:CT,DEP:DEP,LOAN:LOAN,SUB:SUB,netLv:netLv,openAll:openAll,openCount:openCount,nodeOpen:nodeOpen,syncZones:syncZones,contracts:contracts,contractDefs:contractDefs,checkContracts:checkContracts,zonesList:zonesList,condValue:condValue,networkList:networkList,buyNetwork:buyNetwork,depBuild:depBuild,depCost:depCost,loanTake:loanTake,loanRepay:loanRepay,loanState:loanState,subsidy:subsidy,vehCount:vehCount,initX:initX,upgFx:upgFx,capOf:capOf,UPG:UPG,TRAF:TRAF,updateTraffic:updateTraffic,startEvent:startEvent,evtOn:evtOn,edgeKey:edgeKey,checkAch:checkAch,unlockAch:unlockAch,setSandbox:setSandbox,ACH:ACH,EVK:EVK,loadEvents:loadEvents,buyVehicle:buyVehicle,buySim:buySim,ZP:function(){return ZP},vtOk:vtOk,sideSVG:sideSVG,unlockNeed:unlockNeed,advisor:advisor,lineAnalysis:lineAnalysis,linePartners:linePartners,feederValue:feederValue,sellGain:sellGain,fleetNow:fleetNow,lineProfit:lineProfit,lineWait:lineWait,waitAt:waitAt,lineEarly:lineEarly,lineFill:lineFill,lineSatV:lineSatV,alertsList:alertsList,sellVehicle:sellVehicle,removeLine:removeLine,buyTaxi:buyTaxi,sellTaxi:sellTaxi,lineCost:lineCost,lineStats:lineStats,topDest:topDest,cityStats:cityStats,peakMult:peakMult,dayPhase:dayPhase,pxKm:function(){return pxKm},get KEY(){return KEY},get PROG(){return PROG},loadProg:loadProg,win:win,lose:lose,startDaily:startDaily,dailyDef:dailyDef,dailyNo:dailyNo,dailyGo:dailyGo,dailyEnd:dailyEnd,dailyScore:dailyScore,dailyRecord:dailyRecord,dailyShareText:dailyShareText,dailyOrder:dailyOrder,DAILY:DAILY,DLY:DLY,carInfo:carInfo,carXP:carXP,carInit:carInit,carLevel:carLevel,palette:palette,setLivery:setLivery,streakNow:streakNow,LIV:LIV,LVXP:LVXP,BADGES:BADGES,XPR:XPR,cleanName:cleanName,dailyBrief:dailyBrief,showDailyResult:showDailyResult,dayKey:dayKey,xmasOn:xmasOn,xmasDef:xmasDef,xmasEnd:xmasEnd,livOk:livOk,DXMAS:DXMAS,DBASE:DBASE}};
 })();

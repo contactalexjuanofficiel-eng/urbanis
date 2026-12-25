@@ -773,6 +773,22 @@ textarea.dsh{width:100%;box-sizing:border-box;margin-top:4px;border-radius:12px;
 .liv b{font-size:14px}.liv small{font-size:12px;color:var(--mut)}
 .lsw{display:flex;gap:3px}.lsw i{width:18px;height:18px;border-radius:5px}
 @media(min-width:760px){#homeBody>.hdly,#homeBody>.hcar,#homeBody>.hcarv,#homeBody>.hhead{width:100%;max-width:560px;align-self:center}.livg{grid-template-columns:repeat(3,1fr)}}
+/* événement de Noël */
+#snow{position:absolute;inset:0;pointer-events:none;display:none;z-index:2;background-color:rgba(30,50,85,.12);
+  background-image:radial-gradient(circle at 20px 30px,rgba(255,255,255,.95) 0,rgba(255,255,255,.8) 2.7px,rgba(255,255,255,0) 5.6px),radial-gradient(circle at 90px 110px,rgba(255,255,255,.95) 0,rgba(255,255,255,.8) 2.1px,rgba(255,255,255,0) 4.2px),radial-gradient(circle at 140px 50px,rgba(255,255,255,.95) 0,rgba(255,255,255,.8) 3.3px,rgba(255,255,255,0) 7.0px),radial-gradient(circle at 60px 150px,rgba(255,255,255,.95) 0,rgba(255,255,255,.8) 2.4px,rgba(255,255,255,0) 4.9px),radial-gradient(circle at 125px 165px,rgba(255,255,255,.95) 0,rgba(255,255,255,.8) 2.8px,rgba(255,255,255,0) 5.9px),radial-gradient(circle at 165px 120px,rgba(255,255,255,.95) 0,rgba(255,255,255,.8) 1.8px,rgba(255,255,255,0) 3.6px);
+  background-size:180px 180px;filter:drop-shadow(0 0 1.5px rgba(30,50,90,.75)) drop-shadow(0 0 3px rgba(30,50,90,.3));animation:snowf 12s linear infinite}
+#snow::after{content:'';position:absolute;inset:0;background-image:radial-gradient(circle at 40px 60px,rgba(255,255,255,.95) 0,rgba(255,255,255,.8) 2.0px,rgba(255,255,255,0) 3.9px),radial-gradient(circle at 110px 20px,rgba(255,255,255,.95) 0,rgba(255,255,255,.8) 2.2px,rgba(255,255,255,0) 4.8px),radial-gradient(circle at 15px 120px,rgba(255,255,255,.95) 0,rgba(255,255,255,.8) 1.7px,rgba(255,255,255,0) 3.4px),radial-gradient(circle at 95px 95px,rgba(255,255,255,.95) 0,rgba(255,255,255,.8) 2.1px,rgba(255,255,255,0) 4.2px);background-size:140px 140px;opacity:.9;filter:drop-shadow(0 0 1.5px rgba(30,50,90,.6));animation:snowf2 18s linear infinite}
+#app.xmas #snow{display:block}
+@keyframes snowf{from{background-position:0 0}to{background-position:36px 360px}}
+@keyframes snowf2{from{background-position:0 0}to{background-position:-28px 280px}}
+@media(prefers-reduced-motion:reduce){#snow,#snow::after{animation:none}}
+.hxm{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(150deg,#5a1622,#1f3b2a);border:1px solid rgba(212,160,23,.55);border-radius:20px;padding:12px 14px;color:#fff}
+.hxi{flex:none;width:42px;height:42px;border-radius:12px;background:#1e7d46;color:#ffe9a8;display:flex;align-items:center;justify-content:center}.hxi .ic{width:26px;height:26px}
+.hxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.hxt>b{font-size:17px}.hxt>small{font-size:13px;line-height:1.4;color:#f1e7e1}
+.hxg{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#ffe9a8;margin-top:3px}.hxg .ic{width:16px;height:16px;flex:none}.hxg.ok{color:#9fe3b5}
+.hdly.xm{background:linear-gradient(160deg,#4a1420,rgba(27,35,33,.97) 62%);border-color:rgba(212,160,23,.7)}
+.dxr{display:flex;gap:8px;align-items:flex-start;text-align:left;font-size:13px;line-height:1.4;font-weight:700;color:#ffe9a8;background:rgba(192,57,43,.22);border:1px solid rgba(212,160,23,.45);border-radius:10px;padding:8px 10px;margin:0 0 6px}.dxr .ic{width:18px;height:18px;flex:none}
+@media(min-width:760px){#homeBody>.hxm{width:100%;max-width:560px;align-self:center}}
 </style>
 </head>
 <body>
@@ -802,6 +818,7 @@ textarea.dsh{width:100%;box-sizing:border-box;margin-top:4px;border-radius:12px;
       <canvas id="cv" data-i18n-aria="Carte de la ville" aria-label="Carte de la ville" role="img"></canvas>
       <div id="marks" aria-hidden="true"></div>
       <div id="osm">© OpenStreetMap</div>
+      <div id="snow" aria-hidden="true"></div>
       <div id="topstack">
         <div class="pausepill" id="pausepill"></div>
         <div id="hint" role="status"></div>
